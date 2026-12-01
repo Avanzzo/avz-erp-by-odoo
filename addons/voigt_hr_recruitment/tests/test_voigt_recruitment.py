@@ -697,6 +697,9 @@ class TestVoigtRecruitment(BaseCommon):
         sections = page.xpath('./group')
         self.assertEqual(sections[0].get('string'), 'Avaliações')
         self.assertEqual(sections[0].xpath('./field/@name'), ['voigt_assessment_ids'])
+        assessment_list = sections[0].xpath('./field[@name="voigt_assessment_ids"]/list')[0]
+        self.assertEqual(assessment_list.get('editable'), 'bottom')
+        self.assertEqual(assessment_list.get('open_form_view'), '1')
 
     def test_existing_position_migration_inference_is_conservative(self):
         from odoo.addons.voigt_hr_recruitment.hooks import infer_job_profile, seed_existing_job_competencies
