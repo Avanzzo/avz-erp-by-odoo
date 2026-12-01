@@ -6,15 +6,16 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 15:54+0000\n"
-"PO-Revision-Date: 2026-11-24 15:54+0000\n"
+"POT-Creation-Date: 2026-12-01 14:29+0000\n"
+"PO-Revision-Date: 2026-12-01 14:24+0000\n"
 "Last-Translator: Equipe de Sistemas Voigt\n"
 "Language-Team: Português do Brasil\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n % 1000000 == 0) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n % 1000000 == "
+"0) ? 1 : 2);\n"
 "X-Generator: Odoo 20 i18n export + revisão local\n"
 
 #. module: voigt_hr_recruitment
@@ -131,8 +132,8 @@ msgstr ""
 #. module: voigt_hr_recruitment
 #: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_production_rebarbacao
 msgid ""
-"Aderência às tarefas de rebarbação e experiência com lixadeira (diferencial,"
-" não eliminatório)"
+"Aderência às tarefas de rebarbação e experiência com lixadeira (diferencial, "
+"não eliminatório)"
 msgstr ""
 
 #. module: voigt_hr_recruitment
@@ -388,6 +389,22 @@ msgid "Capacidade analítica"
 msgstr ""
 
 #. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_recruitment_request_view_form
+msgid "Cargo da solicitação anterior"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__requested_job_id
+msgid "Cargo solicitado"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Cargo solicitado removido"
+msgstr ""
+
+#. module: voigt_hr_recruitment
 #: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_applicant__voigt_document_ids
 msgid "Checklist admissional"
 msgstr ""
@@ -451,8 +468,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
 msgid ""
-"Complete operational training and document handover before practical "
-"release."
+"Complete operational training and document handover before practical release."
 msgstr ""
 "Conclua o treinamento operacional e a entrega dos documentos antes da "
 "liberação PRÁTICO."
@@ -472,8 +488,7 @@ msgstr ""
 #: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
 msgid "Complete the required admission checklist before making an offer."
 msgstr ""
-"Conclua o checklist admissional obrigatório antes de apresentar uma "
-"proposta."
+"Conclua o checklist admissional obrigatório antes de apresentar uma proposta."
 
 #. module: voigt_hr_recruitment
 #: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.attitude_commitment
@@ -1120,8 +1135,7 @@ msgstr "Novas avaliações ocupacionais devem começar como pendentes."
 #. module: voigt_hr_recruitment
 #. odoo-python
 #: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
-msgid ""
-"New onboarding records must start without practical or final approvals."
+msgid "New onboarding records must start without practical or final approvals."
 msgstr ""
 "Novos registros de integração devem começar sem aprovação PRÁTICO ou "
 "avaliação final."
@@ -1224,11 +1238,9 @@ msgstr "Registros de avaliação ocupacional não podem ser excluídos."
 #. module: voigt_hr_recruitment
 #. odoo-python
 #: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
-msgid ""
-"Occupational fitness is computed from its restricted assessment record."
+msgid "Occupational fitness is computed from its restricted assessment record."
 msgstr ""
-"A aptidão ocupacional é calculada a partir do registro restrito de "
-"avaliação."
+"A aptidão ocupacional é calculada a partir do registro restrito de avaliação."
 
 #. module: voigt_hr_recruitment
 #: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill__onboarding_id
@@ -1267,8 +1279,7 @@ msgstr "Somente gerentes de recrutamento Voigt podem reabrir solicitações."
 #: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
 msgid "Only Voigt recruitment managers can request occupational assessment."
 msgstr ""
-"Somente gerentes de recrutamento Voigt podem solicitar avaliação "
-"ocupacional."
+"Somente gerentes de recrutamento Voigt podem solicitar avaliação ocupacional."
 
 #. module: voigt_hr_recruitment
 #. odoo-python
@@ -1530,8 +1541,8 @@ msgstr ""
 #. module: voigt_hr_recruitment
 #: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_assessment__psychological_summary
 msgid ""
-"Registrar somente parecer ocupacional resumido; não registrar diagnóstico ou"
-" notas clínicas."
+"Registrar somente parecer ocupacional resumido; não registrar diagnóstico ou "
+"notas clínicas."
 msgstr ""
 
 #. module: voigt_hr_recruitment
@@ -1647,8 +1658,28 @@ msgstr "Pontuação"
 #. odoo-python
 #: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
 msgid "Scored evaluation is only available for QAE assessments."
+msgstr "A avaliação por pontuação está disponível somente para avaliações QAE."
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid ""
+"Selecione novamente um cargo pertencente à empresa e ao departamento "
+"escolhidos."
 msgstr ""
-"A avaliação por pontuação está disponível somente para avaliações QAE."
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_recruitment_request_view_form
+msgid ""
+"Selecione uma vaga ativa do departamento. Se não existir, use Criar e editar "
+"para cadastrar a posição."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Select or create a job position before submitting this request."
+msgstr "Selecione ou crie um cargo antes de enviar esta solicitação."
 
 #. module: voigt_hr_recruitment
 #: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_recruitment_stage__voigt_gate__none
@@ -1788,6 +1819,30 @@ msgstr "A solicitação RQ 077 vinculada deve estar aprovada antes da proposta."
 #: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
 msgid "The production area must match the position profile."
 msgstr "A área de produção deve corresponder ao perfil da vaga."
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requested job is already linked to another RQ 077 request."
+msgstr "O cargo solicitado já está vinculado a outra solicitação RQ 077."
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requested job must be active."
+msgstr "O cargo solicitado deve estar ativo."
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requested job must belong to the selected company."
+msgstr "O cargo solicitado deve pertencer à empresa selecionada."
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requested job must belong to the selected department."
+msgstr "O cargo solicitado deve pertencer ao departamento selecionado."
 
 #. module: voigt_hr_recruitment
 #. odoo-python
@@ -1999,14 +2054,17 @@ msgid "Voigt Recruitment Process"
 msgstr "Processo de Recrutamento Voigt"
 
 #. module: voigt_hr_recruitment
-#: model:ir.module.module,description:base.module_voigt_hr_recruitment
-msgid "Voigt recruitment controls, assessments, admission checklist and onboarding."
-msgstr "Controles de recrutamento Voigt, avaliações, checklist admissional e integração."
-
-#. module: voigt_hr_recruitment
 #: model:ir.model,name:voigt_hr_recruitment.model_voigt_recruitment_request
 msgid "Voigt Recruitment Request (RQ 077)"
 msgstr "Solicitação de recrutamento Voigt (RQ 077)"
+
+#. module: voigt_hr_recruitment
+#: model:ir.module.module,description:base.module_voigt_hr_recruitment
+msgid ""
+"Voigt recruitment controls, assessments, admission checklist and onboarding."
+msgstr ""
+"Controles de recrutamento Voigt, avaliações, checklist admissional e "
+"integração."
 
 #. module: voigt_hr_recruitment
 #: model:ir.module.module,summary:base.module_voigt_hr_recruitment

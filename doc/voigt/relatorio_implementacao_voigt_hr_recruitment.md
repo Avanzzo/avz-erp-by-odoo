@@ -1,6 +1,6 @@
 # Relatório de implementação - `voigt_hr_recruitment`
 
-**Data:** 24 de novembro de 2026  
+**Data:** 1º de dezembro de 2026
 **Idioma:** português do Brasil  
 **Repositório/versão:** checkout local Odoo 20.0, `version_info = (20, 0, 0, FINAL, 0, '')`  
 **Addon:** `addons/voigt_hr_recruitment`
@@ -38,7 +38,9 @@ Os modelos de templates para documentos e critérios permitem alterar checklists
 
 `voigt.recruitment.request` armazena os dados essenciais da solicitação, número sequencial, empresa, departamento, cargo, motivo, modalidade, justificativa, quantidade, horário e referência salarial. As ações registram separadamente a aprovação do responsável pelo setor e da diretoria com usuário e horário. Usuários regulares não podem aprovar a própria solicitação nem repetir a aprovação nas duas etapas; quando o departamento possui gestor cadastrado, a aprovação do setor deve ser feita por esse gestor ou pelo grupo Voigt autorizado. Para habilitar o teste ponta a ponta com o usuário Administrator, `base.group_system` pode executar ambas as ações e aprovar o próprio registro; cada ação ainda grava usuário e horário. Essa exceção de administrador é ampla e não deve substituir a separação de funções no processo real.
 
-Depois de aprovada, uma alteração material retorna a solicitação para rascunho e limpa as aprovações anteriores. A vaga nativa referencia a RQ 077 aprovada. A criação da vaga continua sendo uma ação do usuário, pois o documento não especifica defaults suficientes para gerar automaticamente todos os campos de uma posição.
+O campo **Cargo solicitado** é uma relação com `hr.job`, filtrada por vaga ativa, departamento e empresa. A pessoa pode selecionar uma posição existente ou usar **Criar e editar…** para abrir o formulário nativo de cargo com empresa, departamento e RQ como valores padrão; a posição criada não é publicada automaticamente. Ao salvar a relação, o módulo sincroniza `hr.job.voigt_request_id`, usado pela validação da etapa de proposta. A validação do servidor impede cargos inativos, de outro departamento/empresa ou já ligados a outra RQ, e o envio para aprovação exige que um cargo esteja selecionado. Alterar a seleção em uma RQ aprovada reabre a requisição e limpa as aprovações anteriores.
+
+Por compatibilidade, o campo textual `job_title` antigo foi preservado como instantâneo legado. Solicitações já existentes mantêm o texto sem migração destrutiva; seus rascunhos precisam selecionar uma vaga para o novo fluxo, e uma RQ aprovada que receba essa associação após o upgrade volta a Rascunho para passar novamente pelas aprovações. A criação da vaga permanece uma ação explícita do usuário para que RH confira os dados e não haja publicação automática.
 
 ### 3.3 Perfil de vaga e avaliação
 
@@ -74,7 +76,7 @@ O módulo gera as 9 linhas de habilidades e 10 de atitudes do RQ 006 com escala 
 
 - `addons/voigt_hr_recruitment/README.md`: objetivo do addon, compatibilidade, instalação, configuração e tutorial operacional em português.
 - `__manifest__.py`: dependência, versão, arquivos carregados e licença. Inclui descrição curta explícita para o Apps, evitando que o Odoo use o README Markdown como descrição reStructuredText do módulo.
-- `models/voigt_recruitment_request.py`: RQ 077, etapas de aprovação, histórico e reabertura após alteração material.
+- `models/voigt_recruitment_request.py`: RQ 077, seleção de cargo por departamento/empresa, atalho seguro para criar vaga, vínculo reverso com `hr.job`, etapas de aprovação, histórico e reabertura após alteração material.
 - `models/voigt_applicant_assessment.py` e `models/voigt_applicant_assessment_criterion.py`: avaliações, QAE, decisões autorizadas e critérios por posição.
 - `models/voigt_applicant_document.py` e `models/voigt_applicant_document_template.py`: checklist, evidências, verificação e dispensa com justificativa.
 - `models/voigt_onboarding.py`, `models/voigt_onboarding_skill.py` e `models/voigt_onboarding_skill_template.py`: RQ 006, treinamento, critérios, liberação prática e decisão final.
@@ -91,7 +93,7 @@ Os testes usam `BaseCommon` do Odoo, ficam importados em `tests/__init__.py` e s
 
 - criação e aprovação em duas etapas da solicitação, mudança que exige aprovação nova e bloqueio de alteração direta do estado;
 - campos obrigatórios da substituição, aceitação dos valores iniciais `draft` e campos de aprovação vazios enviados pelo formulário;
-- fluxo ponta a ponta executado pelo perfil Administrator: requisição e duas aprovações próprias, vaga ligada à RQ, candidatura, gates RH/técnico/admissão/proposta, checklist, aptidão, estágio contratado, integração RQ 006, liberação PRÁTICO e avaliação final;
+- fluxo ponta a ponta executado pelo perfil Administrator: requisição com cargo selecionado e duas aprovações próprias, vaga ligada à RQ, candidatura, gates RH/técnico/admissão/proposta, checklist, aptidão, estágio contratado, integração RQ 006, liberação PRÁTICO e avaliação final;
 - exceção de administrador para aprovação condicional própria e resultado ocupacional;
 - travas de etapa por avaliação e aptidão, criação automática do checklist e bloqueio de escrita direta no resultado ocupacional;
 - cálculo do corte QAE 01, atualização da nota e liberação condicional;
@@ -102,9 +104,7 @@ Os testes usam `BaseCommon` do Odoo, ficam importados em `tests/__init__.py` e s
 Para rodar os testes, use o runner da configuração `.idea/runConfigurations/Voigt_Odoo_IDE.xml` ou o CLI Odoo com a mesma configuração local. Nesta revisão, o runner interativo já estava ativo, então os testes foram executados por `odoo-bin` no banco descartável `voigt_hr_recruitment_test2`:
 
 ```bash
-set -a
-source local-infra/.local/ide-runner.env
-set +a
+export LD_LIBRARY_PATH="$PWD/local-infra/.local/native/current/usr/lib/x86_64-linux-gnu:$PWD/local-infra/.local/native/current/usr/lib"
 export PGHOST=127.0.0.1 PGPORT=15432 PGUSER=odoo \
   PGPASSFILE="$PWD/local-infra/.pgpass" \
   ODOO_RC="$PWD/local-infra/.local/ide-odoo.conf" PYTHONPATH="$PWD"
@@ -113,7 +113,7 @@ export PGHOST=127.0.0.1 PGPORT=15432 PGUSER=odoo \
   --test-enable --test-tags /voigt_hr_recruitment --stop-after-init --http-port=8071
 ```
 
-**Resultado final:** após as correções de criação de RQ e do perfil de administrador, 16 testes do módulo executados; `0 failed, 0 error`. A suíte cobre o cenário do tutorial ponta a ponta com Administrator, incluindo criação inicial no estado draft, aprovações próprias da RQ 077, vaga, candidatura, gates, checklist, aptidão, contratação, onboarding e avaliação final. Também confirma que um usuário de Saúde Ocupacional sem recrutamento não pode consultar `hr.applicant`. Passaram ainda a compilação Python e a leitura sintática dos XML do addon. A atualização carregou views, ACLs, templates, modelos e `pt_BR.po` no Odoo 20.0, sem avisos de renderização da descrição do módulo. O runner IDE permaneceu ativo e o servidor respondeu em `127.0.0.1:8070`; sem banco selecionado na URL, o endpoint encaminhou para o seletor de bancos (HTTP 303). A execução de testes usou `odoo-bin` com a mesma configuração local e o banco descartável `voigt_hr_recruitment_test2`, pois o runner IDE já estava ocupado pela instância interativa.
+**Resultado final da validação anterior:** 16 testes do módulo; `0 failed, 0 error`. **Revalidação em 01/12/2026:** com a seleção relacional de cargo, criação contextual de vaga e novas validações, 25 testes reportados pelo Odoo; `0 failed, 0 error` no banco descartável `voigt_hr_recruitment_test2`. A suíte cobre candidatura, aprovações, vínculo de vaga, gates, checklist, aptidão, contratação e onboarding; os novos testes cobrem cargo existente, criação pelo contexto do atalho, filtro/contexto da view, exigência de cargo para envio, rejeição de cargo inativo, de outro departamento ou já associado a outra RQ e reabertura da RQ ao trocar cargo aprovado. A atualização carregou views, ACLs, templates, modelos e `pt_BR.po` no Odoo 20.0. O comando CLI usou a mesma configuração local enquanto a instância IDE em `127.0.0.1:8070` permanecia ativa; nenhum dado da base espelhada foi alterado nesta validação.
 
 Os avisos de `pdfminer.six` e `markdown2` ausentes vêm do ambiente de desenvolvimento e não impediram a instalação nem os testes do addon. Não foi feita validação visual interativa de cada view no navegador.
 
@@ -123,7 +123,7 @@ O screenshot apresentado mostrou cabeçalhos nativos das solicitações (“Name
 
 Para a tradução ser exibida, o idioma Português (Brasil) precisa estar instalado e selecionado na preferência de idioma do usuário que acessa o Odoo. As traduções de módulo são carregadas na instalação/atualização quando o idioma está instalado; por isso o guia inclui instalação do idioma, definição da preferência individual e upgrade do addon. A internacionalização não altera o idioma dos usuários nem força o idioma de toda a base.
 
-Validação feita: ativação de `pt_BR` na base descartável `voigt_hr_recruitment_test2`, carregamento do arquivo pelo comando `i18n loadlang` e inspeção de metadados `fields_get` no ORM com contexto `lang=pt_BR`. Os seis campos visíveis no screenshot foram retornados como `Nome`, `Cargo solicitado`, `Departamento`, `Tipo de contratação`, `Solicitante` e `Estado`. Também foram conferidos `Perfil do processo Voigt` no `hr.job`, `Aptidão ocupacional Voigt` no `hr.applicant`, nome, resumo e descrição do módulo em **Apps**. O `.po` inclui mensagens de modelo, campos, menus e ações; entradas que já são originalmente portuguesas mantêm o texto fonte e podem ter `msgstr` vazio, comportamento normal de gettext/Odoo. A instalação/atualização do módulo também atualiza as traduções dos idiomas instalados conforme a documentação.
+Validação feita: ativação de `pt_BR` na base descartável `voigt_hr_recruitment_test2`, carregamento do arquivo pelo comando `i18n loadlang` e inspeção de metadados `fields_get` no ORM com contexto `lang=pt_BR`. Os seis campos visíveis no screenshot foram retornados como `Nome`, `Cargo solicitado`, `Departamento`, `Tipo de contratação`, `Solicitante` e `Estado`. Também foram conferidos `Perfil do processo Voigt` no `hr.job`, `Aptidão ocupacional Voigt` no `hr.applicant`, nome, resumo e descrição do módulo em **Apps**. Nesta alteração, o novo campo relacional e suas mensagens foram extraídos novamente com `odoo-bin i18n export`; as mensagens novas foram traduzidas em `pt_BR.po`. O `.po` inclui mensagens de modelo, campos, menus e ações; entradas que já são originalmente portuguesas mantêm o texto fonte e podem ter `msgstr` vazio, comportamento normal de gettext/Odoo. A instalação/atualização do módulo também atualiza as traduções dos idiomas instalados conforme a documentação.
 
 Não foi possível usar um Web Inspector da integração IntelliJ disponível nesta sessão: a ferramenta IDE exposta não publicou comandos de navegador/inspeção. O runner local já estava ativo e o banco estava disponível; foi utilizado o ORM Odoo diretamente para confirmar a tradução dos rótulos reportados. A interface web ainda depende de selecionar um banco e autenticar um usuário cuja preferência seja pt_BR.
 
@@ -166,7 +166,7 @@ A pasta contém também documentos históricos de funcionários, versões antiga
 - [Odoo 20 - testes unitários](https://www.odoo.com/documentation/20.0/developer/tutorials/unit_tests.html) e [referência do framework de testes](https://www.odoo.com/documentation/20.0/developer/reference/backend/testing.html): organização dos testes no addon, casos transacionais, tags e execução via CLI.
 - Código local da série 20.0 usado para compatibilidade: `addons/hr_recruitment/models/hr_applicant.py`, `hr_job.py`, `hr_recruitment_stage.py`, `security/ir.access.csv`, `security/hr_recruitment_security.xml` e views do módulo nativo; também `odoo/release.py` e a configuração `.idea/runConfigurations/Voigt_Odoo_IDE.xml`. O addon declara somente `hr_recruitment` como dependência direta.
 
-As páginas técnicas Odoo foram consultadas em 24/11/2026. A documentação da série 20.0 foi priorizada porque o checkout do repositório identifica Odoo 20.0; em implantação, confirmar que a instância de destino também é 20.0 e consultar a documentação correspondente à sua edição/versão.
+As páginas técnicas Odoo foram consultadas em 24/11/2026 e 01/12/2026. A documentação da série 20.0 foi priorizada porque o checkout do repositório identifica Odoo 20.0; em implantação, confirmar que a instância de destino também é 20.0 e consultar a documentação correspondente à sua edição/versão.
 
 ## 7. Padrões de projeto, práticas Odoo e justificativas
 
@@ -327,7 +327,7 @@ Essa exceção é para administração/teste: um usuário com `base.group_system
 
 - **Breadcrumb:** `Seletor de aplicativos > Recrutamento > Vagas de emprego > Novo`.
 - Ao abrir **Recrutamento**, esta instância mostra diretamente o painel/lista **Vagas de emprego**; use o botão **Novo** no alto à esquerda. A documentação oficial confirma que o painel principal de Recrutamento lista as posições. Não procure por **Cargos** em Configuração: esse não é o rótulo nem o caminho desta versão/interface.
-- Após aprovar a RQ 077 no passo seguinte, crie a vaga **Auxiliar de Produção - Rebarbação (Treinamento)**, associe o departamento da requisição, escolha o perfil **Auxiliar de Produção - Rebarbação**, vincule a **Solicitação RQ 077** aprovada e informe uma vaga. Para demonstrar Moldagem, use outro cargo e o perfil correspondente; não misture os dois perfis.
+- Na RQ 077, selecione a vaga existente compatível ou use o atalho **Criar e editar…** para criar a vaga com perfil **Auxiliar de Produção - Rebarbação**. Configure perfil, empresa e departamento antes de enviar a RQ para aprovação; a seção 10.4 mostra os cliques. Para demonstrar Moldagem, selecione/crie outra posição com o perfil correspondente; não misture os dois perfis.
 
 **Estágios**
 
@@ -369,9 +369,13 @@ Essa exceção é para administração/teste: um usuário com `base.group_system
 ### 10.4 Passo 1 - criar e salvar a requisição RQ 077
 
 - **Breadcrumb:** `Seletor de aplicativos > Recrutamento > Processo Voigt > Solicitações RQ 077 > Novo`. A página de destino pode ter o título **Solicitações de admissão**; é o mesmo menu de requisições RQ 077.
-- Preencha os valores da tabela anterior nos campos **Empresa**, **Departamento**, **Cargo solicitado**, **Quantidade**, **Tipo de contratação**, **Motivo**, **Justificativa**, **Jornada de trabalho** e **Referência salarial**. Mantenha **Substituição** vazio para o motivo Aumento do quadro. O campo **Solicitante** vem preenchido com o usuário conectado.
-- Clique no ícone **Salvar** (nuvem/seta no formulário) ou use `Ctrl+S`. A solicitação deve ser gravada com um identificador `RQ ...` e status **Rascunho**. Agora o formulário aceita o estado inicial rascunho enviado pelo cliente Odoo. Se aparecer a validação anterior “Novas solicitações devem começar em rascunho...”, atualize o módulo para a versão corrigida (`--update=voigt_hr_recruitment`) e recarregue a página.
-- Clique **Enviar para aprovação**. O status passa para **Aguardando aprovação do setor**. Não tente preencher os campos de aprovação manualmente; eles são de auditoria e somente as ações devem gravá-los.
+- Preencha **Empresa** e **Departamento** primeiro. O campo **Cargo solicitado** agora é uma lista de vagas ativas da empresa/departamento selecionados; não se digita o nome livremente. Para o exemplo, escolha **Auxiliar de Produção - Rebarbação** (ou o registro equivalente aprovado na sua base). Os campos de departamento e empresa filtram a lista, e mudar o departamento limpa uma seleção incompatível.
+- Se o cargo desejado não estiver na lista, continue preenchendo os demais campos, salve a solicitação como **Rascunho** sem enviar para aprovação e depois volte ao campo **Cargo solicitado**. Na seta da lista, escolha **Criar e editar…**. O formulário de criação da vaga abre com empresa, departamento e solicitação preenchidos como padrão; informe o nome, confira a empresa/departamento e escolha **Perfil do processo Voigt**. Salve a vaga. O cargo novo será selecionado na RQ e vinculado a ela. A vaga não é publicada automaticamente; aguarde as aprovações antes de divulgar ou iniciar a seleção.
+- Para usar uma vaga já existente, selecione-a no campo. O Odoo não permitirá selecionar vaga de outro departamento/empresa nem vaga já vinculada a outra RQ. Se uma vaga compatível não aparecer, confirme os filtros, os dados de empresa/departamento e se ela já está vinculada a outra solicitação antes de criar outra posição.
+- Preencha os demais valores da tabela anterior: **Quantidade**, **Tipo de contratação**, **Motivo**, **Justificativa**, **Jornada de trabalho** e **Referência salarial**. Mantenha **Substituição** vazio para o motivo Aumento do quadro. **Solicitante** vem preenchido com o usuário conectado.
+- Clique no ícone **Salvar** (nuvem/seta no formulário) ou use `Ctrl+S`. A solicitação deve ser gravada como **Rascunho** e a aba **Vagas** deve exibir a posição associada. A RQ exige cargo selecionado para ser enviada. Não tente preencher os campos de aprovação manualmente; eles são de auditoria e somente as ações devem gravá-los.
+- Se estiver editando uma solicitação antiga, o valor de texto anterior pode aparecer em **Cargo da solicitação anterior**. Esse texto é preservado para consulta, mas não é a seleção relacional: escolha também uma vaga ativa em **Cargo solicitado**. Se a RQ antiga já estava aprovada, essa associação material a reabre em **Rascunho** e será preciso repetir as aprovações.
+- Clique **Enviar para aprovação**. O status passa para **Aguardando aprovação do setor**. Se aparecer uma mensagem pedindo cargo, selecione uma vaga compatível ou use **Criar e editar…**, salve a RQ e tente novamente.
 
 ### 10.5 Passo 2 - aprovar setor e diretoria com Administrator
 
@@ -387,33 +391,17 @@ Essa exceção é para administração/teste: um usuário com `base.group_system
 
 Se o usuário não for administrador do sistema, ele não pode aprovar a própria requisição nem aprovar as duas etapas como a mesma pessoa. Associe um gestor ao departamento para a aprovação setorial ou use o fluxo de usuários designados.
 
-### 10.6 Passo 3 - associar a RQ 077 a uma vaga
+### 10.6 Passo 3 - conferir a vaga depois das aprovações
 
-O painel **Vagas de emprego** mostra as posições cadastradas. O botão **Configurar** em cada cartão abre essa vaga para edição; **Novo** cria outra posição. O Odoo permite editar uma posição existente ou criar uma nova a partir desse painel ([documentação oficial de Cargos](https://www.odoo.com/documentation/20.0/pt_BR/applications/hr/recruitment/new_job.html)). Para a vaga deste exemplo, siga um dos caminhos abaixo. Não crie uma vaga duplicada só para conseguir associar a solicitação. Se a RQ aprovada cobrir mais de uma posição, repita a associação para cada vaga compatível.
+A associação da vaga é feita no campo **Cargo solicitado** da RQ, antes do envio para aprovação. Depois que a diretoria aprovar, confira os dois lados do vínculo:
 
-#### 10.6.1 Caminho A - reaproveitar vaga existente
+1. **Breadcrumb:** `Recrutamento > Processo Voigt > Solicitações RQ 077 > abrir a RQ aprovada > aba Vagas`.
+2. Confirme que a vaga escolhida/criada aparece com nome e perfil esperados. A posição fica vinculada à solicitação pela relação criada no addon; não é necessário editar a vaga para repetir o vínculo.
+3. Para conferir o perfil e a configuração da posição: `Recrutamento > Vagas de emprego > localizar a posição > Configurar`. Confira empresa, departamento, **Perfil do processo Voigt**, quantidade e campo **Solicitação RQ 077**. Não clique **Novo** se a vaga já foi selecionada na RQ.
+4. A captura anterior da lista de vagas mostrava o filtro **MACAHARIA** e `1-2 / 2`; esses dois resultados não representam necessariamente todas as vagas. Use **Tudo** na seção Departamento ou a busca se precisar localizar uma vaga.
+5. Se o perfil estiver incorreto, corrija-o no formulário da vaga e confirme com RH que continua compatível com a RQ antes de cadastrar candidatos. Trocar o cargo selecionado, a empresa ou o departamento na própria RQ aprovada a reabre para aprovação. Alterar o perfil diretamente na vaga não reabre a RQ automaticamente; trate essa edição como uma mudança controlada por RH e valide a aprovação antes de continuar.
 
-Use este caminho quando já existir uma vaga com empresa, departamento e perfil compatíveis com a RQ 077 aprovada. A vaga mostrada na captura como **AUX. DE PRODUÇÃO** é um exemplo a conferir, não uma escolha automática.
-
-1. **Breadcrumb:** `Seletor de aplicativos > Recrutamento > Vagas de emprego`.
-2. Se necessário, limpe os filtros de empresa/departamento ou use a busca no topo para localizar a vaga pelo nome. A captura mostra o filtro **MACAHARIA** aplicado e somente `1-2 / 2`; portanto, ela não representa todas as vagas da base. Clique em **Tudo** na seção Departamento para ampliar os resultados, ou ajuste a busca.
-3. Na linha/cartão da posição apropriada, clique **Configurar**. Não clique em **Novo** neste caminho.
-4. Confira o nome, a empresa e o departamento. Defina **Perfil do processo Voigt** de acordo com a atividade real: **Auxiliar de Produção - Rebarbação** somente para uma posição de Rebarbação; use Moldagem, Mecânico ou Administrativo apenas quando corresponderem ao trabalho solicitado.
-5. No campo **Solicitação RQ 077**, selecione a RQ `RQ ...` aprovada. Confira que ela corresponde à mesma empresa/departamento e ao cargo. Salve.
-6. Se a posição já estiver associada a outra requisição, pare e confirme com RH qual solicitação deve ser vinculada. O campo do addon armazena uma requisição por vaga; não substitua um vínculo existente sem autorização e sem avaliar o histórico. A quantidade aprovada na RQ também não atualiza automaticamente a quantidade de recrutamento da vaga: confira a capacidade e ajuste-a somente com aprovação de RH.
-7. Associe a vaga às etapas Voigt preparadas em 10.2, se a configuração por vaga específica for usada.
-
-#### 10.6.2 Caminho B - criar uma nova vaga
-
-Use este caminho somente se a posição necessária ainda não existir ou se RH confirmou que a vaga existente não representa o cargo/departamento/perfil da RQ.
-
-1. **Breadcrumb:** `Seletor de aplicativos > Recrutamento > Vagas de emprego > Novo`.
-2. Informe **Auxiliar de Produção - Rebarbação (Treinamento)**, empresa Voigt, departamento aprovado na RQ e responsável de recrutamento. Configure o número de vagas conforme a quantidade aprovada e validada por RH; para este exemplo, use `1`.
-3. Defina **Perfil do processo Voigt = Auxiliar de Produção - Rebarbação**. O nome e o perfil devem representar o trabalho real e a RQ; não use o perfil de Rebarbação para uma vaga de Moldagem.
-4. No campo **Solicitação RQ 077**, selecione a RQ `RQ ...` em estado **Aprovada**. Salve a vaga. O addon não cria posições automaticamente: essa conferência é deliberada para RH validar cargo, departamento, empresa e quantidade.
-5. Associe a vaga às etapas Voigt preparadas em 10.2, se a configuração por vaga específica for usada.
-
-Em ambos os caminhos, retorne à lista e confirme que a vaga aparece com o departamento/empresa esperados. Depois continue para 10.7. Se o campo **Solicitação RQ 077** não estiver visível, abra o formulário por **Configurar** ou **Novo** (não permaneça apenas no cartão do painel) e confirme que o addon está atualizado e instalado.
+O painel nativo também permite criar vaga pelo botão **Novo** ou editar uma existente por **Configurar** ([documentação oficial de Cargos](https://www.odoo.com/documentation/20.0/pt_BR/applications/hr/recruitment/new_job.html)). Neste tutorial, prefira o seletor na RQ: ele filtra as vagas do departamento e oferece **Criar e editar…** quando a posição ainda não existe.
 
 ### 10.7 Passo 4 - criar candidatura e confirmar checklist inicial
 

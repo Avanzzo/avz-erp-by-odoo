@@ -1,5 +1,6 @@
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.addons.base.tests.common import BaseCommon
+from lxml import etree
 
 
 class TestVoigtRecruitment(BaseCommon):
@@ -35,7 +36,7 @@ class TestVoigtRecruitment(BaseCommon):
 
     def test_request_submission_starts_approval_flow(self):
         request = self.env['voigt.recruitment.request'].create({
-            'department_id': self.department.id, 'job_title': 'Operador',
+            'department_id': self.department.id, 'requested_job_id': self.job.id,
             'employment_type': 'permanent', 'reason': 'headcount',
             'justification': 'Aumento aprovado no orçamento', 'work_schedule': 'Turno diurno',
             'salary_reference': 'Faixa vigente',
@@ -59,11 +60,115 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(request.department_approver_id)
         self.assertFalse(request.director_approver_id)
 
+    def test_request_requires_a_selected_job_before_submission(self):
+        request = self.env['voigt.recruitment.request'].create({
+            'department_id': self.department.id,
+            'employment_type': 'permanent', 'reason': 'headcount',
+            'justification': 'Solicitação criada sem cargo para validar a mensagem.',
+            'work_schedule': 'Turno diurno', 'salary_reference': 'Faixa vigente',
+        })
+        with self.assertRaises(UserError):
+            request.action_submit()
+
+    def test_request_can_select_existing_department_job_and_links_rq(self):
+        request = self.env['voigt.recruitment.request'].create({
+            'department_id': self.department.id, 'requested_job_id': self.job.id,
+            'employment_type': 'permanent', 'reason': 'headcount',
+            'justification': 'Solicitação fictícia vinculada a uma posição existente.',
+            'work_schedule': 'Turno diurno', 'salary_reference': 'Faixa vigente',
+        })
+        self.assertEqual(request.job_title, self.job.name)
+        self.assertEqual(self.job.voigt_request_id, request)
+        self.assertIn(self.job, request.job_ids)
+
+    def test_a_job_cannot_be_linked_to_two_requests(self):
+        request_values = {
+            'department_id': self.department.id,
+            'requested_job_id': self.job.id,
+            'employment_type': 'permanent', 'reason': 'headcount',
+            'justification': 'Solicitação fictícia para testar exclusividade do vínculo.',
+            'work_schedule': 'Turno diurno', 'salary_reference': 'Faixa vigente',
+        }
+        self.env['voigt.recruitment.request'].create(request_values)
+        with self.assertRaises(ValidationError):
+            self.env['voigt.recruitment.request'].create(request_values)
+
+    def test_request_create_and_edit_job_context_links_new_position(self):
+        request = self.env['voigt.recruitment.request'].create({
+            'department_id': self.department.id,
+            'employment_type': 'permanent', 'reason': 'headcount',
+            'justification': 'Solicitação fictícia para testar o atalho de criação.',
+            'work_schedule': 'Turno diurno', 'salary_reference': 'Faixa vigente',
+        })
+        new_job = self.env['hr.job'].with_context(
+            default_department_id=self.department.id,
+            default_company_id=self.company.id,
+            default_voigt_request_id=request.id,
+        ).create({'name': 'Operador novo - teste', 'department_id': self.department.id,
+                  'company_id': self.company.id})
+        request.write({'requested_job_id': new_job.id})
+        self.assertEqual(request.job_title, new_job.name)
+        self.assertEqual(new_job.voigt_request_id, request)
+        self.assertIn(new_job, request.job_ids)
+
+    def test_request_form_filters_jobs_and_offers_create_and_edit_defaults(self):
+        view = self.env['voigt.recruitment.request'].get_view(
+            view_id=self.env.ref('voigt_hr_recruitment.voigt_recruitment_request_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        job_field = root.xpath("//field[@name='requested_job_id']")[0]
+        self.assertIn("'department_id'", job_field.get('domain'))
+        self.assertIn("'company_id'", job_field.get('domain'))
+        self.assertIn("'default_department_id'", job_field.get('context'))
+        self.assertIn("'default_voigt_request_id'", job_field.get('context'))
+        self.assertIn('no_quick_create', job_field.get('options'))
+
+    def test_request_rejects_job_from_another_department(self):
+        other_department = self.env['hr.department'].sudo().create({
+            'name': 'Outro departamento Voigt - teste', 'company_id': self.company.id,
+        })
+        other_job = self.env['hr.job'].sudo().create({
+            'name': 'Cargo de outro departamento - teste',
+            'company_id': self.company.id, 'department_id': other_department.id,
+        })
+        with self.assertRaises(ValidationError):
+            self.env['voigt.recruitment.request'].create({
+                'department_id': self.department.id, 'requested_job_id': other_job.id,
+                'employment_type': 'permanent', 'reason': 'headcount',
+                'justification': 'Solicitação incompatível criada para testar a regra.',
+                'work_schedule': 'Turno diurno', 'salary_reference': 'Faixa vigente',
+            })
+
+    def test_changing_approved_request_job_reopens_approvals_and_moves_link(self):
+        administrator = self.env.ref('base.user_admin')
+        request = self.env['voigt.recruitment.request'].with_user(administrator).create({
+            'department_id': self.department.id, 'requested_job_id': self.job.id,
+            'employment_type': 'permanent', 'reason': 'headcount',
+            'justification': 'Solicitação fictícia para testar troca de cargo.',
+            'work_schedule': 'Turno diurno', 'salary_reference': 'Faixa vigente',
+        })
+        request.with_user(administrator).action_submit()
+        request.with_user(administrator).action_approve_department()
+        request.with_user(administrator).action_approve_director()
+        alternative_job = self.env['hr.job'].with_user(administrator).create({
+            'name': 'Auxiliar alternativo - teste', 'company_id': self.company.id,
+            'department_id': self.department.id,
+        })
+
+        request.with_user(administrator).write({'requested_job_id': alternative_job.id})
+
+        self.assertEqual(request.state, 'draft')
+        self.assertFalse(request.department_approver_id)
+        self.assertFalse(self.job.voigt_request_id)
+        self.assertEqual(alternative_job.voigt_request_id, request)
+        self.assertEqual(request.job_title, alternative_job.name)
+
     def test_system_administrator_can_complete_test_approvals_for_own_request(self):
         administrator = self.env.ref('base.user_admin')
         self.assertTrue(administrator.has_group('base.group_system'))
         request = self.env['voigt.recruitment.request'].with_user(administrator).create({
-            'department_id': self.department.id, 'job_title': 'Auxiliar de Produção',
+            'department_id': self.department.id, 'requested_job_id': self.job.id,
             'employment_type': 'permanent', 'reason': 'headcount',
             'justification': 'Aumento de capacidade previsto para o setor.',
             'work_schedule': 'Turno conforme escala do setor', 'salary_reference': 'Faixa aprovada',
@@ -89,7 +194,7 @@ class TestVoigtRecruitment(BaseCommon):
         })
         request = self.env['voigt.recruitment.request'].sudo().create({
             'company_id': self.company.id, 'department_id': self.department.id,
-            'job_title': 'Operador - teste', 'employment_type': 'permanent', 'reason': 'headcount',
+            'requested_job_id': self.job.id, 'employment_type': 'permanent', 'reason': 'headcount',
             'justification': 'Solicitação fictícia de teste.', 'work_schedule': 'Turno de teste',
             'salary_reference': 'Faixa de teste', 'requester_id': requester.id,
         })
@@ -125,9 +230,14 @@ class TestVoigtRecruitment(BaseCommon):
 
     def test_administrator_can_complete_tutorial_flow_end_to_end(self):
         administrator = self.env.ref('base.user_admin')
+        job = self.env['hr.job'].with_user(administrator).create({
+            'name': 'Auxiliar de Produção - Rebarbação (Treinamento)',
+            'company_id': self.company.id, 'department_id': self.department.id,
+            'voigt_profile': 'production_rebarbacao',
+        })
         request = self.env['voigt.recruitment.request'].with_user(administrator).create({
             'company_id': self.company.id, 'department_id': self.department.id,
-            'job_title': 'Auxiliar de Produção - Rebarbação', 'quantity': 1,
+            'requested_job_id': job.id, 'quantity': 1,
             'employment_type': 'permanent', 'reason': 'headcount',
             'justification': 'Caso fictício para validar o tutorial do addon.',
             'work_schedule': 'Turno de teste', 'salary_reference': 'Faixa de demonstração',
@@ -139,11 +249,6 @@ class TestVoigtRecruitment(BaseCommon):
         request.with_user(administrator).action_approve_department()
         request.with_user(administrator).action_approve_director()
 
-        job = self.env['hr.job'].with_user(administrator).create({
-            'name': 'Auxiliar de Produção - Rebarbação (Treinamento)',
-            'company_id': self.company.id, 'department_id': self.department.id,
-            'voigt_profile': 'production_rebarbacao', 'voigt_request_id': request.id,
-        })
         applicant = self.env['hr.applicant'].with_user(administrator).create({
             'partner_name': 'Candidato Fictício Voigt - Treinamento', 'job_id': job.id,
             'company_id': self.company.id,
@@ -228,7 +333,7 @@ class TestVoigtRecruitment(BaseCommon):
         })
         self.department.sudo().write({'manager_id': department_employee.id})
         request = self.env['voigt.recruitment.request'].create({
-            'department_id': self.department.id, 'job_title': 'Técnico',
+            'department_id': self.department.id, 'requested_job_id': self.job.id,
             'employment_type': 'permanent', 'reason': 'headcount',
             'justification': 'Vaga aprovada no planejamento', 'work_schedule': 'Horário do setor',
             'salary_reference': 'Faixa vigente',

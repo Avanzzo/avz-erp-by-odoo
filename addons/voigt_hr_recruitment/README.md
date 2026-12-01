@@ -145,15 +145,15 @@ Revise os menus **Processo Voigt > Modelos do checklist**, **Critérios por perf
 ### 1. Abrir e aprovar uma solicitação RQ 077
 
 1. Acesse **Recrutamento > Processo Voigt > Solicitações RQ 077** e crie uma solicitação.
-2. Informe empresa, departamento, cargo, quantidade, tipo (efetivo, temporário ou estagiário), motivo, justificativa, jornada e referência salarial. Se o motivo for substituição, informe quem/cargo será substituído.
-3. Use **Enviar para aprovação**. O aprovador do setor usa **Aprovar setor**; o solicitante não pode aprovar a própria solicitação. Com gestor do departamento configurado, ele deve aprovar, salvo autorização do grupo Voigt Manager.
+2. Informe empresa e departamento; em **Cargo solicitado**, selecione uma posição ativa daquele departamento. O campo filtra as vagas existentes por empresa e departamento. Se o cargo ainda não existir, preencha os demais dados, salve a RQ como rascunho e use **Criar e editar…** no campo para cadastrar uma posição com a empresa/departamento já sugeridos. Defina também quantidade, tipo (efetivo, temporário ou estagiário), motivo, justificativa, jornada e referência salarial. Se o motivo for substituição, informe quem/cargo será substituído.
+3. Confira a aba **Vagas** da solicitação: a posição selecionada fica ligada à RQ. Clique **Enviar para aprovação** somente depois de selecionar/criar o cargo. O aprovador do setor usa **Aprovar setor**; o solicitante não pode aprovar a própria solicitação. Com gestor do departamento configurado, ele deve aprovar, salvo autorização do grupo Voigt Manager.
 4. Um segundo usuário, diferente do solicitante e do aprovador do setor, usa **Aprovar diretoria**. Para rejeitar, preencha o motivo e use **Rejeitar**.
 
-Alterações materiais em uma solicitação já aprovada retornam a solicitação para rascunho e limpam as aprovações anteriores. A vaga não é criada automaticamente.
+O atalho **Criar e editar…** cria a posição sem publicá-la. A seleção na RQ registra o vínculo e habilita a conferência do processo; divulgue/inicie a seleção apenas depois da aprovação. Alterações materiais, inclusive trocar o cargo, em uma solicitação já aprovada retornam a solicitação para rascunho e limpam as aprovações anteriores. Registros antigos conservam o nome textual do cargo e devem receber uma vaga correspondente no novo campo antes de serem enviados novamente.
 
 ### 2. Criar a vaga e associar candidatos
 
-Depois da aprovação da RQ, primeiro confira o painel **Recrutamento > Vagas de emprego**. Se já existir posição compatível, abra-a pelo botão **Configurar** e associe a **Solicitação RQ 077** aprovada; confira empresa, departamento e perfil antes de salvar. Se não houver posição correspondente, use **Novo** para criar a vaga e associe a RQ aprovada no mesmo campo. Não duplique vagas existentes nem substitua vínculo com outra RQ sem validação de RH. O campo de vínculo guarda uma requisição por vaga e não ajusta automaticamente a quantidade de vagas. O tutorial do relatório detalha os dois caminhos na seção 10.6.
+Depois da aprovação, confira a aba **Vagas** da RQ e o formulário da posição. Se a posição foi selecionada da lista, o perfil pode ser conferido/editado em **Recrutamento > Vagas de emprego > Configurar**. O campo de vínculo guarda uma RQ por posição e não ajusta automaticamente a quantidade de vagas. Não duplique vagas nem substitua vínculos sem validação de RH. O tutorial do relatório detalha seleção existente e criação pelo atalho na seção 10.4.
 
 Cadastre cada candidatura usando o fluxo nativo e associe-a à vaga. O addon cria automaticamente os itens ativos do checklist que sejam globais (`all`) ou do perfil da vaga. O usuário ainda deve registrar avaliações e evidências; o addon não importa currículos ou preenche pareceres.
 
@@ -180,7 +180,7 @@ Os gates de admissão e proposta exigem resultado ocupacional Apto. O grupo de s
 
 ### 5. Proposta, contratação e RQ 006
 
-Antes de uma etapa de proposta, associe a vaga à RQ 077 aprovada e finalize checklist obrigatório e aptidão. O addon não gera proposta, contrato ou datas contratuais de 45+45 dias.
+Antes de uma etapa de proposta, confira que a vaga da candidatura está ligada à RQ 077 aprovada e finalize checklist obrigatório e aptidão. O addon não gera proposta, contrato ou datas contratuais de 45+45 dias.
 
 Quando a candidatura for movida a uma etapa nativa marcada como **Hired Stage/Etapa contratada**, será criado um registro único **Integração RQ 006**. A integração relaciona-se ao candidato e ao empregado nativo, se o fluxo de contratação tiver criado esse vínculo.
 

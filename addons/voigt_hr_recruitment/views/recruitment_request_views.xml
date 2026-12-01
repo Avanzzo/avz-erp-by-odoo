@@ -36,7 +36,18 @@
                         <group>
                             <field name="company_id" />
                             <field name="department_id" />
-                            <field name="job_title" />
+                            <field name="requested_job_id"
+                                domain="[('active', '=', True),
+                                    ('department_id', '=', department_id),
+                                    ('company_id', 'in', [False, company_id]),
+                                    ('voigt_request_id', 'in', [False, id])]"
+                                context="{'default_department_id': department_id,
+                                    'default_company_id': company_id,
+                                    'default_voigt_request_id': id}"
+                                options="{'no_quick_create': True}"
+                                help="Selecione uma vaga ativa do departamento. Se não existir, use Criar e editar para cadastrar a posição." />
+                            <field name="job_title" string="Cargo da solicitação anterior"
+                                readonly="1" invisible="requested_job_id" />
                             <field name="quantity" />
                             <field name="employment_type" />
                         </group>

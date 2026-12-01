@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 16:10+0000\n"
-"PO-Revision-Date: 2026-11-24 16:10+0000\n"
+"POT-Creation-Date: 2026-12-01 14:29+0000\n"
+"PO-Revision-Date: 2026-12-01 14:29+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -379,6 +379,22 @@ msgstr ""
 #. module: voigt_hr_recruitment
 #: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.skill_analysis
 msgid "Capacidade analítica"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_recruitment_request_view_form
+msgid "Cargo da solicitação anterior"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__requested_job_id
+msgid "Cargo solicitado"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Cargo solicitado removido"
 msgstr ""
 
 #. module: voigt_hr_recruitment
@@ -1616,6 +1632,27 @@ msgid "Scored evaluation is only available for QAE assessments."
 msgstr ""
 
 #. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid ""
+"Selecione novamente um cargo pertencente à empresa e ao departamento "
+"escolhidos."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_recruitment_request_view_form
+msgid ""
+"Selecione uma vaga ativa do departamento. Se não existir, use Criar e editar"
+" para cadastrar a posição."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Select or create a job position before submitting this request."
+msgstr ""
+
+#. module: voigt_hr_recruitment
 #: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_recruitment_stage__voigt_gate__none
 msgid "Sem bloqueio Voigt"
 msgstr ""
@@ -1746,6 +1783,30 @@ msgstr ""
 #. odoo-python
 #: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
 msgid "The production area must match the position profile."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requested job is already linked to another RQ 077 request."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requested job must be active."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requested job must belong to the selected company."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requested job must belong to the selected department."
 msgstr ""
 
 #. module: voigt_hr_recruitment

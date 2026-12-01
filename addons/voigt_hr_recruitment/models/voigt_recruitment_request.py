@@ -11,7 +11,11 @@ class VoigtRecruitmentRequest(models.Model):
     name = fields.Char(default='New', readonly=True, copy=False, tracking=True)
     company_id = fields.Many2one('res.company', required=True, default=lambda self: self.env.company, tracking=True)
     department_id = fields.Many2one('hr.department', required=True, check_company=True, tracking=True)
-    job_title = fields.Char(required=True, tracking=True)
+    requested_job_id = fields.Many2one(
+        'hr.job', string='Cargo solicitado', check_company=True, tracking=True, ondelete='restrict',
+    )
+    # Keep the text column as a snapshot for requests created before the job relation was introduced.
+    job_title = fields.Char(tracking=True)
     employment_type = fields.Selection([
         ('permanent', 'Efetivo'), ('temporary', 'Temporário'), ('intern', 'Estagiário'),
     ], required=True, tracking=True)
@@ -38,6 +42,7 @@ class VoigtRecruitmentRequest(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        vals_list = [vals.copy() for vals in vals_list]
         approval_fields = {
             'department_approver_id', 'department_approved_at',
             'director_approver_id', 'director_approved_at',
@@ -45,16 +50,24 @@ class VoigtRecruitmentRequest(models.Model):
         for vals in vals_list:
             if vals.get('state', 'draft') != 'draft' or any(vals.get(field) for field in approval_fields):
                 raise ValidationError(self.env._('New requests must start in draft without approval records.'))
+            if vals.get('requested_job_id'):
+                vals['job_title'] = self.env['hr.job'].browse(vals['requested_job_id']).name
             if vals.get('name', 'New') == 'New':
                 vals['name'] = self.env['ir.sequence'].next_by_code('voigt.recruitment.request') or 'New'
-        return super().create(vals_list)
+        requests = super().create(vals_list)
+        requests._link_requested_jobs()
+        return requests
 
     def write(self, vals):
-        protected_values = {'state', 'department_approver_id', 'department_approved_at', 'director_approver_id', 'director_approved_at'}
+        vals = vals.copy()
+        protected_values = {
+            'state', 'department_approver_id', 'department_approved_at',
+            'director_approver_id', 'director_approved_at',
+        }
         if protected_values.intersection(vals):
             raise UserError(self.env._('Use the request approval actions to change approval status.'))
         material_fields = {
-            'company_id', 'department_id', 'job_title', 'employment_type', 'reason',
+            'company_id', 'department_id', 'requested_job_id', 'job_title', 'employment_type', 'reason',
             'justification', 'replacement_for', 'work_schedule', 'salary_reference', 'quantity',
         }
         if material_fields.intersection(vals):
@@ -64,20 +77,66 @@ class VoigtRecruitmentRequest(models.Model):
                     'state': 'draft', 'department_approver_id': False, 'department_approved_at': False,
                     'director_approver_id': False, 'director_approved_at': False,
                 })
-        return super().write(vals)
+        previous_jobs = self.mapped('requested_job_id') if 'requested_job_id' in vals else self.env['hr.job']
+        if vals.get('requested_job_id'):
+            vals['job_title'] = self.env['hr.job'].browse(vals['requested_job_id']).name
+        result = super().write(vals)
+        if 'requested_job_id' in vals:
+            for request in self:
+                old_jobs = previous_jobs.filtered(
+                    lambda job: job.voigt_request_id == request and job != request.requested_job_id
+                )
+                old_jobs.sudo().write({'voigt_request_id': False})
+            self._link_requested_jobs()
+        return result
 
-    @api.constrains('quantity', 'reason', 'replacement_for')
+    def _link_requested_jobs(self):
+        """Keep the position's reverse RQ link in sync for the offer-stage gate."""
+        for request in self.filtered('requested_job_id'):
+            request.requested_job_id.sudo().write({'voigt_request_id': request.id})
+
+    @api.onchange('department_id', 'company_id')
+    def _onchange_job_scope(self):
+        for request in self:
+            job = request.requested_job_id
+            if job and (
+                job.department_id != request.department_id
+                or (job.company_id and job.company_id != request.company_id)
+            ):
+                request.requested_job_id = False
+                return {
+                    'warning': {
+                        'title': self.env._('Cargo solicitado removido'),
+                        'message': self.env._(
+                            'Selecione novamente um cargo pertencente à empresa e ao departamento escolhidos.'
+                        ),
+                    }
+                }
+
+    @api.constrains('quantity', 'reason', 'replacement_for', 'requested_job_id', 'department_id', 'company_id')
     def _check_request_values(self):
         for request in self:
             if request.quantity < 1:
                 raise ValidationError(self.env._('The requested quantity must be at least one.'))
             if request.reason == 'replacement' and not request.replacement_for:
                 raise ValidationError(self.env._('Specify the position or employee being replaced.'))
+            job = request.requested_job_id
+            if job:
+                if not job.active:
+                    raise ValidationError(self.env._('The requested job must be active.'))
+                if job.department_id != request.department_id:
+                    raise ValidationError(self.env._('The requested job must belong to the selected department.'))
+                if job.company_id and job.company_id != request.company_id:
+                    raise ValidationError(self.env._('The requested job must belong to the selected company.'))
+                if job.voigt_request_id and job.voigt_request_id != request:
+                    raise ValidationError(self.env._('The requested job is already linked to another RQ 077 request.'))
 
     def action_submit(self):
         for request in self:
             if request.state != 'draft':
                 raise UserError(self.env._('Only draft requests can be submitted.'))
+            if not request.requested_job_id:
+                raise UserError(self.env._('Select or create a job position before submitting this request.'))
             super(VoigtRecruitmentRequest, request).write({'state': 'to_approve'})
 
     def action_approve_department(self):
