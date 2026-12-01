@@ -230,6 +230,42 @@ msgid "Assessment Date"
 msgstr "Data da avaliação"
 
 #. module: voigt_hr_recruitment
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "Assessment appointment"
+msgstr "Agendamento da avaliação"
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__assessment_datetime
+msgid "Assessment Date and Time"
+msgstr "Data e hora da avaliação"
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__calendar_event_id
+msgid "Calendar Event"
+msgstr "Evento no Calendário"
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__calendar_event_ids
+msgid "Calendar Events"
+msgstr "Eventos de calendário"
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_calendar_event__voigt_assessment_id
+msgid "Voigt Assessment"
+msgstr "Avaliação Voigt"
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_applicant_assessment_view_form
+msgid "Open in Calendar"
+msgstr "Abrir no Calendário"
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "Set the assessment date and time to create its calendar event."
+msgstr "Informe a data e a hora da avaliação para criar o evento no Calendário."
+
+#. module: voigt_hr_recruitment
 #: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__assessment_type
 #: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_criterion_template__assessment_type
 msgid "Assessment Type"
@@ -2127,3 +2163,8 @@ msgstr "Motivo da dispensa"
 #: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__work_schedule
 msgid "Work Schedule"
 msgstr "Jornada de trabalho"
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.constraint,message:voigt_hr_recruitment.constraint_calendar_event_voigt_assessment_unique_event
+msgid "Each Voigt assessment can only have one calendar event."
+msgstr "Cada avaliação Voigt pode ter somente um evento no Calendário."

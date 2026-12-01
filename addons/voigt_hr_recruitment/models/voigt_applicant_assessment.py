@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
@@ -17,6 +19,13 @@ class VoigtApplicantAssessment(models.Model):
     ], required=True, tracking=True)
     assessor_id = fields.Many2one('res.users', required=True, default=lambda self: self.env.user, tracking=True)
     assessment_date = fields.Date(default=fields.Date.context_today, required=True, tracking=True)
+    assessment_datetime = fields.Datetime(string='Assessment Date and Time', tracking=True)
+    calendar_event_ids = fields.One2many(
+        'calendar.event', 'voigt_assessment_id', string='Calendar Events', readonly=True,
+    )
+    calendar_event_id = fields.Many2one(
+        'calendar.event', compute='_compute_calendar_event_id', string='Calendar Event',
+    )
     revision = fields.Char(help='Revisão do formulário ou rubrica aplicada.')
     score = fields.Float(tracking=True, help='Pontuação total, quando aplicável.')
     maximum_score = fields.Float(default=100.0)
@@ -38,11 +47,22 @@ class VoigtApplicantAssessment(models.Model):
     conditional_approved_at = fields.Datetime(readonly=True, tracking=True)
     criterion_ids = fields.One2many('voigt.applicant.assessment.criterion', 'assessment_id', string='Critérios da vaga')
 
+    @api.depends('calendar_event_ids')
+    def _compute_calendar_event_id(self):
+        for assessment in self:
+            assessment.calendar_event_id = assessment.calendar_event_ids[:1]
+
+    def _get_local_assessment_date(self, value):
+        local_datetime = fields.Datetime.context_timestamp(self, fields.Datetime.to_datetime(value))
+        return local_datetime.date()
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
             if vals.get('result', 'pending') != 'pending':
                 raise ValidationError(self.env._('Assessments must start as pending. Use an assessment action to record a decision.'))
+            if vals.get('assessment_datetime'):
+                vals['assessment_date'] = self._get_local_assessment_date(vals['assessment_datetime'])
             assessment_type = vals.get('assessment_type')
             if assessment_type == 'qae_01':
                 vals.setdefault('revision', 'RQ 079 Rev. B')
@@ -56,6 +76,7 @@ class VoigtApplicantAssessment(models.Model):
             ])
             if templates:
                 assessment.criterion_ids = [Command.create({'name': template.name}) for template in templates]
+        assessments._sync_calendar_event()
         return assessments
 
     def write(self, vals):
@@ -63,10 +84,61 @@ class VoigtApplicantAssessment(models.Model):
         if protected_fields.intersection(vals):
             raise UserError(self.env._('Use an assessment action to record a decision.'))
         if {'score', 'maximum_score', 'cutoff_score'}.intersection(vals):
-            return super().write(dict(
-                vals, result='pending', conditional_approver_id=False, conditional_approved_at=False,
-            ))
-        return super().write(vals)
+            vals = dict(vals, result='pending', conditional_approver_id=False, conditional_approved_at=False)
+        else:
+            vals = dict(vals)
+        if vals.get('assessment_datetime'):
+            vals['assessment_date'] = self._get_local_assessment_date(vals['assessment_datetime'])
+        result = super().write(vals)
+        if not self.env.context.get('skip_voigt_calendar_sync') and {
+            'assessment_datetime', 'assessor_id', 'assessment_type', 'applicant_id',
+        }.intersection(vals):
+            self._sync_calendar_event()
+        return result
+
+    def _sync_calendar_event(self):
+        Event = self.env['calendar.event']
+        for assessment in self:
+            event = assessment.calendar_event_id
+            if not assessment.assessment_datetime:
+                if event:
+                    event.with_context(skip_voigt_calendar_sync=True).unlink()
+                continue
+
+            type_label = dict(assessment._fields['assessment_type'].selection).get(assessment.assessment_type)
+            candidate = assessment.applicant_id.partner_name or assessment.applicant_id.name
+            start = fields.Datetime.to_datetime(assessment.assessment_datetime)
+            duration = event.duration if event else 1.0
+            event_values = {
+                'name': f'{type_label} - {candidate}',
+                'start': assessment.assessment_datetime,
+                'stop': fields.Datetime.to_string(start + timedelta(hours=duration)),
+                'duration': duration,
+                'user_id': assessment.assessor_id.id,
+                'partner_ids': [Command.set(assessment.assessor_id.partner_id.ids)],
+                'applicant_id': assessment.applicant_id.id,
+                'voigt_assessment_id': assessment.id,
+                'privacy': 'confidential',
+                'show_as': 'busy',
+                'alarm_ids': [Command.set([self.env.ref('calendar.alarm_notif_1').id])],
+            }
+            if event:
+                event.with_context(skip_voigt_calendar_sync=True).write(event_values)
+            else:
+                Event.with_context(skip_voigt_calendar_sync=True).create(event_values)
+
+    def action_open_calendar_event(self):
+        self.ensure_one()
+        if not self.calendar_event_id:
+            raise UserError(self.env._('Set the assessment date and time to create its calendar event.'))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Assessment appointment'),
+            'res_model': 'calendar.event',
+            'res_id': self.calendar_event_id.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
 
 
 

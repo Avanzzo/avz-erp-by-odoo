@@ -9,7 +9,7 @@ O módulo mantém o fluxo Kanban e os cadastros nativos do Odoo e adiciona:
 - requisição de vaga baseada no RQ 077, com aprovações distintas do setor e diretoria;
 - perfis de vaga Voigt e critérios de avaliação por perfil;
 - matriz CRUD de competências por vaga, com modelos por perfil, leitura na candidatura e origem documental em cada critério;
-- avaliações de RH, técnica, diretoria, QAE 01/02, organizacional e experiência;
+- avaliações de RH, técnica, diretoria, QAE 01/02, organizacional e experiência, com agendamento integrado ao Calendário do Odoo;
 - cálculo de resultado QAE com nota e corte configuráveis; aprovação condicional com justificativa e aprovador diferente do avaliador;
 - checklist de admissão baseado no RQ 052, com verificação auditável e dispensa justificada;
 - registro restrito de aptidão ocupacional e bloqueio de etapas sem resultado apto;
@@ -21,7 +21,7 @@ O addon estende `hr.job`, `hr.applicant` e `hr.recruitment.stage` sem alterar o 
 ## Compatibilidade
 
 - Odoo **20.0**.
-- Dependência direta: `hr_recruitment` (o módulo nativo gerencia as dependências de RH necessárias).
+- Dependências diretas: `hr_recruitment` e `calendar` (Recrutamento utiliza o Calendário nativo para entrevistas e compromissos).
 - Implantação em Odoo.sh ou Odoo self-hosted/on-premise. Addons com código Python não podem ser instalados diretamente no Odoo Online.
 - Licença declarada no manifesto: LGPL-3.
 
@@ -177,10 +177,10 @@ Antes de cadastrar, pesquise o nome na lista de candidaturas. Se já existir can
 Com usuário Voigt Manager, abra a aba **Processo Voigt** do candidato e adicione avaliações em **Avaliações**. Selecione RH, técnica, diretoria, QAE 01, QAE 02, organizacional ou experiência e confirme avaliador, data e revisão.
 
 - **QAE 01/02:** informe a nota total obtida na aplicação da rubrica aprovada, máximo (padrão 100) e corte (padrão 60). Clique **Calcular resultado**. A nota igual/acima do corte resulta em Apto; abaixo, Inapto. O addon não corrige respostas.
-- **Entrevista/avaliação não QAE:** avaliador indicado ou Voigt Manager usa **Marcar apto** ou **Marcar inapto**. Uma avaliação técnica cria linhas de critério do perfil para preencher evidências e notas.
+- **Entrevista/avaliação não QAE:** informe data e hora no campo **Data e hora da avaliação**. O addon cria uma reunião de uma hora no Calendário, atribuída ao avaliador, com lembrete Odoo padrão de 15 minutos. O seletor padrão trabalha com precisão de minutos e armazena os segundos como `00`. Use **Abrir no Calendário** para conferir ou reagendar; mudanças feitas no evento atualizam a avaliação. O candidato não é convidado automaticamente. Depois, o avaliador indicado ou Voigt Manager usa **Marcar apto** ou **Marcar inapto**. Uma avaliação técnica cria linhas de critério do perfil para preencher evidências e notas.
 - **Aprovação condicional:** Voigt Manager informa justificativa e registra a aprovação. O aprovador não pode ser o avaliador.
 
-Para mover o candidato a estágio com gate RH/técnico, o resultado correspondente deve ser Apto ou Liberado condicional. Agendas, reuniões e retornos devem ser geridos pelo fluxo nativo; este addon não gera reuniões ou e-mails automáticos.
+Para mover o candidato a estágio com gate RH/técnico, o resultado correspondente deve ser Apto ou Liberado condicional. O addon não envia mensagem de seleção ao candidato; o evento de Calendário fica vinculado à candidatura e os lembretes seguem as configurações padrão do Odoo.
 
 ### 4. Completar documentos e aptidão
 
@@ -211,7 +211,7 @@ As datas são editáveis, e o módulo não agenda atividades. Os documentos dive
 
 ## Limites e cuidados
 
-- O módulo não cria automaticamente estágios, vagas, propostas, contratos, reuniões ou e-mails.
+- O módulo não cria automaticamente estágios, vagas, propostas, contratos ou e-mails. Ao informar data e hora em uma avaliação, cria e mantém a reunião correspondente no Calendário do Odoo.
 - QAE registra a pontuação total inserida pelo avaliador; não interpreta respostas.
 - Templates/checklists iniciais são intencionalmente mínimos e precisam de revisão por RH/DP e SGQ.
 - Não são critérios automáticos: idade, estado civil, filhos, moradia, aparência ou condição clínica. Experiência com lixadeira para Rebarbação é diferencial, não eliminatório.

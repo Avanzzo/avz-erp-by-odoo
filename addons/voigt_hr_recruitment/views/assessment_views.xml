@@ -9,6 +9,7 @@
                     <button name="action_mark_approved" type="object" string="Marcar apto" invisible="assessment_type in ('qae_01', 'qae_02') or result == 'approved'" />
                     <button name="action_mark_rejected" type="object" string="Marcar inapto" invisible="assessment_type in ('qae_01', 'qae_02') or result == 'rejected'" />
                     <button name="action_approve_conditionally" type="object" string="Aprovar condicionalmente" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" invisible="result == 'conditional'" />
+                    <button name="action_open_calendar_event" type="object" string="Open in Calendar" invisible="not assessment_datetime" />
                     <field name="result" widget="statusbar" />
                 </header>
                 <sheet>
@@ -16,7 +17,7 @@
                         <field name="applicant_id" />
                         <field name="assessment_type" />
                         <field name="assessor_id" />
-                        <field name="assessment_date" />
+                        <field name="assessment_datetime" />
                         <field name="revision" />
                     </group>
                     <group string="Pontuação">

@@ -1,11 +1,11 @@
 {
     'name': 'Voigt Recruitment Process',
-    'version': '20.0.1.1.7',
+    'version': '20.0.1.1.8',
     'category': 'Human Resources/Recruitment',
     'summary': 'Voigt-specific recruitment controls and onboarding',
     'description': 'Voigt recruitment controls, assessments, admission checklist and onboarding.',
     'author': 'Kezpo Solutions Br',
-    'depends': ['hr_recruitment'],
+    'depends': ['hr_recruitment', 'calendar'],
     'data': [
         'security/voigt_hr_recruitment_security.xml',
         'security/ir.access.csv',

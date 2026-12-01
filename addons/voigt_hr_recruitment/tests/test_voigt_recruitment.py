@@ -1,5 +1,6 @@
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.addons.base.tests.common import BaseCommon
+from odoo import fields
 from lxml import etree
 
 
@@ -488,6 +489,49 @@ class TestVoigtRecruitment(BaseCommon):
         button = root.xpath("//button[@name='action_mark_approved']")
         self.assertEqual(len(button), 1)
         self.assertEqual(button[0].get('string'), 'Marcar apto')
+        self.assertTrue(root.xpath("//field[@name='assessment_datetime']"))
+        calendar_button = root.xpath("//button[@name='action_open_calendar_event']")
+        self.assertEqual(len(calendar_button), 1)
+        self.assertEqual(calendar_button[0].get('string'), 'Open in Calendar')
+        field_label = self.env['voigt.applicant.assessment'].with_context(lang='pt_BR').fields_get(
+            ['assessment_datetime'],
+        )['assessment_datetime']['string']
+        self.assertEqual(field_label, 'Data e hora da avaliação')
+
+    def test_assessment_datetime_creates_and_synchronizes_calendar_meeting(self):
+        start = '2026-12-15 14:30:00'
+        assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': self.env['hr.applicant'].create({
+                'partner_name': 'Candidata com entrevista agendada', 'job_id': self.job.id,
+            }).id,
+            'assessment_type': 'hr',
+            'assessor_id': self.env.user.id,
+            'assessment_datetime': start,
+        })
+
+        event = assessment.calendar_event_id
+        self.assertTrue(event)
+        self.assertEqual(event.start, assessment.assessment_datetime)
+        self.assertEqual(fields.Datetime.to_string(event.stop), '2026-12-15 15:30:00')
+        self.assertEqual(event.applicant_id, assessment.applicant_id)
+        self.assertEqual(event.voigt_assessment_id, assessment)
+        self.assertEqual(event.user_id, assessment.assessor_id)
+        self.assertIn(self.env.user.partner_id, event.partner_ids)
+        self.assertEqual(event.privacy, 'confidential')
+        self.assertIn(self.env.ref('calendar.alarm_notif_1'), event.alarm_ids)
+        self.assertEqual(assessment.action_open_calendar_event()['res_id'], event.id)
+
+        rescheduled_start = '2026-12-16 15:45:00'
+        assessment.write({'assessment_datetime': rescheduled_start})
+        self.assertEqual(event.start, assessment.assessment_datetime)
+
+        calendar_rescheduled_start = '2026-12-17 16:15:00'
+        event.write({'start': calendar_rescheduled_start})
+        self.assertEqual(assessment.assessment_datetime, event.start)
+
+        event.unlink()
+        self.assertFalse(assessment.assessment_datetime)
+        self.assertFalse(assessment.calendar_event_id)
 
     def test_qae_cutoff_calculates_result(self):
         applicant = self.env['hr.applicant'].create({

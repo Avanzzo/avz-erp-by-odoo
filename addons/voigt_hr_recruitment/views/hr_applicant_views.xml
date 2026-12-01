@@ -11,7 +11,7 @@
                             <list editable="bottom" open_form_view="1">
                                 <field name="assessment_type" />
                                 <field name="assessor_id" />
-                                <field name="assessment_date" />
+                                <field name="assessment_datetime" />
                                 <field name="revision" />
                                 <field name="score" />
                                 <field name="result" />
