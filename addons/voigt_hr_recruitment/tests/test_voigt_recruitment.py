@@ -513,6 +513,31 @@ class TestVoigtRecruitment(BaseCommon):
         translated_action = assessment.with_context(lang='pt_BR').action_open_form()
         self.assertEqual(translated_action['name'], 'Avaliação da candidatura')
 
+    def test_assessment_header_uses_type_and_candidate_name(self):
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata para nome amigável', 'job_id': self.job.id,
+        })
+        assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id,
+            'assessment_type': 'hr',
+            'assessor_id': self.env.user.id,
+        })
+        self.assertEqual(
+            assessment.display_name,
+            'Entrevista RH - Candidata para nome amigável',
+        )
+
+        assessment.write({'assessment_type': 'technical'})
+        self.assertEqual(
+            assessment.display_name,
+            'Entrevista técnica - Candidata para nome amigável',
+        )
+        applicant.write({'partner_name': 'Candidata renomeada'})
+        self.assertEqual(
+            assessment.display_name,
+            'Entrevista técnica - Candidata renomeada',
+        )
+
     def test_assessment_datetime_creates_and_synchronizes_calendar_meeting(self):
         start = '2026-12-15 14:30:00'
         assessment = self.env['voigt.applicant.assessment'].create({

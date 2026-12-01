@@ -10,6 +10,7 @@ O módulo mantém o fluxo Kanban e os cadastros nativos do Odoo e adiciona:
 - perfis de vaga Voigt e critérios de avaliação por perfil;
 - matriz CRUD de competências por vaga, com modelos por perfil, leitura na candidatura e origem documental em cada critério;
 - avaliações de RH, técnica, diretoria, QAE 01/02, organizacional e experiência, com agendamento integrado ao Calendário do Odoo;
+- títulos de avaliação legíveis no cabeçalho, com o tipo de avaliação e o nome da candidatura;
 - cálculo de resultado QAE com nota e corte configuráveis; aprovação condicional com justificativa e aprovador diferente do avaliador;
 - checklist de admissão baseado no RQ 052, com verificação auditável e dispensa justificada;
 - registro restrito de aptidão ocupacional e bloqueio de etapas sem resultado apto;

@@ -10,6 +10,17 @@ class VoigtApplicantAssessment(models.Model):
     _inherit = ['mail.thread']
     _order = 'assessment_date desc, id desc'
 
+    @api.depends('applicant_id', 'applicant_id.display_name', 'assessment_type')
+    def _compute_display_name(self):
+        for assessment in self:
+            assessment_label = dict(
+                assessment._fields['assessment_type'].selection,
+            ).get(assessment.assessment_type)
+            applicant_label = assessment.applicant_id.display_name
+            assessment.display_name = ' - '.join(
+                label for label in (assessment_label, applicant_label) if label
+            )
+
     applicant_id = fields.Many2one('hr.applicant', required=True, ondelete='cascade', index=True)
     assessment_type = fields.Selection([
         ('hr', 'Entrevista RH'), ('technical', 'Entrevista técnica'),
