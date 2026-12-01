@@ -23,6 +23,9 @@ Foram extraídos os conteúdos das fontes SGQ e dos documentos de posições exi
 - **RQ 006 - Treinamento Introdutório, Rev. A, 07/07/2020:** treinamento de RH, Qualidade, Segurança e operação; líder/Anjo da Guarda; 9 habilidades, 10 atitudes; escala 0/1/3/5; item PRÁTICO.
 - **Vaga Auxiliar de Produção - atualizada em 08/01/2026:** diferenças entre Rebarbação e Moldagem, tarefas e equipamentos de cada setor, segurança e treinamento do posto.
 - **Vaga Mecânico de Manutenção e roteiro de entrevista:** perfil generalista e critérios técnicos de manutenção, como solda, caldeiraria, desenho, lixadeira, hidráulica, elétrica, rolamentos, torno, fresa, medição, ponte rolante e manutenção predial.
+- **Vaga auxiliar de produção REV 07-2026 - Moldagem:** atividades do setor, ferramentas, experiência desejável e requisitos de segurança.
+- **Vaga mecânico de manutenção 10-2026:** requisitos técnicos recomendados, escala 0 a 3, manutenção industrial e habilidades comportamentais.
+- **Cargo aux. de prod. Habilidades e Atitudes.pdf (2023)** e **Habilidades e Atitudes.pdf (2023, Mecânico):** competências comportamentais e habilidades/atitudes associadas a cada ocupação.
 
 Parte dos formulários SGQ está em revisão/uso documental desde 2020. A pasta também contém cópias antigas, revisões marcadas como obsoletas, formulários preenchidos com dados de funcionários e perguntas antigas de entrevista. Os dados individuais não foram importados e campos potencialmente discriminatórios foram excluídos dos critérios digitais.
 
@@ -72,6 +75,12 @@ O módulo gera as 9 linhas de habilidades e 10 de atitudes do RQ 006 com escala 
 
 **Divergência documental:** PO 017 Rev. B orienta avaliar após uma semana completa; RQ 006 Rev. A indica prazo de 15 a 30 dias. Como os documentos disponíveis não resolvem qual revisão prevalece, o sistema usa 15 dias por ser o valor inicial mais próximo indicado pelo formulário RQ 006 e permite ajuste pelo responsável. RH/Qualidade deve confirmar e atualizar esse padrão antes do piloto.
 
+### 3.7 Matriz de competências por posição
+
+Foram adicionados `voigt.job.competency.template` (modelo reutilizável por perfil) e `voigt.job.competency` (linhas próprias da posição). Cada linha armazena categoria, descrição, nível esperado e documento de origem. A matriz fica no formulário da vaga e aparece em aba somente leitura na candidatura. O recrutador consulta as expectativas do cargo; RH/Voigt Manager edita modelos e exceções por vaga. Não foi encontrado um arquivo vigente identificado como **TAB 01/Matriz de Competências**. Por isso, os registros iniciais resumem somente conteúdo explícito das descrições e fichas citadas na seção 2, usam referências rastreáveis e precisam ser revisados antes de virarem critérios seletivos formais.
+
+Na instalação e na migração `20.0.1.1.4`, o addon semeia posições existentes de forma conservadora. Identifica Auxiliar de Produção apenas quando o departamento indica Moldagem ou Rebarbação/Acabamento e identifica Mecânico de Manutenção pelo nome compatível. Vagas com matriz existente nunca recebem duplicatas nem sobrescrita. Quando o perfil é alterado em uma vaga vazia, as linhas ativas do modelo são copiadas. Alterar um modelo não altera posições já instanciadas. Casos ambíguos, por exemplo Auxiliar de Produção na Macharia, exigem confirmação manual do RH.
+
 ## 4. Arquivos principais
 
 - `addons/voigt_hr_recruitment/README.md`: objetivo do addon, compatibilidade, instalação, configuração e tutorial operacional em português.
@@ -81,7 +90,10 @@ O módulo gera as 9 linhas de habilidades e 10 de atitudes do RQ 006 com escala 
 - `models/voigt_applicant_document.py` e `models/voigt_applicant_document_template.py`: checklist, evidências, verificação e dispensa com justificativa.
 - `models/voigt_onboarding.py`, `models/voigt_onboarding_skill.py` e `models/voigt_onboarding_skill_template.py`: RQ 006, treinamento, critérios, liberação prática e decisão final.
 - `models/hr_job.py`, `models/hr_recruitment_stage.py` e `models/hr_applicant.py`: extensões e travas de transição do recrutamento nativo.
+- `models/voigt_job_competency.py`: modelos por perfil, linhas CRUD por vaga e cópia do modelo para posição vazia.
+- `hooks.py` e `upgrades/20.0.1.1.4/post-migrate.py`: inferência conservadora e semeadura de posições existentes.
 - `data/recruitment_data.xml` e `data/recruitment_templates.xml`: sequência RQ 077 e templates iniciais baseados nos documentos.
+- `data/job_competency_templates.xml`: matrizes iniciais resumidas para Auxiliar de Produção e Mecânico.
 - `i18n/voigt_hr_recruitment.pot` e `i18n/pt_BR.po`: catálogo extraído pelo exportador Odoo e traduções dos termos ingleses do addon para português do Brasil.
 - `security/`: grupo funcional, permissão mínima por modelo e domínios por empresa.
 - `views/`: formulários, listas e menus do processo, campos na vaga/candidato/etapa e templates editáveis.
@@ -100,6 +112,8 @@ Os testes usam `BaseCommon` do Odoo, ficam importados em `tests/__init__.py` e s
 - critérios técnicos gerados para Mecânico;
 - recusa de liberação PRÁTICO sem os treinamentos e requisitos do posto;
 - checklist de habilidades/atitudes RQ 006 e conclusão da decisão final.
+- matriz de competências: inferência segura de perfil em cargos legados, execução da semeadura, cópia idempotente do template, manutenção de alterações locais e ACL diferenciando leitura do recrutador e CRUD do Voigt Manager;
+- ordem e visibilidade das abas Processo Voigt/Matriz de Competências, incluindo a visualização do recrutador e a ficha detalhada somente leitura.
 
 Para rodar os testes, use o runner da configuração `.idea/runConfigurations/Voigt_Odoo_IDE.xml` ou o CLI Odoo com a mesma configuração local. Nesta revisão, o runner interativo já estava ativo, então os testes foram executados por `odoo-bin` no banco descartável `voigt_hr_recruitment_test2`:
 
@@ -113,7 +127,7 @@ export PGHOST=127.0.0.1 PGPORT=15432 PGUSER=odoo \
   --test-enable --test-tags /voigt_hr_recruitment --stop-after-init --http-port=8071
 ```
 
-**Resultado final da validação anterior:** 16 testes do módulo; `0 failed, 0 error`. **Revalidação em 01/12/2026:** com seleção relacional de cargo, criação contextual de vaga, formulário Voigt legível e novas validações, 29 testes do módulo reportados pelo Odoo; `0 failed, 0 error` no banco descartável `voigt_hr_recruitment_test2`. A suíte cobre candidatura, aprovações, vínculo de vaga, gates, checklist, aptidão, contratação e onboarding; os novos testes cobrem cargo existente, criação pelo contexto do atalho, filtro/contexto da view, exigência de cargo para envio, rejeição de cargo inativo, de outro departamento ou já associado a outra RQ, reabertura da RQ ao trocar cargo aprovado, apresentação dos dados Voigt na primeira aba e sincronização das propriedades RQ 077 da vaga (preenchimento, atualização, remoção seletiva e preservação de propriedades não relacionadas). A atualização carregou views, ACLs, templates, modelos e catálogos `pt_BR` no Odoo 20.0. O teste da view valida a ordem das abas na arquitetura resolvida do ORM. O script de atualização `upgrades/20.0.1.1.3/post-migrate.py` foi descoberto e executado pelo upgrade; o teste funcional simula o preenchimento de uma vaga já vinculada a uma RQ. O runner IDE em `127.0.0.1:8070` permaneceu ativo e os testes foram executados somente no banco descartável `voigt_hr_recruitment_test2`, sem alterar dados da base espelhada.
+**Resultado final da validação anterior:** 16 testes do módulo; `0 failed, 0 error`. **Revalidação de 01/12/2026:** 29 testes para a versão com RQ 077 e formulário da vaga; `0 failed, 0 error`. Nesta entrega, o upgrade `20.0.1.1.4` carregou modelos, templates, ACLs, menus e views, executou a migração da matriz e rodou os testes no banco descartável `voigt_hr_recruitment_test2`: o Odoo reportou `33 tests`, `0 failed`, `0 error`. Os novos cenários verificam cópia única do modelo ao escolher perfil, edição sem sobrescrita, acesso CRUD do gerente, leitura sem escrita pelo recrutador, visibilidade da aba para recrutador e identificação conservadora de posições existentes. O runner IDE original continuou ativo em `127.0.0.1:8070`; por esse motivo, o comando CLI de teste usou a mesma configuração e PostgreSQL local em porta HTTP temporária `8071`. A base espelhada `odoo` não foi atualizada nem usada para executar testes.
 
 Os avisos de `pdfminer.six` e `markdown2` ausentes vêm do ambiente de desenvolvimento e não impediram a instalação nem os testes do addon. A apresentação foi validada pela arquitetura da view resolvida e pelo carregamento da view no Odoo; não foi feita uma inspeção manual por navegador nesta revisão.
 
@@ -142,6 +156,9 @@ As fontes estão na pasta [0-PROCESSO_ADMISSIONAL](https://drive.google.com/driv
 - **RQ 081 - Questionário QAE 02 - Voigt Rev. B, 29/10/2020**, em [`SGQ/0-Em análise/RQ 081 - Questionário QAE 02 - Voigt Rev B 29Out2020 OK.xls`](</home/fernandoavanzo/Voigt/documents/ArtefatosVoigt/0-PROCESSO_ADMISSIONAL/SGQ/0-Em análise/RQ 081 - Questionário QAE 02 - Voigt Rev B 29Out2020 OK.xls>): rubrica da segunda faixa de escolaridade e regra de resultado.
 - **RQ 006 - Treinamento Introdutório - Voigt Rev. A, 07/07/2020**, em [`SGQ/0-Em análise/RQ 006 - Treinamento Introdutório - Voigt - Rev A 07Jul20 OK.xlsx`](</home/fernandoavanzo/Voigt/documents/ArtefatosVoigt/0-PROCESSO_ADMISSIONAL/SGQ/0-Em análise/RQ 006 - Treinamento Introdutório - Voigt - Rev A 07Jul20 OK.xlsx>): treinamentos, líder/Anjo da Guarda, 9 habilidades, 10 atitudes, escala 0/1/3/5 e item PRÁTICO.
 - **08-01-26 Vaga auxiliar de produção - atualizado.docx**, em [`Processos Seletivos/Descrição da vaga/08-01-26 Vaga auxiliar de produção - atualizado.docx`](</home/fernandoavanzo/Voigt/documents/ArtefatosVoigt/0-PROCESSO_ADMISSIONAL/Processos Seletivos/Descrição da vaga/08-01-26 Vaga auxiliar de produção - atualizado.docx>): atividades de Rebarbação e Moldagem, condições do posto e experiência com lixadeira como diferencial, não pré-requisito eliminatório.
+- **Vaga auxiliar de produção REV 07-2026 - Moldagem.docx**, em `Processos Seletivos/Grupo Guia RH/Auxiliar de produção/`: atividades da Moldagem, requisitos de experiência, jornada e EPI indicados nesse documento.
+- **Vaga mecânico de manutenção 10-2026.docx**, em `Processos Seletivos/PG/Produção/Mecânico/2026/`: tarefas preventivas/corretivas, conhecimentos solicitados e escala de conhecimento de 0 a 3.
+- **Cargo aux. de prod. Habilidades e Atitudes.pdf** e **Habilidades e Atitudes.pdf** (Mecânico), em `Processos Seletivos/PG/Produção/{Auxiliar de Produção,Mecânico}/2023/`: habilidades e atitudes usadas como referência comportamental inicial.
 - **Perfil da vaga mecânico de manutenção.docx** em `Processos Seletivos/PG/Produção/Mecânico/`, **Vaga mecânico de manutenção 10-2026.docx** em `Processos Seletivos/PG/Produção/Mecânico/2026/` e **Roteiro entrevista para mecânico.docx** em `Processos Seletivos/Grupo Guia RH/Mecânico/`: tópicos de avaliação técnica geral de manutenção usados para criar critérios editáveis por perfil.
 - **01-2022 Roteiro para entrevista REV.docx** em `Processos Seletivos/Seleção RH Interno/` e descrições **Rebarbação completo.docx** / **Moldagem completo.docx** em `Processos Seletivos/HR - produção/` e `Processos Seletivos/Imediatta/Produção/Moldagem/`: contexto para etapas e requisitos de entrevistas. Perguntas pessoais antigas não foram transplantadas ao addon.
 - **Relatório de aderência e plano funcional anterior**, [relatorio_recrutamento_voigt_odoo.md](/home/fernandoavanzo/Projects/Kezpo/voigt-erp-by-odoo/doc/voigt/relatorio_recrutamento_voigt_odoo.md): análise do Odoo nativo, lacunas do fluxo Voigt, riscos de dados e proposta de addon. Foi usado como insumo, atualizado pelo código efetivamente entregue neste relatório.
@@ -153,6 +170,7 @@ A pasta contém também documentos históricos de funcionários, versões antiga
 - [Odoo 20 - documentação de Apps e módulos](https://www.odoo.com/documentation/20.0/applications/general/apps_modules.html): atualizar a lista de Apps, instalar, atualizar e desinstalar módulos; observado o filtro “Extra” para localizar módulos que não são Apps principais.
 - [Odoo 20 - criação de módulos no Odoo.sh](https://www.odoo.com/documentation/20.0/administration/odoo_sh/create_module.html) e [implantação de módulos no Odoo.sh](https://www.odoo.com/documentation/20.0/developer/howtos/website_themes/going_live.html): estrutura e distribuição de addons customizados. O guia deste relatório também oferece alternativa self-hosted; este módulo Python não pode ser instalado diretamente no Odoo Online, que não aceita módulos customizados com Python ([limite documentado para Odoo.sh/Odoo Online](https://www.odoo.com/documentation/20.0/administration/odoo_sh/getting_started/create.html)).
 - [Odoo 20 - manifesto de módulo](https://www.odoo.com/documentation/20.0/developer/reference/backend/module.html): metadados, dependências, arquivos declarados e licença.
+- [Odoo 20 - arquiteturas de views](https://www.odoo.com/documentation/20.0/developer/reference/user_interface/view_architectures.html): composição de formulário com `notebook`/`page`, listas relacionais e grupos de exibição.
 - [Odoo 20 - tutorial de criação de módulos e segurança](https://www.odoo.com/documentation/20.0/developer/tutorials/backend.html): estrutura declarativa, modelos, acesso e herança de views.
 - [Odoo 20 - diretrizes de código](https://www.odoo.com/documentation/20.0/contributing/development/coding_guidelines.html): convenções para Python, arquivos de views, dados e estrutura de módulos.
 - [Odoo 20 - tradução de módulos](https://www.odoo.com/documentation/20.0/developer/howtos/translations.html): exportação/importação de PO/POT, diretório `i18n/`, extração de rótulos em views/campos e carregamento automático ao instalar idioma e módulo. A recomendação orienta manter o POT do módulo e PO por idioma.
@@ -174,7 +192,7 @@ As páginas técnicas Odoo foram consultadas em 24/11/2026 e 01/12/2026. A docum
 
 `voigt_hr_recruitment` é uma unidade instalável independente: depende de `hr_recruitment`, mantém os modelos Voigt no namespace `voigt.*` e estende modelos nativos com `_inherit`. Nenhum arquivo do core foi editado. A regra está separada por domínio (`recruitment_request`, `assessment`, `document`, `occupational_assessment`, `onboarding`) e por camada (modelos, segurança, dados, views e testes). Esse desenho concentra alterações no addon, facilita revisão/desinstalação em banco de teste e reduz conflitos em upgrades do core.
 
-O princípio aberto/fechado foi aplicado onde os documentos permitem variação: templates de checklist, critérios técnicos e habilidades/atitudes podem ser parametrizados pelo Odoo, e as etapas nativas recebem um campo de controle. Uma nova vaga ou revisão pode usar/configurar dados existentes sem criar uma subclasse de Python para cada cargo. As regras imutáveis de autorização e bloqueio permanecem no servidor. Não se afirma que toda regra esteja aberta a configuração: categorias de perfil e os gates fazem parte do contrato do addon e uma mudança estrutural neles requer alteração versionada e testes.
+O princípio aberto/fechado foi aplicado onde os documentos permitem variação: templates de checklist, matriz de competências, critérios técnicos e habilidades/atitudes podem ser parametrizados pelo Odoo, e as etapas nativas recebem um campo de controle. Novos cargos podem selecionar perfil e adaptar a matriz por dados sem criar uma subclasse Python por cargo. As regras imutáveis de autorização e bloqueio permanecem no servidor. Não se afirma que toda regra esteja aberta a configuração: categorias de perfil e os gates fazem parte do contrato do addon e uma mudança estrutural neles requer alteração versionada e testes.
 
 ### 7.2 Convenções do framework Odoo
 
@@ -262,7 +280,7 @@ O caminho `addons/` do repositório já está no `addons_path` da configuração
 
 Inclua o diretório do addon em um repositório/branch conectado ao projeto Odoo.sh, publique primeiro em branch de desenvolvimento e instale pela interface **Apps** após atualizar a lista. Teste numa branch de staging antes da produção. Ao publicar alteração de módulo que exige atualização de dados/views, incremente a versão do manifesto conforme o processo da equipe e use o procedimento de upgrade da plataforma. Não foi executada implantação Odoo.sh nesta entrega.
 
-Na tela **Apps**, a atualização usa o menu de ações do módulo e **Upgrade**. A desinstalação pode apagar registros do addon e módulos dependentes; faça snapshot e revise os efeitos antes de desinstalar. A versão 20.0.1.1.3 inclui um script de atualização que preenche as propriedades RQ 077 em vagas já relacionadas a uma solicitação. Como qualquer atualização, valide a migração e a desinstalação em cópia/snapshot antes de mudança de produção.
+Na tela **Apps**, a atualização usa o menu de ações do módulo e **Upgrade**. A desinstalação pode apagar registros do addon e módulos dependentes; faça snapshot e revise os efeitos antes de desinstalar. A versão 20.0.1.1.3 preenche propriedades RQ 077 em vagas já relacionadas; `20.0.1.1.4` cria a matriz de competências, os templates e semeia vagas existentes quando o perfil é confiável. Como qualquer atualização, valide a migração em cópia/snapshot antes de mudança de produção.
 
 ## 9. Tutorial de configuração inicial
 
@@ -395,7 +413,7 @@ Se o usuário não for administrador do sistema, ele não pode aprovar a própri
 
 A associação da vaga é feita no campo **Cargo solicitado** da RQ, antes do envio para aprovação. Depois que a diretoria aprovar, confira os dois lados do vínculo:
 
-> **Antes de conferir vagas criadas antes desta versão:** peça a um administrador para atualizar o addon **Voigt Recruitment Process** em **Aplicativos > localizar o addon > menu de ações > Atualizar**. A versão `20.0.1.1.3` preenche os três campos RQ 077 das vagas já vinculadas. Depois do upgrade, recarregue a tela da vaga. Não é necessário editar manualmente as propriedades da empresa.
+> **Antes de conferir vagas criadas antes desta versão:** peça a um administrador para atualizar o addon **Voigt Recruitment Process** em **Aplicativos > localizar o addon > menu de ações > Atualizar**. A versão `20.0.1.1.3` preenche os três campos RQ 077 das vagas já vinculadas; `20.0.1.1.4` copia matrizes iniciais para vagas com perfil conhecido e matriz vazia. Depois do upgrade, recarregue a tela da vaga. Não é necessário editar manualmente as propriedades da empresa.
 
 1. **Breadcrumb:** `Recrutamento > Processo Voigt > Solicitações RQ 077 > abrir a RQ aprovada > aba Vagas`.
 2. Confirme que a vaga escolhida/criada aparece com nome e perfil esperados. A posição fica vinculada à solicitação pela relação criada no addon; não é necessário editar a vaga para repetir o vínculo.
@@ -429,6 +447,16 @@ Na view-base do Odoo, o campo `name` fica dentro do título visual da vaga. A ex
 4. Se houver mais de um registro ativo para a mesma pessoa e vaga, interrompa o cadastro e peça ao responsável de RH para identificar o registro correto. Não recuse, arquive, mescle nem apague duplicidades durante este tutorial.
 
 O usuário com papel **Recrutamento / User** pode cadastrar candidaturas conforme seus acessos. A aba **Processo Voigt** é restrita ao grupo **Voigt Recruitment Manager**; portanto, no exercício ponta a ponta, use Administrator (configurado para o tutorial) ou peça a um Voigt Manager para executar os passos Voigt. A documentação oficial descreve o cadastro manual de candidatura na vaga e a lista de todas as candidaturas como caminhos nativos do Odoo ([Adicionar candidatos](https://www.odoo.com/documentation/20.0/pt_BR/applications/hr/recruitment/add_applicants.html), [lista de candidaturas recusadas/todas](https://www.odoo.com/documentation/20.0/applications/hr/recruitment/refuse_applicant.html)).
+
+### 10.7.1 Consultar a matriz de competências vinculada à vaga
+
+1. Ao abrir a candidatura, a primeira aba para o **Voigt Recruitment Manager** é **Processo Voigt**. A aba **Matriz de Competências** fica ao lado; para um recrutador do grupo **Recrutamento / User**, a aba da matriz é exibida e a aba confidencial Processo Voigt permanece oculta.
+2. Abra **Matriz de Competências**. No topo, confira **Vaga desta candidatura**. A lista compacta mostra categoria, competência, nível esperado e documento de referência. Clique duas vezes em uma linha para abrir a ficha somente leitura com descrição completa e fonte. Confirme se o cargo corresponde à vaga aprovada na RQ 077.
+3. Para Mecânico, use a escala que aparece no campo **Nível esperado** (`0` sem conhecimento, `1` teórico, `2` prática com orientação, `3` autonomia). Registre a resposta observada e evidências na avaliação técnica; esta aba é a referência do cargo e não substitui a avaliação nem calcula pontuação.
+4. Se a matriz estiver vazia, confira se o cargo tem **Perfil do processo Voigt** e se há linhas no formulário da vaga em `Recrutamento > Vagas de emprego > localizar vaga > Configurar > Processo Voigt > Matriz de Competências da posição`. Peça ao Voigt Manager para validar/cadastrar as linhas antes da entrevista. Não escolha um perfil só para fazer aparecer critérios: perfil errado pode gerar requisitos inadequados.
+5. Se um requisito estiver desatualizado, o recrutador deve encaminhar a correção ao Voigt Manager/RH. O administrador pode manter modelos em `Recrutamento > Processo Voigt > Modelos da matriz de competências`; mudanças no modelo servem para novas vagas sem matriz, enquanto vagas já preenchidas mantêm suas linhas para não sobrescrever decisões locais.
+
+O **Voigt Recruitment Manager** pode definir o perfil e editar linhas no formulário da vaga, além de manter os modelos. Recrutadores comuns podem consultar o perfil e a matriz da própria empresa e da candidatura, sem permissão para alterar o perfil ou critérios. A matriz por vaga é copiada do modelo quando um perfil é aplicado a uma posição sem linhas; edições existentes nunca são substituídas automaticamente. O administrador pode criar, editar e excluir linhas; para rastreabilidade, registre a revisão e a fonte em cada linha e siga o controle documental de RH.
 
 - Se a aba **Processo Voigt** não aparecer, confira que o usuário conectado tem **Voigt Recruitment Manager**; a aba é restrita por grupo.
 
@@ -493,6 +521,8 @@ Ao final, deve existir uma requisição **Aprovada**, vaga associada à requisi�
 - **Não consegue passar de etapa:** confira o gate atribuído ao estágio, resultado da avaliação apropriada, itens obrigatórios verificados/dispensados, resultado ocupacional Apto e associação da vaga à RQ 077 aprovada para a etapa Proposta.
 - **Integração não criada:** confirme que a etapa para a qual moveu a candidatura tem a caixa nativa **Hired Stage** marcada; a integração não é criada simplesmente ao entrar em uma etapa com nome “Contratado”.
 - **Não vê o menu Avaliações de aptidão:** entre como Administrator de sistema (base.group_system) ou atribua o grupo **Voigt Occupational Health** ao usuário de saúde designado.
+- **A aba Matriz de Competências não aparece:** confirme que o usuário tem **Recrutamento / User** e que a candidatura está associada a uma vaga. Se a lista abrir vazia, peça ao Voigt Manager para validar o perfil e cadastrar/ajustar as competências no formulário da vaga.
+- **Matriz de vaga antiga continua com dados anteriores:** isso é intencional; o upgrade semeia somente vagas vazias. Compare a fonte e a revisão, depois atualize explicitamente as linhas com o RH, sem reaplicar o modelo sobre uma matriz já utilizada.
 
 ## 11. Referências operacionais e pontos de conferência
 
@@ -503,11 +533,12 @@ Este guia descreve o comportamento da versão implementada. A instalação foi e
 ## 12. Pontos para validação antes do piloto
 
 1. Confirmar que PO 017 Rev. B, RQ 006/052/077/079/081 Rev. A/B ainda são os documentos vigentes e resolver o prazo divergente de avaliação inicial.
-2. Obter a TAB 01 vigente e mapear requisitos/evidências por cargo. Ela não foi embutida como regra porque não foi localizada como fonte aprovada atual no conjunto analisado.
+2. Obter a TAB 01 vigente e mapear requisitos/evidências por cargo. Não foi localizado um arquivo vigente com esse nome no conjunto analisado. As matrizes iniciais de Auxiliar de Produção e Mecânico são resumidas a partir das descrições de vaga e das fichas de habilidades/atitudes identificadas, e precisam de revisão de RH/gestores antes de uso seletivo real.
 3. RH/DP deve revisar e completar o checklist RQ 052; os templates iniciais são intencionalmente mínimos.
 4. Segurança/medicina do trabalho deve validar quem recebe o grupo de aptidão, os dados mínimos expostos nesse modelo restrito e a conclusão ocupacional necessária.
 5. Definir os estágios reais por vaga e associar as travas adequadas usando `job_ids`; a instalação não cria estágios genéricos que poderiam alterar o Kanban existente.
 6. Validar os critérios do Mecânico e os perfis de Rebarbação/Moldagem com os gestores das áreas. Nenhuma regra clínica, física ou de aparência foi automatizada.
 7. Fazer UAT com usuários reais, matriz de acesso aprovada, política de retenção e base sintética. Os testes locais não são aceite operacional nem confirmação de conformidade legal.
+8. Revisar os modelos da matriz por perfil e as linhas de cada vaga: o addon identifica automaticamente apenas Auxiliar de Produção nos departamentos Moldagem, Rebarbação/Acabamento e Mecânico de Manutenção com nome compatível. Casos ambíguos, como Auxiliar de Produção na Macharia, não recebem um perfil inferido automaticamente; confirmá-los manualmente com a liderança.
 
 O addon permanece sem commit, conforme solicitado.

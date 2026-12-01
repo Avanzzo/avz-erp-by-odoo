@@ -1,6 +1,6 @@
 {
     'name': 'Voigt Recruitment Process',
-    'version': '20.0.1.1.3',
+    'version': '20.0.1.1.4',
     'category': 'Human Resources/Recruitment',
     'summary': 'Voigt-specific recruitment controls and onboarding',
     'description': 'Voigt recruitment controls, assessments, admission checklist and onboarding.',
@@ -11,6 +11,7 @@
         'security/ir.access.csv',
         'data/recruitment_data.xml',
         'data/recruitment_templates.xml',
+        'data/job_competency_templates.xml',
         'views/recruitment_request_views.xml',
         'views/hr_job_views.xml',
         'views/hr_recruitment_stage_views.xml',
@@ -19,8 +20,10 @@
         'views/assessment_views.xml',
         'views/onboarding_views.xml',
         'views/recruitment_template_views.xml',
+        'views/job_competency_views.xml',
     ],
     'installable': True,
     'application': False,
     'license': 'LGPL-3',
+    'post_init_hook': 'post_init_hook',
 }

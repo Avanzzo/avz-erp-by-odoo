@@ -4,7 +4,7 @@
         <field name="model">hr.applicant</field>
         <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form" />
         <field name="arch" type="xml">
-            <notebook position="inside">
+            <xpath expr="//notebook/page[1]" position="before">
                 <page string="Processo Voigt" name="voigt_recruitment" groups="voigt_hr_recruitment.group_voigt_recruitment_manager">
                     <group>
                         <field name="voigt_checklist_complete" />
@@ -56,7 +56,34 @@
                         </field>
                     </group>
                 </page>
-            </notebook>
+                <page string="Matriz de Competências" name="voigt_competency_matrix" groups="hr_recruitment.group_hr_recruitment_user">
+                    <div class="alert alert-info" role="status">
+                        Matriz associada à vaga desta candidatura. Os níveis e critérios são referências para entrevista e devem ser registrados na avaliação correspondente.
+                    </div>
+                    <group>
+                        <field name="job_id" string="Vaga desta candidatura" readonly="1" />
+                    </group>
+                    <field name="voigt_competency_ids" readonly="1">
+                        <list>
+                            <field name="category" />
+                            <field name="name" />
+                            <field name="expected_level" />
+                            <field name="source_reference" optional="show" />
+                        </list>
+                        <form>
+                            <sheet>
+                                <group>
+                                    <field name="category" />
+                                    <field name="name" />
+                                    <field name="expected_level" />
+                                    <field name="source_reference" />
+                                    <field name="description" />
+                                </group>
+                            </sheet>
+                        </form>
+                    </field>
+                </page>
+            </xpath>
         </field>
     </record>
 </odoo>

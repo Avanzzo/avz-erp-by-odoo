@@ -4,6 +4,7 @@ from . import voigt_applicant_assessment_criterion
 from . import voigt_applicant_document
 from . import voigt_applicant_document_template
 from . import voigt_assessment_criterion_template
+from . import voigt_job_competency
 from . import voigt_onboarding
 from . import voigt_onboarding_skill_template
 from . import voigt_onboarding_skill

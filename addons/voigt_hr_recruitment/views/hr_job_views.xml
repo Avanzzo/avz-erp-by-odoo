@@ -8,7 +8,8 @@
                 <page string="Processo Voigt" name="voigt_process_page">
                     <group>
                         <group string="Perfil da posição">
-                            <field name="voigt_profile" />
+                            <field name="voigt_profile" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
+                            <field name="voigt_profile" readonly="1" groups="hr_recruitment.group_hr_recruitment_user,!voigt_hr_recruitment.group_voigt_recruitment_manager" />
                         </group>
                         <group string="Solicitação de admissão RQ 077">
                             <field name="voigt_request_id" />
@@ -20,6 +21,47 @@
                             <field name="voigt_request_work_schedule" />
                             <field name="voigt_request_justification" />
                         </group>
+                    </group>
+                    <group string="Matriz de Competências da posição">
+                        <field name="voigt_competency_ids" groups="voigt_hr_recruitment.group_voigt_recruitment_manager">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle" />
+                                <field name="category" />
+                                <field name="name" />
+                                <field name="expected_level" />
+                                <field name="source_reference" optional="show" />
+                            </list>
+                            <form>
+                                <sheet>
+                                    <group>
+                                        <field name="category" />
+                                        <field name="name" />
+                                        <field name="expected_level" />
+                                        <field name="source_reference" />
+                                        <field name="description" />
+                                    </group>
+                                </sheet>
+                            </form>
+                        </field>
+                        <field name="voigt_competency_ids" readonly="1" groups="hr_recruitment.group_hr_recruitment_user,!voigt_hr_recruitment.group_voigt_recruitment_manager">
+                            <list>
+                                <field name="category" />
+                                <field name="name" />
+                                <field name="expected_level" />
+                                <field name="source_reference" optional="show" />
+                            </list>
+                            <form>
+                                <sheet>
+                                    <group>
+                                        <field name="category" />
+                                        <field name="name" />
+                                        <field name="expected_level" />
+                                        <field name="source_reference" />
+                                        <field name="description" />
+                                    </group>
+                                </sheet>
+                            </form>
+                        </field>
                     </group>
                 </page>
             </xpath>

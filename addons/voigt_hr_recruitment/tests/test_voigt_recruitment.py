@@ -214,7 +214,7 @@ class TestVoigtRecruitment(BaseCommon):
         page_names = root.xpath("//notebook/page/@name")
         self.assertLess(page_names.index('voigt_process_page'), page_names.index('recruitment_page'))
         self.assertEqual(
-            voigt_page[0].xpath(".//field/@name"),
+            voigt_page[0].xpath(".//field/@name")[:9],
             [
                 'voigt_profile', 'voigt_request_id', 'voigt_request_state',
                 'voigt_request_reason', 'voigt_request_employment_type',
@@ -222,6 +222,7 @@ class TestVoigtRecruitment(BaseCommon):
                 'voigt_request_work_schedule', 'voigt_request_justification',
             ],
         )
+        self.assertIn('voigt_competency_ids', voigt_page[0].xpath(".//field/@name"))
         self.assertFalse(root.xpath("//div[contains(@class, 'oe_title')]//field[@name='voigt_profile']"))
         self.assertFalse(root.xpath("//div[contains(@class, 'oe_title')]//field[@name='voigt_request_id']"))
 
@@ -575,3 +576,116 @@ class TestVoigtRecruitment(BaseCommon):
         onboarding.action_confirm_effective()
         self.assertEqual(onboarding.final_evaluation, 'confirmed')
         self.assertEqual(onboarding.final_evaluation_by_id, self.env.user)
+
+    def test_profile_selection_seeds_editable_position_matrix_once(self):
+        job = self.env['hr.job'].create({
+            'name': 'Mecânico de Manutenção - Matriz teste', 'company_id': self.company.id,
+            'department_id': self.department.id,
+        })
+        self.assertFalse(job.voigt_competency_ids)
+        job.write({'voigt_profile': 'mechanic'})
+        names = job.voigt_competency_ids.mapped('name')
+        self.assertGreaterEqual(len(names), 8)
+        self.assertTrue(any('Diagnóstico' in name for name in names))
+        self.assertTrue(all(line.source_reference for line in job.voigt_competency_ids))
+
+        job.write({'voigt_profile': 'mechanic'})
+        self.assertEqual(len(job.voigt_competency_ids), len(names))
+
+        job.voigt_competency_ids[0].write({'expected_level': 'Nível validado pelo RH'})
+        self.assertEqual(job.voigt_competency_ids[0].expected_level, 'Nível validado pelo RH')
+
+    def test_matrix_profile_template_is_manageable_and_readable_by_recruiters(self):
+        template = self.env['voigt.job.competency.template'].search([
+            ('profile', '=', 'production_moldagem'), ('active', '=', True),
+        ], limit=1)
+        self.assertTrue(template)
+        template.write({'expected_level': 'Nível inicial revisável'})
+        self.assertEqual(template.expected_level, 'Nível inicial revisável')
+        recruiter = self.env['res.users'].sudo().create({
+            'name': 'Recrutador de matriz', 'login': 'voigt-matrix-recruiter',
+            'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
+            'group_ids': [(6, 0, [self.env.ref('hr_recruitment.group_hr_recruitment_user').id])],
+        })
+        readable_template = template.with_user(recruiter)
+        self.assertEqual(readable_template.profile, 'production_moldagem')
+        with self.assertRaises(AccessError):
+            readable_template.write({'expected_level': 'Alteração não autorizada'})
+        job = self.env['hr.job'].create({
+            'name': 'Auxiliar de Produção - Moldagem teste', 'company_id': self.company.id,
+            'department_id': self.department.id, 'voigt_profile': 'production_moldagem',
+        })
+        self.assertTrue(job.voigt_competency_ids)
+        recruiter_job = job.with_user(recruiter)
+        self.assertTrue(recruiter_job.voigt_competency_ids)
+        with self.assertRaises(AccessError):
+            recruiter_job.voigt_competency_ids[0].write({'name': 'Alteração não autorizada'})
+        self.assertEqual(recruiter_job.voigt_profile, 'production_moldagem')
+        with self.assertRaises(AccessError):
+            recruiter_job.write({'voigt_profile': 'production_rebarbacao'})
+
+    def test_candidate_form_places_voigt_process_first_and_matrix_visible_to_recruiters(self):
+        recruiter = self.env['res.users'].sudo().create({
+            'name': 'Recrutador visibilidade de matriz', 'login': 'voigt-matrix-view-user',
+            'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
+            'group_ids': [(6, 0, [self.env.ref('hr_recruitment.group_hr_recruitment_user').id])],
+        })
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        pages = root.xpath('//notebook/page')
+        self.assertEqual(pages[0].get('name'), 'voigt_recruitment')
+        self.assertEqual(pages[1].get('name'), 'voigt_competency_matrix')
+        matrix_page = pages[1]
+        matrix = matrix_page.xpath(".//field[@name='voigt_competency_ids']")
+        self.assertEqual(len(matrix), 1)
+        self.assertEqual(matrix[0].get('readonly'), '1')
+        self.assertTrue(matrix[0].xpath('./form//field[@name="description"]'))
+        self.assertIsNotNone(matrix_page)
+        self.assertIn('Matriz de Competências', matrix_page.get('string'))
+
+        recruiter_view = self.env['hr.applicant'].with_user(recruiter).get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        recruiter_root = etree.fromstring(recruiter_view['arch'].encode())
+        self.assertFalse(recruiter_root.xpath("//page[@name='voigt_recruitment']"))
+        self.assertTrue(recruiter_root.xpath("//page[@name='voigt_competency_matrix']"))
+        self.assertTrue(recruiter_root.xpath("//page[@name='voigt_competency_matrix']//field[@name='job_id']"))
+
+    def test_existing_position_migration_inference_is_conservative(self):
+        from odoo.addons.voigt_hr_recruitment.hooks import infer_job_profile, seed_existing_job_competencies
+
+        rebarbacao = self.env['hr.job'].new({
+            'name': 'AUXILIAR DE PRODUÇÃO',
+            'department_id': self.env['hr.department'].new({'name': 'REBARBAÇÃO'}),
+        })
+        moldagem = self.env['hr.job'].new({
+            'name': 'AUX. DE PRODUÇÃO',
+            'department_id': self.env['hr.department'].new({'name': 'MOLDAGEM'}),
+        })
+        ambiguous = self.env['hr.job'].new({
+            'name': 'AUXILIAR DE PRODUÇÃO',
+            'department_id': self.env['hr.department'].new({'name': 'MACHARIA'}),
+        })
+        electrical = self.env['hr.job'].new({
+            'name': 'MECÂNICO DE MANUT. E ELÉTRICA',
+            'department_id': self.department,
+        })
+        self.assertEqual(infer_job_profile(rebarbacao), 'production_rebarbacao')
+        self.assertEqual(infer_job_profile(moldagem), 'production_moldagem')
+        self.assertFalse(infer_job_profile(ambiguous))
+        self.assertFalse(infer_job_profile(electrical))
+
+        moldagem_department = self.env['hr.department'].sudo().create({
+            'name': 'MOLDAGEM - legado', 'company_id': self.company.id,
+        })
+        existing_moldagem_job = self.env['hr.job'].sudo().create({
+            'name': 'AUXILIAR DE PRODUÇÃO', 'company_id': self.company.id,
+            'department_id': moldagem_department.id,
+        })
+        seed_existing_job_competencies(self.env)
+        self.assertEqual(existing_moldagem_job.voigt_profile, 'production_moldagem')
+        self.assertTrue(existing_moldagem_job.voigt_competency_ids)

@@ -1,4 +1,5 @@
 from odoo import fields, models
+from odoo.exceptions import AccessError
 
 
 class HrJob(models.Model):
@@ -25,3 +26,10 @@ class HrJob(models.Model):
     voigt_request_justification = fields.Text(
         related='voigt_request_id.justification', string='Justificativa da RQ 077', readonly=True,
     )
+
+    def write(self, vals):
+        if 'voigt_profile' in vals and not self.env.user.has_group(
+            'voigt_hr_recruitment.group_voigt_recruitment_manager'
+        ):
+            raise AccessError(self.env._('Somente gerentes de recrutamento Voigt podem alterar o perfil da posição.'))
+        return super().write(vals)

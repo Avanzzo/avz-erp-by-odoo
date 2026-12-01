@@ -8,6 +8,9 @@ class HrApplicant(models.Model):
     voigt_assessment_ids = fields.One2many('voigt.applicant.assessment', 'applicant_id', string='Avaliações Voigt')
     voigt_document_ids = fields.One2many('voigt.applicant.document', 'applicant_id', string='Checklist admissional')
     voigt_onboarding_ids = fields.One2many('voigt.onboarding', 'applicant_id', string='Integração')
+    voigt_competency_ids = fields.One2many(
+        related='job_id.voigt_competency_ids', string='Matriz de Competências da vaga', readonly=True,
+    )
     voigt_checklist_complete = fields.Boolean(compute='_compute_voigt_checklist_complete')
     voigt_occupational_assessment_ids = fields.One2many(
         'voigt.occupational.assessment', 'applicant_id', string='Avaliações ocupacionais',

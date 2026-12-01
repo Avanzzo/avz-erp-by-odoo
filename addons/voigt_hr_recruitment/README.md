@@ -8,6 +8,7 @@ O módulo mantém o fluxo Kanban e os cadastros nativos do Odoo e adiciona:
 
 - requisição de vaga baseada no RQ 077, com aprovações distintas do setor e diretoria;
 - perfis de vaga Voigt e critérios de avaliação por perfil;
+- matriz CRUD de competências por vaga, com modelos por perfil, leitura na candidatura e origem documental em cada critério;
 - avaliações de RH, técnica, diretoria, QAE 01/02, organizacional e experiência;
 - cálculo de resultado QAE com nota e corte configuráveis; aprovação condicional com justificativa e aprovador diferente do avaliador;
 - checklist de admissão baseado no RQ 052, com verificação auditável e dispensa justificada;
@@ -155,6 +156,14 @@ O atalho **Criar e editar…** cria a posição sem publicá-la. A seleção na 
 
 Depois da aprovação, confira a aba **Vagas** da RQ e abra a posição em **Recrutamento > Vagas de emprego > Configurar**. A aba **Processo Voigt** vem primeiro. Use-a para ler o perfil e o resumo da RQ vinculada (número, status, motivo, contratação, quantidade, salário, jornada e justificativa). Os campos nativos **RQ 077 - Número da requisição**, **RQ 077 - Motivo da abertura** e **RQ 077 - Tipo de contratação** também são preenchidos automaticamente pelo addon ao vincular a vaga; não é preciso digitá-los. O resumo da aba é somente leitura. O addon sincroniza valores sem alterar a definição de propriedades da empresa nem arquivos de outros módulos; a atualização preenche também posições já vinculadas a uma RQ. Empresa e departamento seguem nos detalhes nativos. O campo de vínculo guarda uma RQ por posição e não ajusta automaticamente a quantidade de vagas. Não duplique vagas nem substitua vínculos sem validação de RH. O tutorial do relatório detalha a seleção/criação de vaga na seção 10.4 e a conferência na 10.6.
 
+### Matriz de competências por vaga
+
+Em **Recrutamento > Vagas de emprego > Configurar > Processo Voigt**, o grupo **Voigt Recruitment Manager** define o perfil e mantém as competências próprias daquela posição. A lista inclui categoria, descrição, nível esperado e fonte; pode ser criada/alterada conforme revisão do cargo. O recrutador comum consulta o perfil e a mesma matriz em modo somente leitura na candidatura, pela aba **Matriz de Competências**. Essa aba não grava a avaliação: resultados e evidências devem ser registrados na avaliação técnica.
+
+Modelos iniciais ficam em **Recrutamento > Processo Voigt > Modelos da matriz de competências** e podem ser editados por perfil. Ao selecionar um perfil em uma vaga que ainda não tenha competências, o addon copia o modelo correspondente. Modelos atualizados não sobrescrevem linhas já existentes. Na instalação/atualização, posições existentes recebem dados somente quando o perfil é identificado ou inferido com segurança: Auxiliar de Produção em Moldagem ou Rebarbação/Acabamento e cargos com nome compatível de Mecânico de Manutenção. Posições ambíguas ficam para classificação manual pelo RH.
+
+As matrizes iniciais foram derivadas de documentos da pasta `0-PROCESSO_ADMISSIONAL`, incluindo as descrições de vaga de Auxiliar de Produção (08/01/2026 e REV 07/2026 - Moldagem), Mecânico de Manutenção (10/2026) e fichas de habilidades e atitudes de 2023. O arquivo TAB 01 vigente não foi localizado. Portanto, essas linhas são referências de partida, precisam de validação de RH/gestores e não devem ser tratadas como critérios eliminatórios até aprovação formal.
+
 Se a base já usava uma versão anterior do addon, um administrador deve atualizar **Voigt Recruitment Process** em **Aplicativos > localizar o addon > menu de ações > Atualizar**. O upgrade executa o preenchimento inicial das três propriedades nas vagas que já tinham vínculo com RQ 077; recarregue o formulário depois da atualização.
 
 Cadastre cada candidatura usando o fluxo nativo e associe-a à vaga. O addon cria automaticamente os itens ativos do checklist que sejam globais (`all`) ou do perfil da vaga. O usuário ainda deve registrar avaliações e evidências; o addon não importa currículos ou preenche pareceres.
@@ -237,7 +246,7 @@ PYTHONPATH="$PWD" ./.venv/bin/python local-infra/ide-runner/odoo_ide_runner.py \
   --test-enable --test-tags /voigt_hr_recruitment --stop-after-init
 ```
 
-O teste deve ser executado em banco de desenvolvimento, nunca em produção. A suíte atual contém 16 casos, incluindo o cenário do tutorial com Administrator de ponta a ponta. O relatório de implementação registra os testes e suas decisões.
+O teste deve ser executado em banco de desenvolvimento, nunca em produção. A suíte Odoo cobre regras de negócio, permissões, integração, abas/views e cópia conservadora das matrizes por perfil. O relatório de implementação registra a última execução validada.
 
 ## Referências Odoo
 
