@@ -81,6 +81,8 @@ Foram adicionados `voigt.job.competency.template` (modelo reutilizável por perf
 
 Na instalação e na migração `20.0.1.1.4`, o addon semeia posições existentes de forma conservadora. Identifica Auxiliar de Produção apenas quando o departamento indica Moldagem ou Rebarbação/Acabamento e identifica Mecânico de Manutenção pelo nome compatível. Vagas com matriz existente nunca recebem duplicatas nem sobrescrita. Quando o perfil é alterado em uma vaga vazia, as linhas ativas do modelo são copiadas. Alterar um modelo não altera posições já instanciadas. Casos ambíguos, por exemplo Auxiliar de Produção na Macharia, exigem confirmação manual do RH.
 
+Na aba **Processo Voigt** da candidatura, a seção **Avaliações** foi posicionada em primeiro lugar porque entrevistas e avaliações são as ações iniciais do fluxo seletivo. Checklist, aptidão e integração aparecem abaixo. A ordem respeita a composição declarativa de grupos em formulário do Odoo e foi fixada por teste sobre a arquitetura resolvida da view.
+
 ## 4. Arquivos principais
 
 - `addons/voigt_hr_recruitment/README.md`: objetivo do addon, compatibilidade, instalação, configuração e tutorial operacional em português.
@@ -127,7 +129,7 @@ export PGHOST=127.0.0.1 PGPORT=15432 PGUSER=odoo \
   --test-enable --test-tags /voigt_hr_recruitment --stop-after-init --http-port=8071
 ```
 
-**Resultado final da validação anterior:** 16 testes do módulo; `0 failed, 0 error`. **Revalidação de 01/12/2026:** 29 testes para a versão com RQ 077 e formulário da vaga; `0 failed, 0 error`. Nesta entrega, o upgrade `20.0.1.1.4` carregou modelos, templates, ACLs, menus e views, executou a migração da matriz e rodou os testes no banco descartável `voigt_hr_recruitment_test2`: o Odoo reportou `33 tests`, `0 failed`, `0 error`. Os novos cenários verificam cópia única do modelo ao escolher perfil, edição sem sobrescrita, acesso CRUD do gerente, leitura sem escrita pelo recrutador, visibilidade da aba para recrutador e identificação conservadora de posições existentes. O runner IDE original continuou ativo em `127.0.0.1:8070`; por esse motivo, o comando CLI de teste usou a mesma configuração e PostgreSQL local em porta HTTP temporária `8071`. A base espelhada `odoo` não foi atualizada nem usada para executar testes.
+**Resultado final da validação anterior:** 16 testes do módulo; `0 failed, 0 error`. **Revalidação de 01/12/2026:** 29 testes para a versão com RQ 077 e formulário da vaga; `0 failed, 0 error`. Na versão `20.0.1.1.4`, o upgrade carregou modelos, templates, ACLs, menus e views e executou a migração da matriz. Na revisão `20.0.1.1.5`, o banco descartável `voigt_hr_recruitment_test2` reportou `34 tests`, `0 failed`, `0 error`. Na revisão `20.0.1.1.6`, a suíte foi executada novamente no mesmo banco: `34 post-tests`, `0 failed`, `0 error`. A cobertura adicionada reproduz o erro do tutorial: a avaliação RH pendente bloqueia a etapa, escrever o resultado diretamente é proibido, a view expõe a ação **Marcar apto** e essa ação libera a passagem. Os testes existentes também confirmam a ordem das seções, cópia de modelos, ACL, visibilidade da matriz e classificação conservadora de posições existentes. O runner IDE original continuou ativo em `127.0.0.1:8070`; por isso o comando CLI usou a mesma configuração e PostgreSQL local, com porta HTTP temporária `8071`. A base espelhada `odoo` não foi atualizada nem usada nos testes.
 
 Os avisos de `pdfminer.six` e `markdown2` ausentes vêm do ambiente de desenvolvimento e não impediram a instalação nem os testes do addon. A apresentação foi validada pela arquitetura da view resolvida e pelo carregamento da view no Odoo; não foi feita uma inspeção manual por navegador nesta revisão.
 
@@ -280,7 +282,7 @@ O caminho `addons/` do repositório já está no `addons_path` da configuração
 
 Inclua o diretório do addon em um repositório/branch conectado ao projeto Odoo.sh, publique primeiro em branch de desenvolvimento e instale pela interface **Apps** após atualizar a lista. Teste numa branch de staging antes da produção. Ao publicar alteração de módulo que exige atualização de dados/views, incremente a versão do manifesto conforme o processo da equipe e use o procedimento de upgrade da plataforma. Não foi executada implantação Odoo.sh nesta entrega.
 
-Na tela **Apps**, a atualização usa o menu de ações do módulo e **Upgrade**. A desinstalação pode apagar registros do addon e módulos dependentes; faça snapshot e revise os efeitos antes de desinstalar. A versão 20.0.1.1.3 preenche propriedades RQ 077 em vagas já relacionadas; `20.0.1.1.4` cria a matriz de competências, os templates e semeia vagas existentes quando o perfil é confiável. Como qualquer atualização, valide a migração em cópia/snapshot antes de mudança de produção.
+Na tela **Apps**, a atualização usa o menu de ações do módulo e **Upgrade**. A desinstalação pode apagar registros do addon e módulos dependentes; faça snapshot e revise os efeitos antes de desinstalar. A versão `20.0.1.1.3` preenche propriedades RQ 077 em vagas já relacionadas; `20.0.1.1.4` cria a matriz e semeia vagas existentes quando o perfil é confiável; `20.0.1.1.5` reorganiza a seção Avaliações no formulário da candidatura; `20.0.1.1.6` acrescenta cobertura de teste para a aprovação explícita da avaliação RH antes da passagem de etapa e atualiza o tutorial dessa operação. Como qualquer atualização, valide as migrações em cópia/snapshot antes de mudança de produção.
 
 ## 9. Tutorial de configuração inicial
 
@@ -413,7 +415,7 @@ Se o usuário não for administrador do sistema, ele não pode aprovar a própri
 
 A associação da vaga é feita no campo **Cargo solicitado** da RQ, antes do envio para aprovação. Depois que a diretoria aprovar, confira os dois lados do vínculo:
 
-> **Antes de conferir vagas criadas antes desta versão:** peça a um administrador para atualizar o addon **Voigt Recruitment Process** em **Aplicativos > localizar o addon > menu de ações > Atualizar**. A versão `20.0.1.1.3` preenche os três campos RQ 077 das vagas já vinculadas; `20.0.1.1.4` copia matrizes iniciais para vagas com perfil conhecido e matriz vazia. Depois do upgrade, recarregue a tela da vaga. Não é necessário editar manualmente as propriedades da empresa.
+> **Antes de conferir vagas criadas antes desta versão:** peça a um administrador para atualizar o addon **Voigt Recruitment Process** em **Aplicativos > localizar o addon > menu de ações > Atualizar**. A versão `20.0.1.1.3` preenche os três campos RQ 077 das vagas já vinculadas; `20.0.1.1.4` copia matrizes iniciais para vagas com perfil conhecido e matriz vazia; `20.0.1.1.5` aplica a nova ordem de seções da candidatura. A versão atual `20.0.1.1.6` inclui instruções e cobertura de teste para o registro e aprovação da avaliação RH. Depois do upgrade, recarregue as telas. Não é necessário editar manualmente as propriedades da empresa.
 
 1. **Breadcrumb:** `Recrutamento > Processo Voigt > Solicitações RQ 077 > abrir a RQ aprovada > aba Vagas`.
 2. Confirme que a vaga escolhida/criada aparece com nome e perfil esperados. A posição fica vinculada à solicitação pela relação criada no addon; não é necessário editar a vaga para repetir o vínculo.
@@ -460,17 +462,36 @@ O **Voigt Recruitment Manager** pode definir o perfil e editar linhas no formul�
 
 - Se a aba **Processo Voigt** não aparecer, confira que o usuário conectado tem **Voigt Recruitment Manager**; a aba é restrita por grupo.
 
+**Ordem visual da aba Processo Voigt:** ao entrar nessa aba como Voigt Manager, a primeira seção abaixo do cabeçalho é **Avaliações**. Essa posição foi escolhida porque entrevista RH e entrevista técnica são as primeiras ações após o cadastro da candidatura. Na mesma tela, os demais blocos seguem abaixo: integração, aptidão ocupacional e checklist de admissão. Para recrutadores sem acesso ao Processo Voigt, a matriz de competências continua em sua aba própria conforme o item 10.7.1.
+
 ### 10.8 Passo 5 - registrar e aprovar avaliações
+
+As avaliações também aparecem no primeiro bloco da aba **Processo Voigt**, facilitando o início da triagem. Abra ou crie a avaliação correspondente antes de mover a candidatura para a próxima etapa; o posicionamento visual não remove os gates nem altera a ordem lógica do processo.
+
+> **Importante: preencher a linha não aprova a avaliação.** A avaliação é um registro independente ligado à candidatura. Para entrevistas, o resultado começa como **Pendente** e precisa ser gravado pela ação **Marcar apto** (ou **Marcar inapto**) no formulário da avaliação. O campo de resultado é protegido contra edição direta. Só depois de o formulário mostrar **Apto** a candidatura pode entrar em uma etapa que exija aprovação de RH.
 
 **Avaliação de RH**
 
 - **Breadcrumb:** `Recrutamento > Candidaturas > abrir Camila Andrade - Candidata Fictícia Voigt > Processo Voigt > Avaliações`
-- Adicione linha e escolha **Entrevista RH**; preencha **Avaliador**, **Data da avaliação**, **Revisão** (ex.: `PO 017 Rev. B - roteiro de treinamento`) e parecer fictício em **Parecer**. Salve a linha, abra a avaliação se necessário e clique **Marcar apto**.
-- Mova a candidatura para a etapa **Entrevista RH** configurada com gate. A alteração deve ser aceita. Se tentar antes de marcar Apto, o Odoo deve bloquear a mudança.
+- Clique **Adicionar uma linha**, escolha **Entrevista RH** e preencha **Avaliador**, **Data da avaliação**, **Revisão** (ex.: `PO 017 Rev. B - roteiro de treinamento`) e um parecer fictício. Termine a edição da linha e salve a candidatura pelo ícone de nuvem/salvar do formulário (ou aguarde o indicador de salvamento terminar). Não tente digitar **Apto** no resultado.
+- Abra a avaliação salva: clique duas vezes na linha **Entrevista RH** ou abra o registro pelo formulário. Confira no cabeçalho se **Candidata** é Camila e **Tipo de avaliação** é **Entrevista RH**. Clique **Marcar apto**. Aguarde o retorno do Odoo e confirme que o status no cabeçalho passou para **Apto**; feche o formulário da avaliação.
+- De volta à candidatura, confirme que a linha ainda aparece como **Entrevista RH / Apto**. Salve a candidatura novamente se o ícone de nuvem indicar alterações pendentes. Atualize o formulário se houver dúvida e confirme que **Apto** continua visível após a atualização.
+- Agora avance a candidatura para a próxima etapa do fluxo. Se o destino for **Entrevista RH**, o gate de triagem deve aceitar a avaliação aprovada. Se o destino for **Entrevista técnica / liderança**, a aprovação de RH também deve existir; em seguida, registre e aprove a avaliação técnica conforme abaixo antes de tentar etapas protegidas por avaliação técnica.
+- Teste de controle: crie outra avaliação de RH e tente avançar sem clicar **Marcar apto**. A etapa deve bloquear a movimentação. Isso é esperado e confirma que uma linha pendente não satisfaz o gate.
+
+**Se aparecer “Conclua e aprove a avaliação de triagem de RH antes desta etapa” mesmo com “Apto” visível**
+
+1. Feche o aviso e não tente contornar o bloqueio alterando o resultado por edição direta.
+2. Confira o nome no cabeçalho da candidatura e o registro de avaliação aberto. O gate pesquisa uma avaliação vinculada ao mesmo registro de candidatura; avaliações de uma candidatura antiga/duplicada não contam.
+3. Abra a linha e confirme **Tipo de avaliação = Entrevista RH** e status **Apto**. **QAE 01**, **QAE 02** ou **Entrevista técnica** não substituem a avaliação de RH.
+4. Atualize a página e verifique se o resultado continua **Apto**. Se voltar para **Pendente**, reabra a avaliação e use **Marcar apto**, aguardando a confirmação antes de fechar.
+5. Confira qual etapa está sendo selecionada. A regra é aplicada à etapa de destino configurada como **Triagem RH / exige avaliação RH aprovada**, não apenas ao texto da etapa que aparece selecionada no cliente. Se o erro continuar com a avaliação correta, persistida e vinculada à mesma candidatura, peça ao administrador para conferir a configuração **Controle de passagem Voigt** do estágio e o vínculo do registro; não desative o gate.
+
+O texto do erro identifica a validação executada pelo servidor: naquele momento, para a candidatura e etapa de destino da operação, o Odoo não encontrou uma avaliação RH aprovada/condicional correspondente. Um resultado exibido antes de salvar/atualizar pode ser apenas uma edição local ou pertencer a outra candidatura. Se os passos acima não resolverem, anote o nome e ID da candidatura, nome/ID da avaliação, tipo, status e etapa de destino para que o administrador possa verificar os vínculos, sem compartilhar dados pessoais do candidato fora dos canais autorizados.
 
 **Avaliação técnica**
 
-- No mesmo caminho, adicione avaliação **Entrevista técnica**, com avaliador, data e revisão/roteiro aplicável. Ao salvar, devem aparecer critérios técnicos do perfil Rebarbação. Preencha o resultado e uma evidência curta de treinamento para cada critério, abra o formulário da avaliação e clique **Marcar apto**.
+- No mesmo caminho, adicione avaliação **Entrevista técnica**, com avaliador, data e revisão/roteiro aplicável. Ao salvar, devem aparecer critérios técnicos do perfil Rebarbação. Registre o resultado observado e uma evidência curta de treinamento para cada critério; depois, no cabeçalho do formulário da avaliação, clique **Marcar apto** e confirme o status antes de avançar.
 - Mova a candidatura para a etapa **Entrevista técnica**. Ela só deve aceitar a candidatura depois que a avaliação técnica estiver aprovada.
 
 **QAE opcional**

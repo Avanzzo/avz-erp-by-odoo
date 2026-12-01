@@ -457,6 +457,38 @@ class TestVoigtRecruitment(BaseCommon):
         with self.assertRaises(UserError):
             applicant.write({'stage_id': self.screening_stage.id})
 
+    def test_screening_gate_requires_saved_approved_hr_assessment(self):
+        """A row in the applicant's assessment list is not an approval by itself."""
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata com avaliação RH pendente', 'job_id': self.job.id,
+        })
+        assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id,
+            'assessment_type': 'hr',
+            'assessor_id': self.env.user.id,
+        })
+
+        self.assertEqual(assessment.result, 'pending')
+        with self.assertRaises(UserError):
+            applicant.write({'stage_id': self.screening_stage.id})
+        self.assertNotEqual(applicant.stage_id, self.screening_stage)
+
+        # The decision field is protected: use the form's "Marcar apto" action.
+        with self.assertRaises(UserError):
+            assessment.write({'result': 'approved'})
+        assessment.action_mark_approved()
+        self.assertEqual(assessment.result, 'approved')
+
+        applicant.write({'stage_id': self.screening_stage.id})
+        self.assertEqual(applicant.stage_id, self.screening_stage)
+
+    def test_assessment_form_exposes_the_explicit_approval_action(self):
+        view = self.env.ref('voigt_hr_recruitment.voigt_applicant_assessment_view_form').sudo()
+        root = etree.fromstring(view.arch_db.encode())
+        button = root.xpath("//button[@name='action_mark_approved']")
+        self.assertEqual(len(button), 1)
+        self.assertEqual(button[0].get('string'), 'Marcar apto')
+
     def test_qae_cutoff_calculates_result(self):
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata QAE', 'job_id': self.job.id,
@@ -654,6 +686,17 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(recruiter_root.xpath("//page[@name='voigt_recruitment']"))
         self.assertTrue(recruiter_root.xpath("//page[@name='voigt_competency_matrix']"))
         self.assertTrue(recruiter_root.xpath("//page[@name='voigt_competency_matrix']//field[@name='job_id']"))
+
+    def test_voigt_process_tab_starts_with_assessments(self):
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        page = root.xpath("//page[@name='voigt_recruitment']")[0]
+        sections = page.xpath('./group')
+        self.assertEqual(sections[0].get('string'), 'Avaliações')
+        self.assertEqual(sections[0].xpath('./field/@name'), ['voigt_assessment_ids'])
 
     def test_existing_position_migration_inference_is_conservative(self):
         from odoo.addons.voigt_hr_recruitment.hooks import infer_job_profile, seed_existing_job_competencies

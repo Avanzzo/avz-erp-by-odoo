@@ -6,6 +6,18 @@
         <field name="arch" type="xml">
             <xpath expr="//notebook/page[1]" position="before">
                 <page string="Processo Voigt" name="voigt_recruitment" groups="voigt_hr_recruitment.group_voigt_recruitment_manager">
+                    <group string="Avaliações">
+                        <field name="voigt_assessment_ids">
+                            <list editable="bottom">
+                                <field name="assessment_type" />
+                                <field name="assessor_id" />
+                                <field name="assessment_date" />
+                                <field name="revision" />
+                                <field name="score" />
+                                <field name="result" />
+                            </list>
+                        </field>
+                    </group>
                     <group>
                         <field name="voigt_checklist_complete" />
                         <field name="voigt_onboarding_ids">
@@ -40,18 +52,6 @@
                                 <field name="verified_by_id" />
                                 <field name="verified_at" />
                                 <field name="waiver_reason" />
-                            </list>
-                        </field>
-                    </group>
-                    <group string="Avaliações">
-                        <field name="voigt_assessment_ids">
-                            <list editable="bottom">
-                                <field name="assessment_type" />
-                                <field name="assessor_id" />
-                                <field name="assessment_date" />
-                                <field name="revision" />
-                                <field name="score" />
-                                <field name="result" />
                             </list>
                         </field>
                     </group>
