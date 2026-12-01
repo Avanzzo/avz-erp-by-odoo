@@ -14,6 +14,26 @@ class TestVoigtRecruitment(BaseCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.env.company
+        cls.request_property_ids = {
+            'number': 'f5fd9becf525f637',
+            'employment': 'f26cb19cbb64cdb4',
+            'reason': '0fc66153579e60a8',
+            'unrelated': 'voigt_test_unrelated',
+        }
+        cls.company.write({'job_properties_definition': [
+            {'name': cls.request_property_ids['number'], 'type': 'char', 'string': 'RQ 077 - Número da requisição'},
+            {
+                'name': cls.request_property_ids['employment'], 'type': 'selection',
+                'string': 'RQ 077 - Tipo de contratação',
+                'selection': [['efetivo', 'Efetivo'], ['temporario', 'Temporário'], ['estagio', 'Estágio']],
+            },
+            {
+                'name': cls.request_property_ids['reason'], 'type': 'selection',
+                'string': 'RQ 077 - Motivo da abertura',
+                'selection': [['aumento', 'Aumento do quadro'], ['substituicao', 'Substituição'], ['outros', 'Outros']],
+            },
+            {'name': cls.request_property_ids['unrelated'], 'type': 'char', 'string': 'Propriedade preservada - teste'},
+        ]})
         cls.department = cls.env['hr.department'].create({
             'name': 'Voigt Test Department', 'company_id': cls.company.id,
         })
@@ -81,6 +101,64 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(self.job.voigt_request_id, request)
         self.assertIn(self.job, request.job_ids)
 
+    def test_request_populates_configured_hr_job_rq_properties_and_keeps_them_updated(self):
+        request = self.env['voigt.recruitment.request'].create({
+            'department_id': self.department.id, 'requested_job_id': self.job.id,
+            'employment_type': 'permanent', 'reason': 'headcount',
+            'justification': 'RQ de teste para validar a sincronização das propriedades da vaga.',
+            'work_schedule': 'Turno diurno', 'salary_reference': 'Faixa vigente',
+        })
+        properties = self.job.job_properties
+        self.assertEqual(properties[self.request_property_ids['number']], request.name)
+        self.assertEqual(properties[self.request_property_ids['employment']], 'efetivo')
+        self.assertEqual(properties[self.request_property_ids['reason']], 'aumento')
+
+        request.write({
+            'employment_type': 'temporary', 'reason': 'replacement', 'replacement_for': 'Operador - teste',
+        })
+
+        properties = self.job.job_properties
+        self.assertEqual(properties[self.request_property_ids['number']], request.name)
+        self.assertEqual(properties[self.request_property_ids['employment']], 'temporario')
+        self.assertEqual(properties[self.request_property_ids['reason']], 'substituicao')
+
+    def test_linking_existing_request_backfills_legacy_job_properties(self):
+        request = self.env['voigt.recruitment.request'].create({
+            'department_id': self.department.id,
+            'employment_type': 'intern', 'reason': 'other',
+            'justification': 'RQ existente para validar o preenchimento retroativo dos campos.',
+            'work_schedule': 'Jornada de estágio', 'salary_reference': 'Bolsa vigente',
+        })
+        self.job.write({'voigt_request_id': request.id})
+        self.job.write({'job_properties': False})
+
+        request._sync_voigt_request_properties(self.job)
+
+        properties = self.job.job_properties
+        self.assertEqual(properties[self.request_property_ids['number']], request.name)
+        self.assertEqual(properties[self.request_property_ids['employment']], 'estagio')
+        self.assertEqual(properties[self.request_property_ids['reason']], 'outros')
+
+    def test_changing_rq_job_clears_only_its_managed_properties(self):
+        request = self.env['voigt.recruitment.request'].create({
+            'department_id': self.department.id, 'requested_job_id': self.job.id,
+            'employment_type': 'permanent', 'reason': 'headcount',
+            'justification': 'RQ de teste para validar a limpeza das propriedades ao trocar a vaga.',
+            'work_schedule': 'Turno diurno', 'salary_reference': 'Faixa vigente',
+        })
+        self.job.write({'job_properties': {
+            **self.job.job_properties, self.request_property_ids['unrelated']: 'manter este valor',
+        }})
+        alternate_job = self.env['hr.job'].create({
+            'name': 'Vaga alternativa propriedades - teste', 'company_id': self.company.id,
+            'department_id': self.department.id,
+        })
+
+        request.write({'requested_job_id': alternate_job.id})
+
+        self.assertEqual(self.job.job_properties, {self.request_property_ids['unrelated']: 'manter este valor'})
+        self.assertEqual(alternate_job.job_properties[self.request_property_ids['number']], request.name)
+
     def test_a_job_cannot_be_linked_to_two_requests(self):
         request_values = {
             'department_id': self.department.id,
@@ -133,6 +211,8 @@ class TestVoigtRecruitment(BaseCommon):
         voigt_page = root.xpath("//page[@name='voigt_process_page']")
         self.assertEqual(len(voigt_page), 1)
         self.assertEqual(voigt_page[0].get('string'), 'Processo Voigt')
+        page_names = root.xpath("//notebook/page/@name")
+        self.assertLess(page_names.index('voigt_process_page'), page_names.index('recruitment_page'))
         self.assertEqual(
             voigt_page[0].xpath(".//field/@name"),
             [

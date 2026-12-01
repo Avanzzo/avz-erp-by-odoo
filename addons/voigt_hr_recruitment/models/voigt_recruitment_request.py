@@ -1,5 +1,12 @@
+import hashlib
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+
+
+def _job_property_id(key):
+    """Match the stable property IDs configured for Voigt recruitment on the company."""
+    return hashlib.sha256(f'voigt-recruitment:{key}'.encode('utf-8')).hexdigest()[:16]
 
 
 class VoigtRecruitmentRequest(models.Model):
@@ -86,14 +93,65 @@ class VoigtRecruitmentRequest(models.Model):
                 old_jobs = previous_jobs.filtered(
                     lambda job: job.voigt_request_id == request and job != request.requested_job_id
                 )
+                request._clear_voigt_request_properties(old_jobs.sudo())
                 old_jobs.sudo().write({'voigt_request_id': False})
+        if {'requested_job_id', 'name', 'reason', 'employment_type', 'company_id'}.intersection(vals):
             self._link_requested_jobs()
         return result
 
     def _link_requested_jobs(self):
-        """Keep the position's reverse RQ link in sync for the offer-stage gate."""
+        """Keep the reverse link and configured legacy RQ properties in sync."""
         for request in self.filtered('requested_job_id'):
-            request.requested_job_id.sudo().write({'voigt_request_id': request.id})
+            job = request.requested_job_id.sudo()
+            job.write({'voigt_request_id': request.id})
+            request._sync_voigt_request_properties(job)
+
+    def _voigt_job_property_values(self):
+        self.ensure_one()
+        employment_values = {
+            'permanent': 'efetivo', 'temporary': 'temporario', 'intern': 'estagio',
+        }
+        reason_values = {
+            'headcount': 'aumento', 'replacement': 'substituicao', 'other': 'outros',
+        }
+        return {
+            _job_property_id('req_number'): self.name,
+            _job_property_id('job_type'): employment_values.get(self.employment_type),
+            _job_property_id('opening_reason'): reason_values.get(self.reason),
+        }
+
+    def _sync_voigt_request_properties(self, job):
+        """Mirror RQ 077 values into configured hr.job properties without changing their definitions."""
+        self.ensure_one()
+        if 'job_properties' not in job._fields or not job.company_id:
+            return
+        definitions = job.company_id.job_properties_definition or []
+        defined_names = {definition.get('name') for definition in definitions}
+        values = {
+            key: value for key, value in self._voigt_job_property_values().items()
+            if key in defined_names
+        }
+        if not values:
+            return
+        current_values = job.job_properties or {}
+        updated_values = {**current_values, **values}
+        if updated_values != current_values:
+            job.write({'job_properties': updated_values})
+
+    def _clear_voigt_request_properties(self, jobs):
+        """Clear only the three RQ values managed by this addon; preserve other company properties."""
+        if 'job_properties' not in jobs._fields:
+            return
+        managed_keys = {
+            _job_property_id('req_number'),
+            _job_property_id('job_type'),
+            _job_property_id('opening_reason'),
+        }
+        for job in jobs:
+            current_values = job.job_properties or {}
+            updated_values = {key: value for key, value in current_values.items() if key not in managed_keys}
+            if updated_values != current_values:
+                job.write({'job_properties': updated_values})
 
     @api.onchange('department_id', 'company_id')
     def _onchange_job_scope(self):

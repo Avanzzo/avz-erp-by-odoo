@@ -4,7 +4,7 @@
         <field name="model">hr.job</field>
         <field name="inherit_id" ref="hr.view_hr_job_form" />
         <field name="arch" type="xml">
-            <xpath expr="//notebook/page[@name='recruitment_page']" position="after">
+            <xpath expr="//notebook/page[@name='recruitment_page']" position="before">
                 <page string="Processo Voigt" name="voigt_process_page">
                     <group>
                         <group string="Perfil da posição">
