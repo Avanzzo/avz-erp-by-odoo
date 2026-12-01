@@ -2098,6 +2098,12 @@ msgid "Assessment appointment"
 msgstr ""
 
 #. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "Applicant assessment"
+msgstr ""
+
+#. module: voigt_hr_recruitment
 #: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__calendar_event_ids
 msgid "Calendar Events"
 msgstr ""

@@ -498,6 +498,21 @@ class TestVoigtRecruitment(BaseCommon):
         )['assessment_datetime']['string']
         self.assertEqual(field_label, 'Data e hora da avaliação')
 
+    def test_assessment_row_open_button_opens_the_assessment_form(self):
+        assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': self.env['hr.applicant'].create({
+                'partner_name': 'Candidata para abrir avaliação', 'job_id': self.job.id,
+            }).id,
+            'assessment_type': 'hr',
+            'assessor_id': self.env.user.id,
+        })
+        action = assessment.action_open_form()
+        self.assertEqual(action['res_model'], 'voigt.applicant.assessment')
+        self.assertEqual(action['res_id'], assessment.id)
+        self.assertEqual(action['view_mode'], 'form')
+        translated_action = assessment.with_context(lang='pt_BR').action_open_form()
+        self.assertEqual(translated_action['name'], 'Avaliação da candidatura')
+
     def test_assessment_datetime_creates_and_synchronizes_calendar_meeting(self):
         start = '2026-12-15 14:30:00'
         assessment = self.env['voigt.applicant.assessment'].create({
@@ -739,11 +754,20 @@ class TestVoigtRecruitment(BaseCommon):
         root = etree.fromstring(view['arch'].encode())
         page = root.xpath("//page[@name='voigt_recruitment']")[0]
         sections = page.xpath('./group')
-        self.assertEqual(sections[0].get('string'), 'Avaliações')
+        self.assertEqual(sections[0].get('string'), 'Avaliações do processo seletivo')
         self.assertEqual(sections[0].xpath('./field/@name'), ['voigt_assessment_ids'])
         assessment_list = sections[0].xpath('./field[@name="voigt_assessment_ids"]/list')[0]
         self.assertEqual(assessment_list.get('editable'), 'bottom')
-        self.assertEqual(assessment_list.get('open_form_view'), '1')
+        self.assertEqual(sections[0].xpath('./field/@nolabel'), ['1'])
+        self.assertFalse(assessment_list.get('open_form_view'))
+        open_button = assessment_list.xpath('./button[@name="action_open_form"]')
+        self.assertEqual(len(open_button), 1)
+        self.assertEqual(open_button[0].get('string'), 'Abrir')
+        self.assertEqual(open_button[0].get('icon'), 'fa-external-link')
+        self.assertEqual(
+            [section.get('string') for section in sections],
+            ['Avaliações do processo seletivo', 'Checklist de admissão', 'Aptidão ocupacional', 'Integração'],
+        )
 
     def test_existing_position_migration_inference_is_conservative(self):
         from odoo.addons.voigt_hr_recruitment.hooks import infer_job_profile, seed_existing_job_competencies

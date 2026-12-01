@@ -140,6 +140,17 @@ class VoigtApplicantAssessment(models.Model):
             'target': 'current',
         }
 
+    def action_open_form(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Applicant assessment'),
+            'res_model': 'voigt.applicant.assessment',
+            'res_id': self.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
+
 
 
     @api.constrains('score', 'maximum_score', 'cutoff_score', 'assessment_type')

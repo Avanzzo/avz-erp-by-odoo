@@ -235,6 +235,12 @@ msgid "Assessment appointment"
 msgstr "Agendamento da avaliação"
 
 #. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "Applicant assessment"
+msgstr "Avaliação da candidatura"
+
+#. module: voigt_hr_recruitment
 #: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__assessment_datetime
 msgid "Assessment Date and Time"
 msgstr "Data e hora da avaliação"
