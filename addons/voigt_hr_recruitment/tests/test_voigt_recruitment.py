@@ -124,6 +124,27 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertIn("'default_voigt_request_id'", job_field.get('context'))
         self.assertIn('no_quick_create', job_field.get('options'))
 
+    def test_job_form_shows_voigt_context_in_a_dedicated_readable_tab(self):
+        view = self.env['hr.job'].get_view(
+            view_id=self.env.ref('hr.view_hr_job_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        voigt_page = root.xpath("//page[@name='voigt_process_page']")
+        self.assertEqual(len(voigt_page), 1)
+        self.assertEqual(voigt_page[0].get('string'), 'Processo Voigt')
+        self.assertEqual(
+            voigt_page[0].xpath(".//field/@name"),
+            [
+                'voigt_profile', 'voigt_request_id', 'voigt_request_state',
+                'voigt_request_reason', 'voigt_request_employment_type',
+                'voigt_request_quantity', 'voigt_request_salary_reference',
+                'voigt_request_work_schedule', 'voigt_request_justification',
+            ],
+        )
+        self.assertFalse(root.xpath("//div[contains(@class, 'oe_title')]//field[@name='voigt_profile']"))
+        self.assertFalse(root.xpath("//div[contains(@class, 'oe_title')]//field[@name='voigt_request_id']"))
+
     def test_request_rejects_job_from_another_department(self):
         other_department = self.env['hr.department'].sudo().create({
             'name': 'Outro departamento Voigt - teste', 'company_id': self.company.id,

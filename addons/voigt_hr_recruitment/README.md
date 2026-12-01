@@ -153,7 +153,7 @@ O atalho **Criar e editar…** cria a posição sem publicá-la. A seleção na 
 
 ### 2. Criar a vaga e associar candidatos
 
-Depois da aprovação, confira a aba **Vagas** da RQ e o formulário da posição. Se a posição foi selecionada da lista, o perfil pode ser conferido/editado em **Recrutamento > Vagas de emprego > Configurar**. O campo de vínculo guarda uma RQ por posição e não ajusta automaticamente a quantidade de vagas. Não duplique vagas nem substitua vínculos sem validação de RH. O tutorial do relatório detalha seleção existente e criação pelo atalho na seção 10.4.
+Depois da aprovação, confira a aba **Vagas** da RQ e abra a posição em **Recrutamento > Vagas de emprego > Configurar**. No formulário da posição, use a aba **Processo Voigt** para ler o perfil e o resumo da RQ vinculada (número, status, motivo, contratação, quantidade, salário, jornada e justificativa). O cabeçalho fica reservado ao nome do cargo; empresa e departamento seguem nos detalhes nativos. Os campos de resumo da RQ são somente leitura. O campo de vínculo guarda uma RQ por posição e não ajusta automaticamente a quantidade de vagas. Não duplique vagas nem substitua vínculos sem validação de RH. O tutorial do relatório detalha seleção existente e criação pelo atalho na seção 10.4 e a conferência visual na 10.6.
 
 Cadastre cada candidatura usando o fluxo nativo e associe-a à vaga. O addon cria automaticamente os itens ativos do checklist que sejam globais (`all`) ou do perfil da vaga. O usuário ainda deve registrar avaliações e evidências; o addon não importa currículos ou preenche pareceres.
 

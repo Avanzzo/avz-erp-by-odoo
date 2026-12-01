@@ -4,10 +4,25 @@
         <field name="model">hr.job</field>
         <field name="inherit_id" ref="hr.view_hr_job_form" />
         <field name="arch" type="xml">
-            <field name="name" position="after">
-                <field name="voigt_profile" />
-                <field name="voigt_request_id" />
-            </field>
+            <xpath expr="//notebook/page[@name='recruitment_page']" position="after">
+                <page string="Processo Voigt" name="voigt_process_page">
+                    <group>
+                        <group string="Perfil da posição">
+                            <field name="voigt_profile" />
+                        </group>
+                        <group string="Solicitação de admissão RQ 077">
+                            <field name="voigt_request_id" />
+                            <field name="voigt_request_state" />
+                            <field name="voigt_request_reason" />
+                            <field name="voigt_request_employment_type" />
+                            <field name="voigt_request_quantity" />
+                            <field name="voigt_request_salary_reference" />
+                            <field name="voigt_request_work_schedule" />
+                            <field name="voigt_request_justification" />
+                        </group>
+                    </group>
+                </page>
+            </xpath>
         </field>
     </record>
 </odoo>

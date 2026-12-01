@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 14:29+0000\n"
+"POT-Creation-Date: 2026-12-01 15:21+0000\n"
 "PO-Revision-Date: 2026-12-01 14:24+0000\n"
 "Last-Translator: Equipe de Sistemas Voigt\n"
 "Language-Team: Português do Brasil\n"
@@ -984,8 +984,19 @@ msgid "Job Title"
 msgstr "Cargo solicitado"
 
 #. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_work_schedule
+msgid "Jornada da RQ 077"
+msgstr ""
+
+#. module: voigt_hr_recruitment
 #: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__justification
 msgid "Justification"
+msgstr "Justificativa"
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_justification
+#, fuzzy
+msgid "Justificativa da RQ 077"
 msgstr "Justificativa"
 
 #. module: voigt_hr_recruitment
@@ -1107,6 +1118,11 @@ msgstr ""
 #. module: voigt_hr_recruitment
 #: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding__production_area__moldagem
 msgid "Moldagem"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_reason
+msgid "Motivo da abertura"
 msgstr ""
 
 #. module: voigt_hr_recruitment
@@ -1384,6 +1400,11 @@ msgid "Pendente"
 msgstr ""
 
 #. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_job_view_form_inherit_voigt
+msgid "Perfil da posição"
+msgstr ""
+
+#. module: voigt_hr_recruitment
 #: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_profile
 #: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__profile
 msgid "Perfil do processo Voigt"
@@ -1437,6 +1458,7 @@ msgstr "Data de acompanhamento da experiência"
 #. module: voigt_hr_recruitment
 #: model:ir.ui.menu,name:voigt_hr_recruitment.voigt_recruitment_root_menu
 #: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_applicant_view_form_inherit_voigt
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_job_view_form_inherit_voigt
 msgid "Processo Voigt"
 msgstr ""
 
@@ -1480,6 +1502,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__quality_training_done
 msgid "Quality Training Done"
 msgstr "Treinamento de Qualidade concluído"
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_quantity
+msgid "Quantidade solicitada"
+msgstr ""
 
 #. module: voigt_hr_recruitment
 #: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__quantity
@@ -1526,6 +1553,11 @@ msgstr "Etapa de recrutamento"
 #. module: voigt_hr_recruitment
 #: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_mechanic_reducers
 msgid "Redutores, hidráulica e noções de elétrica"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_salary_reference
+msgid "Referência salarial da RQ 077"
 msgstr ""
 
 #. module: voigt_hr_recruitment
@@ -1722,6 +1754,11 @@ msgid "Solicitação RQ 077"
 msgstr ""
 
 #. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_job_view_form_inherit_voigt
+msgid "Solicitação de admissão RQ 077"
+msgstr ""
+
+#. module: voigt_hr_recruitment
 #: model:ir.ui.menu,name:voigt_hr_recruitment.voigt_recruitment_request_menu
 msgid "Solicitações RQ 077"
 msgstr ""
@@ -1761,6 +1798,11 @@ msgstr ""
 "Atrasada: a data prevista já passou\n"
 "Hoje: a atividade está prevista para hoje\n"
 "Planejada: atividade futura."
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_state
+msgid "Status da RQ 077"
+msgstr ""
 
 #. module: voigt_hr_recruitment
 #: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__reason__replacement
@@ -1867,6 +1909,11 @@ msgstr "Esta solicitação não está aguardando aprovação do setor."
 #: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
 msgid "This request is not awaiting director approval."
 msgstr "Esta solicitação não está aguardando aprovação da diretoria."
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_employment_type
+msgid "Tipo de contratação da RQ 077"
+msgstr ""
 
 #. module: voigt_hr_recruitment
 #: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_document_template__profile__all

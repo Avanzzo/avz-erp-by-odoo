@@ -10,3 +10,18 @@ class HrJob(models.Model):
         ('mechanic', 'Mecânico de Manutenção'), ('other', 'Outro'),
     ], string='Perfil do processo Voigt', default='other', tracking=True)
     voigt_request_id = fields.Many2one('voigt.recruitment.request', string='Solicitação RQ 077', check_company=True, tracking=True)
+    voigt_request_state = fields.Selection(related='voigt_request_id.state', string='Status da RQ 077', readonly=True)
+    voigt_request_reason = fields.Selection(related='voigt_request_id.reason', string='Motivo da abertura', readonly=True)
+    voigt_request_employment_type = fields.Selection(
+        related='voigt_request_id.employment_type', string='Tipo de contratação da RQ 077', readonly=True,
+    )
+    voigt_request_quantity = fields.Integer(related='voigt_request_id.quantity', string='Quantidade solicitada', readonly=True)
+    voigt_request_salary_reference = fields.Char(
+        related='voigt_request_id.salary_reference', string='Referência salarial da RQ 077', readonly=True,
+    )
+    voigt_request_work_schedule = fields.Text(
+        related='voigt_request_id.work_schedule', string='Jornada da RQ 077', readonly=True,
+    )
+    voigt_request_justification = fields.Text(
+        related='voigt_request_id.justification', string='Justificativa da RQ 077', readonly=True,
+    )
