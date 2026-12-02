@@ -1012,9 +1012,48 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(open_button[0].get('string'), 'Abrir')
         self.assertEqual(open_button[0].get('icon'), 'fa-external-link')
         self.assertEqual(
-            [section.get('string') for section in page.xpath('./group') if section.get('string')],
-            ['Aptidão ocupacional', 'Integração'],
+            [section.get('string') for section in page.xpath('./separator')],
+            [
+                'Avaliações do processo seletivo', 'Checklist de admissão',
+                'Checklist adicional', 'Aptidão ocupacional', 'Avaliações ocupacionais',
+            ],
         )
+        self.assertEqual(
+            [section.get('string') for section in page.xpath('./group') if section.get('string')],
+            ['Integração'],
+        )
+
+    def test_occupational_assessment_table_uses_full_width_and_preserves_request_action(self):
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        page = root.xpath("//page[@name='voigt_recruitment']")[0]
+        aptitude_title = page.xpath('./separator[@string="Aptidão ocupacional"]')[0]
+        fitness_group = page.xpath('./group[./field[@name="voigt_occupational_fitness"]]')[0]
+        table_title = page.xpath('./separator[@string="Avaliações ocupacionais"]')[0]
+        table_group = page.xpath('./group[./field[@name="voigt_occupational_assessment_ids"]]')[0]
+        self.assertLess(page.index(aptitude_title), page.index(fitness_group))
+        self.assertLess(page.index(fitness_group), page.index(table_title))
+        self.assertLess(page.index(table_title), page.index(table_group))
+        self.assertEqual(table_group.get('col'), '1')
+
+        assessment_field = table_group.xpath('./field[@name="voigt_occupational_assessment_ids"]')[0]
+        self.assertEqual(assessment_field.get('nolabel'), '1')
+        assessment_list = assessment_field.xpath('./list')[0]
+        self.assertIsNone(assessment_list.get('editable'))
+        for field_name in ('requested_at', 'status', 'result_by_id', 'result_at'):
+            field_node = assessment_list.xpath(f'./field[@name="{field_name}"]')[0]
+            self.assertEqual(field_node.get('width'), '[150px]')
+        for field_name in ('status', 'result_by_id'):
+            field_node = assessment_list.xpath(f'./field[@name="{field_name}"]')[0]
+            self.assertIn('o_list_text', field_node.get('class').split())
+
+        request_button = fitness_group.xpath('./button[@name="action_request_occupational_fitness"]')[0]
+        self.assertEqual(request_button.get('type'), 'object')
+        self.assertEqual(request_button.get('string'), 'Solicitar avaliação')
+        self.assertEqual(request_button.get('invisible'), "voigt_occupational_fitness == 'pending'")
 
     def test_admission_checklist_table_uses_full_width_wrapping_and_keeps_actions(self):
         view = self.env['hr.applicant'].get_view(
