@@ -95,6 +95,19 @@ class TestVoigtRecruitment(BaseCommon):
             self.assertEqual(len(field_node), 1)
             self.assertEqual(field_node[0].get('readonly'), '1')
 
+    def test_interview_result_fields_are_stacked_in_one_column(self):
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        summary_group = root.xpath("//group[@name='voigt_interview_results']")[0]
+        self.assertEqual(summary_group.get('col'), '2')
+        self.assertEqual(
+            summary_group.xpath('./field/@name'),
+            ['voigt_hr_interview_result', 'voigt_technical_interview_result'],
+        )
+
     def test_managed_interview_result_properties_are_hidden_but_other_properties_remain(self):
         definitions = [
             {'name': 'test_hr_interview_result', 'string': 'Entrevista RH', 'type': 'char'},
@@ -873,21 +886,22 @@ class TestVoigtRecruitment(BaseCommon):
         )
         root = etree.fromstring(view['arch'].encode())
         page = root.xpath("//page[@name='voigt_recruitment']")[0]
-        sections = page.xpath('./group')
-        self.assertEqual(sections[0].get('string'), 'Avaliações do processo seletivo')
-        self.assertEqual(sections[0].xpath('./field/@name'), ['voigt_assessment_ids'])
-        self.assertEqual(sections[0].get('col'), '1')
-        assessment_list = sections[0].xpath('./field[@name="voigt_assessment_ids"]/list')[0]
+        title = page.xpath('./separator[@string="Avaliações do processo seletivo"]')
+        self.assertEqual(len(title), 1)
+        assessment_field = page.xpath('./field[@name="voigt_assessment_ids"]')
+        self.assertEqual(len(assessment_field), 1)
+        self.assertLess(page.index(title[0]), page.index(assessment_field[0]))
+        assessment_list = assessment_field[0].xpath('./list')[0]
         self.assertEqual(assessment_list.get('editable'), 'bottom')
-        self.assertEqual(sections[0].xpath('./field/@nolabel'), ['1'])
+        self.assertEqual(assessment_field[0].get('nolabel'), '1')
         self.assertFalse(assessment_list.get('open_form_view'))
         open_button = assessment_list.xpath('./button[@name="action_open_form"]')
         self.assertEqual(len(open_button), 1)
         self.assertEqual(open_button[0].get('string'), 'Abrir')
         self.assertEqual(open_button[0].get('icon'), 'fa-external-link')
         self.assertEqual(
-            [section.get('string') for section in sections],
-            ['Avaliações do processo seletivo', 'Checklist de admissão', 'Aptidão ocupacional', 'Integração'],
+            [section.get('string') for section in page.xpath('./group')],
+            ['Checklist de admissão', 'Aptidão ocupacional', 'Integração'],
         )
 
     def test_assessment_list_uses_available_width_equal_columns_and_wrapping(self):
@@ -899,7 +913,7 @@ class TestVoigtRecruitment(BaseCommon):
         list_view = root.xpath(
             "//page[@name='voigt_recruitment']//field[@name='voigt_assessment_ids']/list"
         )[0]
-        self.assertEqual(list_view.getparent().get('colspan'), '1')
+        self.assertEqual(list_view.getparent().get('nolabel'), '1')
         equal_width = '[150px]'
         for field_name in (
             'assessment_type', 'assessor_id', 'assessment_datetime', 'revision', 'score', 'result',
