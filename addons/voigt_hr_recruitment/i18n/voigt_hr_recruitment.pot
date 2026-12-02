@@ -2128,3 +2128,29 @@ msgstr ""
 #: model:ir.model.fields,field_description:voigt_hr_recruitment.field_calendar_event__voigt_assessment_id
 msgid "Voigt Assessment"
 msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_voigt_assessment_conditional_approval_wizard
+msgid "Voigt Assessment Conditional Approval Wizard"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_conditional_approval_wizard__reason
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__conditional_reason
+msgid "Reason for Conditional Approval"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_assessment_conditional_approval_wizard_form
+msgid "Conditional Approval"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_assessment_conditional_approval_wizard_form
+msgid "Approve Conditionally"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_assessment_conditional_approval_wizard_form
+msgid "Explain the exception and any required follow-up."
+msgstr ""

@@ -325,11 +325,19 @@ class TestVoigtRecruitment(BaseCommon):
         assessment = self.env['voigt.applicant.assessment'].sudo().create({
             'applicant_id': applicant.id, 'assessment_type': 'qae_01',
             'assessor_id': administrator.id,
-            'conditional_reason': 'Exceção de demonstração do fluxo administrativo.',
         })
-        assessment.with_user(administrator).action_approve_conditionally()
+        action = assessment.with_user(administrator).action_approve_conditionally()
+        self.assertEqual(action['res_model'], 'voigt.assessment.conditional.approval.wizard')
+        self.assertEqual(action['target'], 'new')
+        wizard = self.env['voigt.assessment.conditional.approval.wizard'].with_user(administrator).create({
+            'assessment_id': assessment.id,
+            'reason': 'Exceção de demonstração do fluxo administrativo.',
+        })
+        self.assertEqual(wizard.action_confirm()['type'], 'ir.actions.act_window_close')
         self.assertEqual(assessment.result, 'conditional')
         self.assertEqual(assessment.conditional_approver_id, administrator)
+        self.assertTrue(assessment.conditional_approved_at)
+        self.assertEqual(assessment.conditional_reason, 'Exceção de demonstração do fluxo administrativo.')
 
     def test_administrator_can_complete_tutorial_flow_end_to_end(self):
         administrator = self.env.ref('base.user_admin')
@@ -497,6 +505,12 @@ class TestVoigtRecruitment(BaseCommon):
             ['assessment_datetime'],
         )['assessment_datetime']['string']
         self.assertEqual(field_label, 'Data e hora da avaliação')
+        scoring_group = root.xpath("//group[@name='qae_scoring']")
+        self.assertEqual(len(scoring_group), 1)
+        self.assertEqual(
+            scoring_group[0].get('invisible'),
+            "assessment_type not in ('qae_01', 'qae_02')",
+        )
 
     def test_assessment_row_open_button_opens_the_assessment_form(self):
         assessment = self.env['voigt.applicant.assessment'].create({
@@ -602,12 +616,34 @@ class TestVoigtRecruitment(BaseCommon):
             'applicant_id': applicant.id, 'assessment_type': 'qae_01', 'assessor_id': assessor.id,
             'score': 55, 'maximum_score': 100, 'cutoff_score': 60,
         })
+        action = assessment.action_approve_conditionally()
+        self.assertEqual(action['context']['default_assessment_id'], assessment.id)
+        empty_wizard = self.env['voigt.assessment.conditional.approval.wizard'].new({
+            'assessment_id': assessment.id,
+        })
         with self.assertRaises(UserError):
-            assessment.action_approve_conditionally()
-        assessment.conditional_reason = 'Exceção aprovada pela área responsável.'
-        assessment.action_approve_conditionally()
+            empty_wizard.action_confirm()
+        wizard = self.env['voigt.assessment.conditional.approval.wizard'].create({
+            'assessment_id': assessment.id,
+            'reason': 'Exceção aprovada pela área responsável.',
+        })
+        wizard.action_confirm()
         self.assertEqual(assessment.result, 'conditional')
         self.assertEqual(assessment.conditional_approver_id, self.env.user)
+
+    def test_conditional_approval_wizard_explains_and_requires_reason(self):
+        view = self.env.ref(
+            'voigt_hr_recruitment.voigt_assessment_conditional_approval_wizard_form',
+        ).sudo()
+        root = etree.fromstring(view.arch_db.encode())
+        reason_field = root.xpath("//field[@name='reason']")
+        self.assertEqual(len(reason_field), 1)
+        reason_metadata = self.env['voigt.assessment.conditional.approval.wizard'].fields_get(
+            ['reason'],
+        )['reason']
+        self.assertTrue(reason_metadata['required'])
+        self.assertEqual(reason_field[0].get('placeholder'), 'Explain the exception and any required follow-up.')
+        self.assertEqual(len(root.xpath("//button[@name='action_confirm']")), 1)
 
     def test_admission_gate_requires_occupational_fitness(self):
         admission_stage = self.env['hr.recruitment.stage'].create({

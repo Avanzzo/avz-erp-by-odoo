@@ -20,7 +20,7 @@
                         <field name="assessment_datetime" />
                         <field name="revision" />
                     </group>
-                    <group string="Pontuação">
+                    <group string="Pontuação" name="qae_scoring" invisible="assessment_type not in ('qae_01', 'qae_02')">
                         <field name="score" />
                         <field name="maximum_score" />
                         <field name="cutoff_score" />
@@ -39,7 +39,7 @@
                         <page string="Parecer">
                             <field name="comments" />
                             <field name="psychological_summary" groups="voigt_hr_recruitment.group_voigt_psychologist" invisible="assessment_type != 'psychological'" />
-                            <field name="conditional_reason" />
+                            <field name="conditional_reason" readonly="result == 'conditional'" />
                             <field name="conditional_approver_id" />
                             <field name="conditional_approved_at" />
                         </page>

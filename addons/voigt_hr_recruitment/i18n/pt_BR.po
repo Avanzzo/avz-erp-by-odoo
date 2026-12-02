@@ -2174,3 +2174,29 @@ msgstr "Jornada de trabalho"
 #: model:ir.model.constraint,message:voigt_hr_recruitment.constraint_calendar_event_voigt_assessment_unique_event
 msgid "Each Voigt assessment can only have one calendar event."
 msgstr "Cada avaliação Voigt pode ter somente um evento no Calendário."
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_voigt_assessment_conditional_approval_wizard
+msgid "Voigt Assessment Conditional Approval Wizard"
+msgstr "Assistente de aprovação condicional de avaliação Voigt"
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_conditional_approval_wizard__reason
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__conditional_reason
+msgid "Reason for Conditional Approval"
+msgstr "Motivo da aprovação condicional"
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_assessment_conditional_approval_wizard_form
+msgid "Conditional Approval"
+msgstr "Aprovação condicional"
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_assessment_conditional_approval_wizard_form
+msgid "Approve Conditionally"
+msgstr "Aprovar condicionalmente"
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_assessment_conditional_approval_wizard_form
+msgid "Explain the exception and any required follow-up."
+msgstr "Explique a exceção e informe as ações de acompanhamento necessárias."

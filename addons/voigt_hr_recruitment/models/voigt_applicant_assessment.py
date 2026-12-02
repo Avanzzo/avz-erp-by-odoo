@@ -53,7 +53,10 @@ class VoigtApplicantAssessment(models.Model):
         groups='voigt_hr_recruitment.group_voigt_psychologist',
         help='Registrar somente parecer ocupacional resumido; não registrar diagnóstico ou notas clínicas.',
     )
-    conditional_reason = fields.Text(tracking=True, groups='voigt_hr_recruitment.group_voigt_recruitment_manager')
+    conditional_reason = fields.Text(
+        string='Reason for Conditional Approval', tracking=True,
+        groups='voigt_hr_recruitment.group_voigt_recruitment_manager',
+    )
     conditional_approver_id = fields.Many2one('res.users', readonly=True, tracking=True)
     conditional_approved_at = fields.Datetime(readonly=True, tracking=True)
     criterion_ids = fields.One2many('voigt.applicant.assessment.criterion', 'assessment_id', string='Critérios da vaga')
@@ -198,13 +201,31 @@ class VoigtApplicantAssessment(models.Model):
         is_system_admin = self.env.user.has_group('base.group_system')
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager') and not is_system_admin:
             raise UserError(self.env._('Only Voigt recruitment managers can grant conditional approval.'))
+        self.ensure_one()
+        if self.assessor_id == self.env.user and not is_system_admin:
+            raise UserError(self.env._('The assessor cannot approve their own conditional assessment.'))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Conditional Approval'),
+            'res_model': 'voigt.assessment.conditional.approval.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_assessment_id': self.id},
+        }
+
+    def _apply_conditional_approval(self, reason):
+        is_system_admin = self.env.user.has_group('base.group_system')
+        if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager') and not is_system_admin:
+            raise UserError(self.env._('Only Voigt recruitment managers can grant conditional approval.'))
         for assessment in self:
-            if not assessment.conditional_reason:
+            if not reason or not reason.strip():
                 raise UserError(self.env._('A reason is required for conditional approval.'))
             if assessment.assessor_id == self.env.user and not is_system_admin:
                 raise UserError(self.env._('The assessor cannot approve their own conditional assessment.'))
             super(VoigtApplicantAssessment, assessment).write({
-                'result': 'conditional', 'conditional_approver_id': self.env.user.id,
+                'conditional_reason': reason.strip(),
+                'result': 'conditional',
+                'conditional_approver_id': self.env.user.id,
                 'conditional_approved_at': fields.Datetime.now(),
             })
 

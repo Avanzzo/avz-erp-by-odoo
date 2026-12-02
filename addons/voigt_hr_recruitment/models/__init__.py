@@ -1,5 +1,6 @@
 from . import voigt_recruitment_request
 from . import voigt_applicant_assessment
+from . import voigt_assessment_conditional_approval_wizard
 from . import calendar_event
 from . import voigt_applicant_assessment_criterion
 from . import voigt_applicant_document
