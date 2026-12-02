@@ -945,6 +945,9 @@ class TestVoigtRecruitment(BaseCommon):
             view_type='form',
         )
         root = etree.fromstring(view['arch'].encode())
+        stage_field = root.xpath("//header/field[@name='stage_id']")
+        self.assertEqual(len(stage_field), 1)
+        self.assertEqual(stage_field[0].get('widget'), 'voigt_applicant_stage_statusbar')
         pages = root.xpath('//notebook/page')
         self.assertEqual(pages[0].get('name'), 'voigt_recruitment')
         self.assertEqual(pages[1].get('name'), 'voigt_competency_matrix')
@@ -968,6 +971,25 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertTrue(recruiter_root.xpath("//page[@name='voigt_competency_matrix']//field[@name='job_id']"))
         recruiter_page_names = [page.get('name') for page in recruiter_root.xpath('//notebook/page')]
         self.assertLess(recruiter_page_names.index('application_details'), recruiter_page_names.index('application_note'))
+
+    def test_stage_gate_error_is_translated_to_brazilian_portuguese(self):
+        admission_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Admissão - Mensagem traduzida', 'sequence': self.screening_stage.sequence + 1,
+            'voigt_gate': 'admission',
+        })
+        next_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Conferência - Mensagem traduzida', 'sequence': admission_stage.sequence + 1,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidato com checklist pendente', 'job_id': self.job.id,
+            'stage_id': admission_stage.id,
+        })
+
+        with self.assertRaisesRegex(
+            UserError,
+            'Verifique ou dispense formalmente todos os itens obrigatórios do checklist admissional antes de sair desta etapa\\.',
+        ):
+            applicant.with_context(lang='pt_BR').write({'stage_id': next_stage.id})
 
     def test_voigt_process_tab_starts_with_assessments(self):
         view = self.env['hr.applicant'].get_view(

@@ -1,6 +1,6 @@
 {
     'name': 'Voigt Recruitment Process',
-    'version': '20.0.1.1.16',
+    'version': '20.0.1.1.17',
     'category': 'Human Resources/Recruitment',
     'summary': 'Voigt-specific recruitment controls and onboarding',
     'description': 'Voigt recruitment controls, assessments, admission checklist and onboarding.',
@@ -23,6 +23,11 @@
         'views/recruitment_template_views.xml',
         'views/job_competency_views.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'voigt_hr_recruitment/static/src/js/voigt_applicant_stage_statusbar.js',
+        ],
+    },
     'installable': True,
     'application': False,
     'license': 'LGPL-3',

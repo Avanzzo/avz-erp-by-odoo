@@ -2154,3 +2154,39 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_assessment_conditional_approval_wizard_form
 msgid "Explain the exception and any required follow-up."
 msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Complete and approve the RH screening assessment before leaving this stage."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Complete and approve the technical assessment before leaving this stage."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Verify or formally waive all required admission checklist items before leaving this stage."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "The authorized occupational fitness result must be Apto before leaving this stage."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Complete the required admission checklist before leaving this stage."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "The linked RQ 077 request must be approved before leaving this stage."
+msgstr ""

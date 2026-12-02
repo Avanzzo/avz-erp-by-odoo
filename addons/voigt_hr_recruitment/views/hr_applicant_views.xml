@@ -4,6 +4,9 @@
         <field name="model">hr.applicant</field>
         <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form" />
         <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='stage_id']" position="attributes">
+                <attribute name="widget">voigt_applicant_stage_statusbar</attribute>
+            </xpath>
             <xpath expr="//notebook/page[1]" position="before">
                 <page string="Processo Voigt" name="voigt_recruitment" groups="voigt_hr_recruitment.group_voigt_recruitment_manager">
                     <separator string="Avaliações do processo seletivo" />

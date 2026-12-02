@@ -270,3 +270,5 @@ O teste deve ser executado em banco de desenvolvimento, nunca em produção. A s
 
 
 Os gates do campo **Controle de passagem Voigt** representam os requisitos para concluir a fase atual. Eles são conferidos ao sair do estágio configurado e também ao pular uma fase protegida na sequência; retornar para uma fase anterior continua permitido. Configure entrevista RH, entrevista técnica, admissão/documentos e conferência RQ 052 nas etapas em que essas atividades ocorrem.
+
+Na candidatura, selecionar uma etapa na barra de status executa a validação e salva a mudança em uma ação. Se houver pendências, o servidor rejeita a gravação e mantém a candidatura na etapa atual. As mensagens dos gates têm traduções pt_BR correspondentes no `.pot` e no `.po` do addon.
