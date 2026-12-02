@@ -18,22 +18,24 @@
                             <button name="action_open_form" type="object" string="Abrir" icon="fa-external-link" title="Abrir avaliação" width="90px" />
                         </list>
                     </field>
-                    <group string="Checklist de admissão">
+                    <separator string="Checklist de admissão" />
+                    <group col="2">
                         <field name="voigt_checklist_complete" />
-                        <field name="voigt_document_ids">
-                            <list editable="bottom">
-                                <field name="sequence" widget="handle" />
-                                <field name="name" />
-                                <field name="required" />
-                                <field name="state" />
-                                <button name="action_verify" type="object" string="Verificar" invisible="state != 'received'" />
-                                <button name="action_waive" type="object" string="Dispensar" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" invisible="state == 'waived'" />
-                                <field name="verified_by_id" />
-                                <field name="verified_at" />
-                                <field name="waiver_reason" />
-                            </list>
-                        </field>
                     </group>
+                    <separator string="Checklist adicional" />
+                    <field name="voigt_document_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle" />
+                            <field name="name" width="[150px]" class="o_list_text" />
+                            <field name="required" width="[150px]" />
+                            <field name="state" width="[150px]" class="o_list_text" />
+                            <button name="action_verify" type="object" string="Verificar" width="100px" invisible="state != 'received'" />
+                            <button name="action_waive" type="object" string="Dispensar" width="100px" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" invisible="state == 'waived'" />
+                            <field name="verified_by_id" width="[150px]" class="o_list_text" />
+                            <field name="verified_at" width="[150px]" />
+                            <field name="waiver_reason" width="[150px]" class="o_list_text" />
+                        </list>
+                    </field>
                     <group string="Aptidão ocupacional">
                         <field name="voigt_occupational_fitness" />
                         <button name="action_request_occupational_fitness" type="object" string="Solicitar avaliação" invisible="voigt_occupational_fitness == 'pending'" />

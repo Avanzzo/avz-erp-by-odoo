@@ -900,8 +900,41 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(open_button[0].get('string'), 'Abrir')
         self.assertEqual(open_button[0].get('icon'), 'fa-external-link')
         self.assertEqual(
-            [section.get('string') for section in page.xpath('./group')],
-            ['Checklist de admissão', 'Aptidão ocupacional', 'Integração'],
+            [section.get('string') for section in page.xpath('./group') if section.get('string')],
+            ['Aptidão ocupacional', 'Integração'],
+        )
+
+    def test_admission_checklist_table_uses_full_width_wrapping_and_keeps_actions(self):
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        page = root.xpath("//page[@name='voigt_recruitment']")[0]
+        checklist_title = page.xpath('./separator[@string="Checklist adicional"]')[0]
+        checklist_field = page.xpath('./field[@name="voigt_document_ids"]')[0]
+        self.assertLess(page.index(checklist_title), page.index(checklist_field))
+        self.assertEqual(checklist_field.get('nolabel'), '1')
+        checklist = checklist_field.xpath('./list')[0]
+        self.assertEqual(checklist.get('editable'), 'bottom')
+        self.assertEqual(checklist.xpath('./field[@name="sequence"]/@widget'), ['handle'])
+        for field_name in ('name', 'required', 'state', 'verified_by_id', 'verified_at', 'waiver_reason'):
+            field = checklist.xpath(f'./field[@name="{field_name}"]')[0]
+            self.assertEqual(field.get('width'), '[150px]')
+        for field_name in ('name', 'state', 'verified_by_id', 'waiver_reason'):
+            field = checklist.xpath(f'./field[@name="{field_name}"]')[0]
+            self.assertIn('o_list_text', field.get('class').split())
+        verify_button = checklist.xpath('./button[@name="action_verify"]')[0]
+        self.assertEqual(verify_button.get('invisible'), "state != 'received'")
+        waive_button = checklist.xpath('./button[@name="action_waive"]')[0]
+        self.assertEqual(waive_button.get('invisible'), "state == 'waived'")
+        source_view = etree.fromstring(
+            self.env.ref('voigt_hr_recruitment.hr_applicant_view_form_inherit_voigt').arch_db.encode()
+        )
+        source_waive_button = source_view.xpath("//button[@name='action_waive']")[0]
+        self.assertEqual(
+            source_waive_button.get('groups'),
+            'voigt_hr_recruitment.group_voigt_recruitment_manager',
         )
 
     def test_assessment_list_uses_available_width_equal_columns_and_wrapping(self):
