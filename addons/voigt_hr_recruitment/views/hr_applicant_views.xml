@@ -85,6 +85,15 @@
                     </field>
                 </page>
             </xpath>
+            <xpath expr="//field[@name='applicant_properties']" position="before">
+                <group string="Resultados das entrevistas" name="voigt_interview_results" col="4">
+                    <field name="voigt_hr_interview_result" readonly="1" />
+                    <field name="voigt_technical_interview_result" readonly="1" />
+                </group>
+            </xpath>
+            <xpath expr="//notebook/page[@name='application_note']" position="before">
+                <xpath expr="//notebook/page[@name='application_details']" position="move" />
+            </xpath>
         </field>
     </record>
 </odoo>

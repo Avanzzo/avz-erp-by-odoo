@@ -55,6 +55,61 @@ class TestVoigtRecruitment(BaseCommon):
                 'salary_reference': 'Faixa vigente', 'replacement_for': False,
             })
 
+    def test_candidate_interview_summaries_follow_latest_assessments_and_are_readonly(self):
+        administrator = self.env.ref('base.user_admin')
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - resumo das entrevistas', 'job_id': self.job.id,
+        })
+        hr_assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id, 'assessment_type': 'hr', 'assessor_id': administrator.id,
+        })
+        hr_assessment.action_mark_approved()
+        technical_assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id, 'assessment_type': 'technical', 'assessor_id': administrator.id,
+        })
+        technical_assessment.action_mark_rejected()
+
+        self.assertEqual(applicant.voigt_hr_interview_result, 'approved')
+        self.assertEqual(applicant.voigt_technical_interview_result, 'rejected')
+
+        newer_hr_assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id, 'assessment_type': 'hr', 'assessor_id': administrator.id,
+            'assessment_date': fields.Date.add(fields.Date.context_today(self), days=1),
+        })
+        self.assertEqual(applicant.voigt_hr_interview_result, 'pending')
+        newer_hr_assessment.action_approve_conditionally()
+        wizard = self.env['voigt.assessment.conditional.approval.wizard'].create({
+            'assessment_id': newer_hr_assessment.id,
+            'reason': 'Aprovação condicionada ao envio de documento complementar.',
+        })
+        wizard.action_confirm()
+        self.assertEqual(applicant.voigt_hr_interview_result, 'conditional')
+
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        for field_name in ('voigt_hr_interview_result', 'voigt_technical_interview_result'):
+            field_node = root.xpath(f"//field[@name='{field_name}']")
+            self.assertEqual(len(field_node), 1)
+            self.assertEqual(field_node[0].get('readonly'), '1')
+
+    def test_managed_interview_result_properties_are_hidden_but_other_properties_remain(self):
+        definitions = [
+            {'name': 'test_hr_interview_result', 'string': 'Entrevista RH', 'type': 'char'},
+            {'name': 'test_technical_interview_result', 'string': 'Entrevista técnica', 'type': 'char'},
+            {'name': 'test_matrix_adherence', 'string': 'Adesão à Matriz de Competências', 'type': 'char'},
+        ]
+        self.company.sudo().write({'applicant_properties_definition': definitions})
+        definitions_by_name = {
+            definition['name']: definition
+            for definition in self.company.sudo().applicant_properties_definition
+        }
+        self.assertTrue(definitions_by_name['test_hr_interview_result']['hidden'])
+        self.assertTrue(definitions_by_name['test_technical_interview_result']['hidden'])
+        self.assertFalse(definitions_by_name['test_matrix_adherence'].get('hidden', False))
+
     def test_request_submission_starts_approval_flow(self):
         request = self.env['voigt.recruitment.request'].create({
             'department_id': self.department.id, 'requested_job_id': self.job.id,
@@ -790,6 +845,8 @@ class TestVoigtRecruitment(BaseCommon):
         pages = root.xpath('//notebook/page')
         self.assertEqual(pages[0].get('name'), 'voigt_recruitment')
         self.assertEqual(pages[1].get('name'), 'voigt_competency_matrix')
+        self.assertEqual(pages[2].get('name'), 'application_details')
+        self.assertEqual(pages[3].get('name'), 'application_note')
         matrix_page = pages[1]
         matrix = matrix_page.xpath(".//field[@name='voigt_competency_ids']")
         self.assertEqual(len(matrix), 1)
@@ -806,6 +863,8 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(recruiter_root.xpath("//page[@name='voigt_recruitment']"))
         self.assertTrue(recruiter_root.xpath("//page[@name='voigt_competency_matrix']"))
         self.assertTrue(recruiter_root.xpath("//page[@name='voigt_competency_matrix']//field[@name='job_id']"))
+        recruiter_page_names = [page.get('name') for page in recruiter_root.xpath('//notebook/page')]
+        self.assertLess(recruiter_page_names.index('application_details'), recruiter_page_names.index('application_note'))
 
     def test_voigt_process_tab_starts_with_assessments(self):
         view = self.env['hr.applicant'].get_view(

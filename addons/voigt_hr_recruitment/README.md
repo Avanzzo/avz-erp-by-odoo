@@ -10,6 +10,7 @@ O módulo mantém o fluxo Kanban e os cadastros nativos do Odoo e adiciona:
 - perfis de vaga Voigt e critérios de avaliação por perfil;
 - matriz CRUD de competências por vaga, com modelos por perfil, leitura na candidatura e origem documental em cada critério;
 - avaliações de RH, técnica, diretoria, QAE 01/02, organizacional e experiência, com agendamento integrado ao Calendário do Odoo;
+- resultados resumidos e somente leitura das avaliações de RH e técnica na candidatura, sincronizados com a avaliação mais recente de cada tipo;
 - títulos de avaliação legíveis no cabeçalho, com o tipo de avaliação e o nome da candidatura;
 - cálculo de resultado QAE com nota e corte configuráveis; aprovação condicional com justificativa e aprovador diferente do avaliador;
 - checklist de admissão baseado no RQ 052, com verificação auditável e dispensa justificada;
@@ -18,6 +19,8 @@ O módulo mantém o fluxo Kanban e os cadastros nativos do Odoo e adiciona:
 - controles de passagem configuráveis em estágios nativos de recrutamento.
 
 O addon estende `hr.job`, `hr.applicant` e `hr.recruitment.stage` sem alterar o código do Odoo. Os templates iniciais são uma base configurável e não substituem a validação de RH, DP, Qualidade ou Saúde Ocupacional sobre as revisões vigentes dos documentos Voigt.
+
+Na candidatura, os campos **Entrevista RH** e **Entrevista técnica** mostram o resultado da avaliação mais recente de cada tipo: Pendente, Apto, Inapto ou Liberado condicional. São campos calculados e não podem ser preenchidos manualmente. Se a empresa tinha propriedades dinâmicas com esses mesmos rótulos, a atualização do addon as oculta para evitar duplicidade; as demais propriedades da candidatura permanecem disponíveis. A ordem das abas da candidatura é **Processo Voigt**, **Matriz de Competências**, **Detalhes**, **Nota** e **Habilidades**.
 
 ## Compatibilidade
 

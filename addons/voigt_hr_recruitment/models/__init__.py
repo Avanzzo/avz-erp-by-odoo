@@ -13,4 +13,5 @@ from . import voigt_onboarding_skill
 from . import voigt_occupational_assessment
 from . import hr_job
 from . import hr_recruitment_stage
+from . import res_company
 from . import hr_applicant

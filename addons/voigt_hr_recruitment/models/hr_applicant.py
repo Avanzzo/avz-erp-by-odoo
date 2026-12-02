@@ -6,6 +6,20 @@ class HrApplicant(models.Model):
     _inherit = 'hr.applicant'
 
     voigt_assessment_ids = fields.One2many('voigt.applicant.assessment', 'applicant_id', string='Avaliações Voigt')
+    voigt_hr_interview_result = fields.Selection(
+        selection=[
+            ('pending', 'Pendente'), ('approved', 'Apto'), ('rejected', 'Inapto'),
+            ('conditional', 'Liberado condicional'),
+        ], string='Entrevista RH', compute='_compute_voigt_interview_results',
+        compute_sudo=True, readonly=True,
+    )
+    voigt_technical_interview_result = fields.Selection(
+        selection=[
+            ('pending', 'Pendente'), ('approved', 'Apto'), ('rejected', 'Inapto'),
+            ('conditional', 'Liberado condicional'),
+        ], string='Entrevista técnica', compute='_compute_voigt_interview_results',
+        compute_sudo=True, readonly=True,
+    )
     voigt_document_ids = fields.One2many('voigt.applicant.document', 'applicant_id', string='Checklist admissional')
     voigt_onboarding_ids = fields.One2many('voigt.onboarding', 'applicant_id', string='Integração')
     voigt_competency_ids = fields.One2many(
@@ -19,6 +33,31 @@ class HrApplicant(models.Model):
         ('not_requested', 'Não solicitado'), ('pending', 'Pendente'),
         ('fit', 'Apto'), ('unfit', 'Inapto'),
     ], compute='_compute_voigt_occupational_fitness', groups='voigt_hr_recruitment.group_voigt_recruitment_manager')
+
+    @api.depends(
+        'voigt_assessment_ids.assessment_type', 'voigt_assessment_ids.result',
+        'voigt_assessment_ids.assessment_date', 'voigt_assessment_ids.assessment_datetime',
+    )
+    def _compute_voigt_interview_results(self):
+        assessments = self.env['voigt.applicant.assessment'].sudo().search_fetch(
+            [
+                ('applicant_id', 'in', self.ids),
+                ('assessment_type', 'in', ['hr', 'technical']),
+            ],
+            ['applicant_id', 'assessment_type', 'result', 'assessment_date', 'assessment_datetime'],
+            order='assessment_date desc, id desc',
+        )
+        latest_by_applicant_and_type = {}
+        for assessment in assessments:
+            key = (assessment.applicant_id.id, assessment.assessment_type)
+            latest_by_applicant_and_type.setdefault(key, assessment.result)
+        for applicant in self:
+            applicant.voigt_hr_interview_result = latest_by_applicant_and_type.get(
+                (applicant.id, 'hr'), False,
+            )
+            applicant.voigt_technical_interview_result = latest_by_applicant_and_type.get(
+                (applicant.id, 'technical'), False,
+            )
 
     @api.depends('voigt_occupational_assessment_ids.status')
     def _compute_voigt_occupational_fitness(self):
