@@ -6,16 +6,16 @@
         <field name="arch" type="xml">
             <xpath expr="//notebook/page[1]" position="before">
                 <page string="Processo Voigt" name="voigt_recruitment" groups="voigt_hr_recruitment.group_voigt_recruitment_manager">
-                    <group string="Avaliações do processo seletivo">
-                        <field name="voigt_assessment_ids" nolabel="1">
+                    <group string="Avaliações do processo seletivo" col="1">
+                        <field name="voigt_assessment_ids" nolabel="1" colspan="1">
                             <list editable="bottom">
-                                <field name="assessment_type" />
-                                <field name="assessor_id" />
-                                <field name="assessment_datetime" />
-                                <field name="revision" />
-                                <field name="score" />
-                                <field name="result" />
-                                <button name="action_open_form" type="object" string="Abrir" icon="fa-external-link" title="Abrir avaliação" />
+                                <field name="assessment_type" width="[150px]" class="o_list_text" />
+                                <field name="assessor_id" width="[150px]" class="o_list_text" />
+                                <field name="assessment_datetime" width="[150px]" />
+                                <field name="revision" width="[150px]" class="o_list_text" />
+                                <field name="score" width="[150px]" />
+                                <field name="result" width="[150px]" class="o_list_text" />
+                                <button name="action_open_form" type="object" string="Abrir" icon="fa-external-link" title="Abrir avaliação" width="90px" />
                             </list>
                         </field>
                     </group>

@@ -22,6 +22,8 @@ O addon estende `hr.job`, `hr.applicant` e `hr.recruitment.stage` sem alterar o 
 
 Na candidatura, os campos **Entrevista RH** e **Entrevista técnica** mostram o resultado da avaliação mais recente de cada tipo: Pendente, Apto, Inapto ou Liberado condicional. São campos calculados e não podem ser preenchidos manualmente. Se a empresa tinha propriedades dinâmicas com esses mesmos rótulos, a atualização do addon as oculta para evitar duplicidade; as demais propriedades da candidatura permanecem disponíveis. A ordem das abas da candidatura é **Processo Voigt**, **Matriz de Competências**, **Detalhes**, **Nota** e **Habilidades**.
 
+A lista **Avaliações do processo seletivo** ocupa a largura disponível na aba **Processo Voigt**. As seis colunas de dados usam a mesma largura mínima para distribuir o espaço de forma uniforme; tipo, avaliador, revisão e resultado permitem quebra de linha. A largura do botão **Abrir** permanece compacta.
+
 ## Compatibilidade
 
 - Odoo **20.0**.

@@ -876,6 +876,7 @@ class TestVoigtRecruitment(BaseCommon):
         sections = page.xpath('./group')
         self.assertEqual(sections[0].get('string'), 'Avaliações do processo seletivo')
         self.assertEqual(sections[0].xpath('./field/@name'), ['voigt_assessment_ids'])
+        self.assertEqual(sections[0].get('col'), '1')
         assessment_list = sections[0].xpath('./field[@name="voigt_assessment_ids"]/list')[0]
         self.assertEqual(assessment_list.get('editable'), 'bottom')
         self.assertEqual(sections[0].xpath('./field/@nolabel'), ['1'])
@@ -888,6 +889,28 @@ class TestVoigtRecruitment(BaseCommon):
             [section.get('string') for section in sections],
             ['Avaliações do processo seletivo', 'Checklist de admissão', 'Aptidão ocupacional', 'Integração'],
         )
+
+    def test_assessment_list_uses_available_width_equal_columns_and_wrapping(self):
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        list_view = root.xpath(
+            "//page[@name='voigt_recruitment']//field[@name='voigt_assessment_ids']/list"
+        )[0]
+        self.assertEqual(list_view.getparent().get('colspan'), '1')
+        equal_width = '[150px]'
+        for field_name in (
+            'assessment_type', 'assessor_id', 'assessment_datetime', 'revision', 'score', 'result',
+        ):
+            field_node = list_view.xpath(f'./field[@name="{field_name}"]')[0]
+            self.assertEqual(field_node.get('width'), equal_width)
+        for field_name in ('assessment_type', 'assessor_id', 'revision', 'result'):
+            field_node = list_view.xpath(f'./field[@name="{field_name}"]')[0]
+            self.assertIn('o_list_text', field_node.get('class').split())
+        open_button = list_view.xpath('./button[@name="action_open_form"]')[0]
+        self.assertEqual(open_button.get('width'), '90px')
 
     def test_existing_position_migration_inference_is_conservative(self):
         from odoo.addons.voigt_hr_recruitment.hooks import infer_job_profile, seed_existing_job_competencies
