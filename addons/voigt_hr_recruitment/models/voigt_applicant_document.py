@@ -43,6 +43,14 @@ class VoigtApplicantDocument(models.Model):
             if item.state == 'waived' and item.required and not item.waiver_reason:
                 raise UserError(self.env._('A reason is required to waive a required checklist item.'))
 
+    def action_mark_received(self):
+        if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
+            raise UserError(self.env._('Only Voigt recruitment managers can record document receipt.'))
+        for item in self:
+            if item.state != 'requested':
+                raise UserError(self.env._('Only requested checklist items can be marked as received.'))
+        self.write({'state': 'received'})
+
     def action_verify(self):
         for item in self:
             if item.state != 'received':

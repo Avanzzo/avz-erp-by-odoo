@@ -32,6 +32,7 @@
                             <field name="name" width="[150px]" class="o_list_text" />
                             <field name="required" width="[150px]" />
                             <field name="state" width="[150px]" class="o_list_text" />
+                            <button name="action_mark_received" type="object" string="Registrar recebimento" width="150px" invisible="state != 'requested'" />
                             <button name="action_verify" type="object" string="Verificar" width="100px" invisible="state != 'received'" />
                             <button name="action_waive" type="object" string="Dispensar" width="100px" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" invisible="state == 'waived'" />
                             <field name="verified_by_id" width="[150px]" class="o_list_text" />

@@ -1366,6 +1366,18 @@ msgstr "Somente itens recebidos podem ser verificados."
 
 #. module: voigt_hr_recruitment
 #. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_document.py:0
+msgid "Only requested checklist items can be marked as received."
+msgstr "Somente itens solicitados podem ser marcados como recebidos."
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_document.py:0
+msgid "Only Voigt recruitment managers can record document receipt."
+msgstr "Somente gestores de recrutamento Voigt podem registrar o recebimento de documentos."
+
+#. module: voigt_hr_recruitment
+#. odoo-python
 #: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
 msgid "Only rejected requests can be reopened."
 msgstr "Somente solicitações rejeitadas podem ser reabertas."

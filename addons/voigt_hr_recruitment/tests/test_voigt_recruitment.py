@@ -811,7 +811,12 @@ class TestVoigtRecruitment(BaseCommon):
         with self.assertRaises(UserError):
             applicant.write({'stage_id': conference_stage.id})
         required_documents = applicant.voigt_document_ids.filtered(lambda document: document.required)
-        required_documents.write({'state': 'received'})
+        required_documents.write({'state': 'requested'})
+        required_documents.action_mark_received()
+        self.assertTrue(all(document.state == 'received' for document in required_documents))
+        self.assertFalse(applicant.voigt_checklist_complete)
+        with self.assertRaises(UserError):
+            applicant.write({'stage_id': conference_stage.id})
         with self.assertRaises(UserError):
             required_documents[0].write({'state': 'verified'})
         required_documents.action_verify()
@@ -841,6 +846,22 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.voigt_occupational_fitness, 'fit')
         applicant.write({'stage_id': conference_stage.id})
         self.assertEqual(applicant.stage_id, conference_stage)
+
+    def test_checklist_receipt_action_only_accepts_requested_items(self):
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidato - recebimento de documento', 'job_id': self.job.id,
+        })
+        document = applicant.voigt_document_ids.filtered(lambda item: item.required)[:1]
+        self.assertTrue(document)
+        with self.assertRaises(UserError):
+            document.action_mark_received()
+
+        document.write({'state': 'requested'})
+        document.action_mark_received()
+        self.assertEqual(document.state, 'received')
+        self.assertFalse(applicant.voigt_checklist_complete)
+        with self.assertRaises(UserError):
+            document.action_mark_received()
 
     def test_onboarding_practical_release_requires_all_training(self):
         applicant = self.env['hr.applicant'].create({'partner_name': 'Candidato integração', 'job_id': self.job.id})
@@ -1077,6 +1098,9 @@ class TestVoigtRecruitment(BaseCommon):
             self.assertIn('o_list_text', field.get('class').split())
         verify_button = checklist.xpath('./button[@name="action_verify"]')[0]
         self.assertEqual(verify_button.get('invisible'), "state != 'received'")
+        receive_button = checklist.xpath('./button[@name="action_mark_received"]')[0]
+        self.assertEqual(receive_button.get('string'), 'Registrar recebimento')
+        self.assertEqual(receive_button.get('invisible'), "state != 'requested'")
         waive_button = checklist.xpath('./button[@name="action_waive"]')[0]
         self.assertEqual(waive_button.get('invisible'), "state == 'waived'")
         source_view = etree.fromstring(
