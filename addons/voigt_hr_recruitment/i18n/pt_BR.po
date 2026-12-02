@@ -2200,3 +2200,39 @@ msgstr "Aprovar condicionalmente"
 #: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_assessment_conditional_approval_wizard_form
 msgid "Explain the exception and any required follow-up."
 msgstr "Explique a exceção e informe as ações de acompanhamento necessárias."
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Complete and approve the RH screening assessment before leaving this stage."
+msgstr "Conclua e aprove a avaliação de triagem de RH antes de sair desta etapa."
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Complete and approve the technical assessment before leaving this stage."
+msgstr "Conclua e aprove a avaliação técnica antes de sair desta etapa."
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Verify or formally waive all required admission checklist items before leaving this stage."
+msgstr "Verifique ou dispense formalmente todos os itens obrigatórios do checklist admissional antes de sair desta etapa."
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "The authorized occupational fitness result must be Apto before leaving this stage."
+msgstr "O resultado autorizado de aptidão ocupacional deve ser Apto antes de sair desta etapa."
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Complete the required admission checklist before leaving this stage."
+msgstr "Conclua o checklist admissional obrigatório antes de sair desta etapa."
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "The linked RQ 077 request must be approved before leaving this stage."
+msgstr "A solicitação RQ 077 vinculada deve estar aprovada antes de sair desta etapa."

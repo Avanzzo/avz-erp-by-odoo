@@ -434,19 +434,22 @@ class TestVoigtRecruitment(BaseCommon):
         })
 
         hr_stage = self.env['hr.recruitment.stage'].with_user(administrator).create({
-            'name': 'Entrevista RH - Tutorial', 'voigt_gate': 'screening',
+            'name': 'Entrevista RH - Tutorial', 'sequence': 10, 'voigt_gate': 'screening',
         })
         technical_stage = self.env['hr.recruitment.stage'].with_user(administrator).create({
-            'name': 'Entrevista técnica - Tutorial', 'voigt_gate': 'technical',
+            'name': 'Entrevista técnica - Tutorial', 'sequence': 20, 'voigt_gate': 'technical',
         })
         admission_stage = self.env['hr.recruitment.stage'].with_user(administrator).create({
-            'name': 'Admissão - Tutorial', 'voigt_gate': 'admission',
+            'name': 'Admissão - Tutorial', 'sequence': 30, 'voigt_gate': 'admission',
+        })
+        conference_stage = self.env['hr.recruitment.stage'].with_user(administrator).create({
+            'name': 'Conferência RQ 052 - Tutorial', 'sequence': 40, 'voigt_gate': 'offer',
         })
         offer_stage = self.env['hr.recruitment.stage'].with_user(administrator).create({
-            'name': 'Proposta - Tutorial', 'voigt_gate': 'offer',
+            'name': 'Proposta - Tutorial', 'sequence': 50,
         })
         hired_stage = self.env['hr.recruitment.stage'].with_user(administrator).create({
-            'name': 'Contratado - Tutorial', 'hired_stage': True,
+            'name': 'Contratado - Tutorial', 'sequence': 60, 'hired_stage': True,
         })
 
         hr_assessment = self.env['voigt.applicant.assessment'].with_user(administrator).create({
@@ -460,13 +463,15 @@ class TestVoigtRecruitment(BaseCommon):
         technical_assessment.with_user(administrator).action_mark_approved()
         applicant.with_user(administrator).write({'stage_id': technical_stage.id})
 
+        # The admission stage is where documents/fitness are completed; entering it is not gated.
+        applicant.with_user(administrator).write({'stage_id': admission_stage.id})
         required_documents = applicant.voigt_document_ids.filtered(lambda item: item.required)
         required_documents.with_user(administrator).write({'state': 'received'})
         required_documents.with_user(administrator).action_verify()
         applicant.with_user(administrator).action_request_occupational_fitness()
         occupational_assessment = applicant.voigt_occupational_assessment_ids
         occupational_assessment.with_user(administrator).action_mark_fit()
-        applicant.with_user(administrator).write({'stage_id': admission_stage.id})
+        applicant.with_user(administrator).write({'stage_id': conference_stage.id})
         applicant.with_user(administrator).write({'stage_id': offer_stage.id})
         applicant.with_user(administrator).write({'stage_id': hired_stage.id})
 
@@ -531,8 +536,15 @@ class TestVoigtRecruitment(BaseCommon):
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidato de teste', 'job_id': self.job.id,
         })
+        next_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Entrevista técnica - Teste', 'sequence': self.screening_stage.sequence + 1,
+        })
+        # The screening gate belongs to the RH stage, so it must not block entering it.
+        applicant.write({'stage_id': self.screening_stage.id})
+        self.assertEqual(applicant.stage_id, self.screening_stage)
         with self.assertRaises(UserError):
-            applicant.write({'stage_id': self.screening_stage.id})
+            applicant.write({'stage_id': next_stage.id})
+        self.assertEqual(applicant.stage_id, self.screening_stage)
 
     def test_screening_gate_requires_saved_approved_hr_assessment(self):
         """A row in the applicant's assessment list is not an approval by itself."""
@@ -545,10 +557,16 @@ class TestVoigtRecruitment(BaseCommon):
             'assessor_id': self.env.user.id,
         })
 
+        next_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Entrevista técnica - Teste de triagem',
+            'sequence': self.screening_stage.sequence + 1,
+        })
+        applicant.write({'stage_id': self.screening_stage.id})
+
         self.assertEqual(assessment.result, 'pending')
         with self.assertRaises(UserError):
-            applicant.write({'stage_id': self.screening_stage.id})
-        self.assertNotEqual(applicant.stage_id, self.screening_stage)
+            applicant.write({'stage_id': next_stage.id})
+        self.assertEqual(applicant.stage_id, self.screening_stage)
 
         # The decision field is protected: use the form's "Marcar apto" action.
         with self.assertRaises(UserError):
@@ -556,8 +574,69 @@ class TestVoigtRecruitment(BaseCommon):
         assessment.action_mark_approved()
         self.assertEqual(assessment.result, 'approved')
 
-        applicant.write({'stage_id': self.screening_stage.id})
-        self.assertEqual(applicant.stage_id, self.screening_stage)
+        applicant.write({'stage_id': next_stage.id})
+        self.assertEqual(applicant.stage_id, next_stage)
+
+    def test_technical_gate_is_checked_when_leaving_technical_stage(self):
+        prior_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Preparação técnica - Teste', 'sequence': self.screening_stage.sequence + 1,
+        })
+        technical_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Entrevista técnica - Gate de saída', 'sequence': prior_stage.sequence + 1,
+            'voigt_gate': 'technical',
+        })
+        next_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Após entrevista técnica - Teste', 'sequence': technical_stage.sequence + 1,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidato da entrevista técnica', 'job_id': self.job.id,
+            'stage_id': prior_stage.id,
+        })
+
+        # A pessoa pode entrar na fase técnica antes de concluí-la.
+        applicant.write({'stage_id': technical_stage.id})
+        with self.assertRaises(UserError):
+            applicant.write({'stage_id': next_stage.id})
+        self.assertEqual(applicant.stage_id, technical_stage)
+
+        assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id, 'assessment_type': 'technical', 'assessor_id': self.env.user.id,
+        })
+        assessment.action_mark_approved()
+        applicant.write({'stage_id': next_stage.id})
+        self.assertEqual(applicant.stage_id, next_stage)
+
+    def test_forward_move_checks_gates_on_intermediate_stages(self):
+        before_rh = self.env['hr.recruitment.stage'].create({
+            'name': 'Antes da triagem - Teste', 'sequence': 40,
+        })
+        after_rh = self.env['hr.recruitment.stage'].create({
+            'name': 'Após triagem - Teste', 'sequence': 60,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidato que pula etapa', 'job_id': self.job.id,
+        })
+        applicant.write({'stage_id': before_rh.id})
+        with self.assertRaises(UserError):
+            applicant.write({'stage_id': after_rh.id})
+        self.assertEqual(applicant.stage_id, before_rh)
+        assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id, 'assessment_type': 'hr', 'assessor_id': self.env.user.id,
+        })
+        assessment.action_mark_approved()
+        applicant.write({'stage_id': after_rh.id})
+        self.assertEqual(applicant.stage_id, after_rh)
+
+    def test_backward_stage_move_does_not_run_forward_gates(self):
+        earlier_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Retorno para etapa anterior - Teste', 'sequence': 40,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidato em retorno', 'job_id': self.job.id,
+            'stage_id': self.screening_stage.id,
+        })
+        applicant.write({'stage_id': earlier_stage.id})
+        self.assertEqual(applicant.stage_id, earlier_stage)
 
     def test_assessment_form_exposes_the_explicit_approval_action(self):
         view = self.env.ref('voigt_hr_recruitment.voigt_applicant_assessment_view_form').sudo()
@@ -714,19 +793,30 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(len(root.xpath("//button[@name='action_confirm']")), 1)
 
     def test_admission_gate_requires_occupational_fitness(self):
+        before_admission = self.env['hr.recruitment.stage'].create({
+            'name': 'Entrevista técnica - Antes da admissão', 'sequence': 59,
+        })
         admission_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Admissão - Teste', 'sequence': 60, 'voigt_gate': 'admission',
         })
+        conference_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Conferência RQ 052 - Teste', 'sequence': 61,
+        })
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidato aptidão', 'job_id': self.job.id,
+            'stage_id': before_admission.id,
         })
+        applicant.write({'stage_id': admission_stage.id})
+        self.assertEqual(applicant.stage_id, admission_stage)
+        with self.assertRaises(UserError):
+            applicant.write({'stage_id': conference_stage.id})
         required_documents = applicant.voigt_document_ids.filtered(lambda document: document.required)
         required_documents.write({'state': 'received'})
         with self.assertRaises(UserError):
             required_documents[0].write({'state': 'verified'})
         required_documents.action_verify()
         with self.assertRaises(UserError):
-            applicant.write({'stage_id': admission_stage.id})
+            applicant.write({'stage_id': conference_stage.id})
         with self.assertRaises(UserError):
             applicant.write({'voigt_occupational_fitness': 'fit'})
         applicant.action_request_occupational_fitness()
@@ -749,8 +839,8 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(assessment.status, 'fit')
         self.assertEqual(assessment.result_by_id, health_user)
         self.assertEqual(applicant.voigt_occupational_fitness, 'fit')
-        applicant.write({'stage_id': admission_stage.id})
-        self.assertEqual(applicant.stage_id, admission_stage)
+        applicant.write({'stage_id': conference_stage.id})
+        self.assertEqual(applicant.stage_id, conference_stage)
 
     def test_onboarding_practical_release_requires_all_training(self):
         applicant = self.env['hr.applicant'].create({'partner_name': 'Candidato integração', 'job_id': self.job.id})

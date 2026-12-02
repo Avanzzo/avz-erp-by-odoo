@@ -109,25 +109,64 @@ class HrApplicant(models.Model):
         if 'stage_id' in vals:
             target_stage = self.env['hr.recruitment.stage'].browse(vals['stage_id'])
             for applicant in self:
-                gate = target_stage.voigt_gate
-                if gate == 'screening' and not applicant.voigt_assessment_ids.filtered(lambda item: item.assessment_type == 'hr' and item.result in ('approved', 'conditional')):
-                    raise UserError(self.env._('Complete and pass the RH screening assessment before this stage.'))
-                if gate == 'technical' and not applicant.voigt_assessment_ids.filtered(lambda item: item.assessment_type == 'technical' and item.result in ('approved', 'conditional')):
-                    raise UserError(self.env._('Complete and pass the technical assessment before this stage.'))
-                if gate == 'admission' and not applicant.voigt_checklist_complete:
-                    raise UserError(self.env._('Verify or formally waive all required admission checklist items first.'))
-                occupational_fitness = applicant.sudo().voigt_occupational_fitness
-                if gate in ('admission', 'offer') and occupational_fitness != 'fit':
-                    raise UserError(self.env._('The authorized occupational fitness result must be Apto before this stage.'))
-                if gate == 'offer':
-                    if not applicant.voigt_checklist_complete:
-                        raise UserError(self.env._('Complete the required admission checklist before making an offer.'))
-                    if not applicant.job_id.voigt_request_id or applicant.job_id.voigt_request_id.state != 'approved':
-                        raise UserError(self.env._('The linked RQ 077 request must be approved before an offer.'))
+                for stage in applicant._voigt_gates_crossed_before(target_stage):
+                    applicant._check_voigt_stage_gate(stage.voigt_gate)
         result = super().write(vals)
         if 'stage_id' in vals:
             self._create_voigt_onboarding_for_hired()
         return result
+
+    def _voigt_gates_crossed_before(self, target_stage):
+        self.ensure_one()
+        current_stage = self.stage_id
+        if not current_stage:
+            return self.env['hr.recruitment.stage']
+        current_order = (current_stage.sequence, current_stage.id)
+        target_order = (target_stage.sequence, target_stage.id)
+        if target_order <= current_order:
+            return self.env['hr.recruitment.stage']
+        stages = self.env['hr.recruitment.stage'].search([
+            ('sequence', '>=', current_stage.sequence),
+            ('sequence', '<=', target_stage.sequence),
+            ('voigt_gate', '!=', 'none'),
+        ], order='sequence, id')
+        return stages.filtered(lambda stage: (
+            current_order <= (stage.sequence, stage.id) < target_order
+            and (not stage.job_ids or self.job_id in stage.job_ids)
+        ))
+
+    def _check_voigt_stage_gate(self, gate):
+        self.ensure_one()
+        if gate == 'screening' and not self.voigt_assessment_ids.filtered(
+            lambda item: item.assessment_type == 'hr' and item.result in ('approved', 'conditional')
+        ):
+            raise UserError(self.env._(
+                'Complete and approve the RH screening assessment before leaving this stage.'
+            ))
+        if gate == 'technical' and not self.voigt_assessment_ids.filtered(
+            lambda item: item.assessment_type == 'technical' and item.result in ('approved', 'conditional')
+        ):
+            raise UserError(self.env._(
+                'Complete and approve the technical assessment before leaving this stage.'
+            ))
+        if gate == 'admission' and not self.voigt_checklist_complete:
+            raise UserError(self.env._(
+                'Verify or formally waive all required admission checklist items before leaving this stage.'
+            ))
+        occupational_fitness = self.sudo().voigt_occupational_fitness
+        if gate in ('admission', 'offer') and occupational_fitness != 'fit':
+            raise UserError(self.env._(
+                'The authorized occupational fitness result must be Apto before leaving this stage.'
+            ))
+        if gate == 'offer':
+            if not self.voigt_checklist_complete:
+                raise UserError(self.env._(
+                    'Complete the required admission checklist before leaving this stage.'
+                ))
+            if not self.job_id.voigt_request_id or self.job_id.voigt_request_id.state != 'approved':
+                raise UserError(self.env._(
+                    'The linked RQ 077 request must be approved before leaving this stage.'
+                ))
 
     def _create_voigt_onboarding_for_hired(self):
         hired_applicants = self.filtered(lambda applicant: applicant.stage_id.hired_stage)

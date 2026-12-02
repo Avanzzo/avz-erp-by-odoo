@@ -267,3 +267,6 @@ O teste deve ser executado em banco de desenvolvimento, nunca em produção. A s
 - [Tradução de módulos Odoo](https://www.odoo.com/documentation/20.0/developer/howtos/translations.html)
 - [Tutorial de construção de módulos e fluxo POT/PO](https://www.odoo.com/documentation/20.0/developer/tutorials/backend.html)
 - [Diretrizes de código Odoo, incluindo uso de `self.env._()`](https://www.odoo.com/documentation/20.0/contributing/development/coding_guidelines.html)
+
+
+Os gates do campo **Controle de passagem Voigt** representam os requisitos para concluir a fase atual. Eles são conferidos ao sair do estágio configurado e também ao pular uma fase protegida na sequência; retornar para uma fase anterior continua permitido. Configure entrevista RH, entrevista técnica, admissão/documentos e conferência RQ 052 nas etapas em que essas atividades ocorrem.
