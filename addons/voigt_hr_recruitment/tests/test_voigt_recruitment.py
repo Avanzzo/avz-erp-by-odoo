@@ -1036,13 +1036,62 @@ class TestVoigtRecruitment(BaseCommon):
             [section.get('string') for section in page.xpath('./separator')],
             [
                 'Avaliações do processo seletivo', 'Checklist de admissão',
-                'Checklist adicional', 'Aptidão ocupacional', 'Avaliações ocupacionais',
+                'Checklist adicional', 'Aptidão ocupacional', 'Avaliações ocupacionais', 'Integração',
             ],
         )
         self.assertEqual(
             [section.get('string') for section in page.xpath('./group') if section.get('string')],
-            ['Integração'],
+            [],
         )
+        self.assertEqual(page.xpath('./separator[last()]/@string'), ['Integração'])
+
+    def test_onboarding_table_uses_full_width_and_preserves_add_line(self):
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        page = root.xpath("//page[@name='voigt_recruitment']")[0]
+        title = page.xpath('./separator[@string="Integração"]')[0]
+        table_group = page.xpath('./group[./field[@name="voigt_onboarding_ids"]]')[0]
+        self.assertLess(page.index(title), page.index(table_group))
+        self.assertEqual(table_group.get('col'), '1')
+        onboarding_field = table_group.xpath('./field[@name="voigt_onboarding_ids"]')[0]
+        self.assertEqual(onboarding_field.get('nolabel'), '1')
+        onboarding_list = onboarding_field.xpath('./list')[0]
+        # The unconfigured create control keeps Odoo's existing "Adicionar uma linha" behavior.
+        self.assertIsNone(onboarding_list.get('create'))
+        self.assertIsNone(onboarding_list.get('editable'))
+        for field_name in ('admission_date', 'practical_done', 'final_evaluation'):
+            self.assertEqual(
+                onboarding_list.xpath(f'./field[@name="{field_name}"]/@width'), ['[150px]'],
+            )
+        final_evaluation = onboarding_list.xpath('./field[@name="final_evaluation"]')[0]
+        self.assertIn('o_list_text', final_evaluation.get('class').split())
+
+    def test_onboarding_table_uses_full_width_and_keeps_inline_creation(self):
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        page = root.xpath("//page[@name='voigt_recruitment']")[0]
+        title = page.xpath('./separator[@string="Integração"]')[0]
+        table_group = page.xpath('./group[./field[@name="voigt_onboarding_ids"]]')[0]
+        self.assertLess(page.index(title), page.index(table_group))
+        self.assertEqual(table_group.get('col'), '1')
+        onboarding_field = table_group.xpath('./field[@name="voigt_onboarding_ids"]')[0]
+        self.assertEqual(onboarding_field.get('nolabel'), '1')
+        onboarding_list = onboarding_field.xpath('./list')[0]
+        # Keep the existing inline "Adicionar uma linha" creation behavior.
+        self.assertIsNone(onboarding_list.get('create'))
+        self.assertIsNone(onboarding_list.get('editable'))
+        for field_name in ('admission_date', 'practical_done', 'final_evaluation'):
+            self.assertEqual(
+                onboarding_list.xpath(f'./field[@name="{field_name}"]/@width'), ['[150px]'],
+            )
+        final_evaluation = onboarding_list.xpath('./field[@name="final_evaluation"]')[0]
+        self.assertIn('o_list_text', final_evaluation.get('class').split())
 
     def test_occupational_assessment_table_uses_full_width_and_preserves_request_action(self):
         view = self.env['hr.applicant'].get_view(

@@ -56,12 +56,13 @@
                             </list>
                         </field>
                     </group>
-                    <group string="Integração">
-                        <field name="voigt_onboarding_ids">
+                    <separator string="Integração" />
+                    <group col="1">
+                        <field name="voigt_onboarding_ids" nolabel="1">
                             <list>
-                                <field name="admission_date" />
-                                <field name="practical_done" />
-                                <field name="final_evaluation" />
+                                <field name="admission_date" width="[150px]" />
+                                <field name="practical_done" width="[150px]" />
+                                <field name="final_evaluation" width="[150px]" class="o_list_text" />
                             </list>
                         </field>
                     </group>
