@@ -149,12 +149,30 @@ class HrApplicant(models.Model):
             raise UserError(self.env._(
                 'Complete and approve the technical assessment before leaving this stage.'
             ))
+        if gate == 'director':
+            director_assessments = self.voigt_assessment_ids.filtered(
+                lambda item: item.assessment_type == 'director' and item.result in ('approved', 'conditional')
+            )
+            if len(director_assessments.mapped('assessor_id')) < 2:
+                raise UserError(self.env._(
+                    'Registre e aprove as entrevistas da diretoria por dois avaliadores diferentes antes de avançar.'
+                ))
+        if gate == 'psychological' and not self.voigt_assessment_ids.filtered(
+            lambda item: item.assessment_type == 'psychological' and item.result in ('approved', 'conditional')
+        ):
+            raise UserError(self.env._(
+                'Registre e aprove a avaliação organizacional antes de avançar.'
+            ))
+        if gate == 'medical' and self.sudo().voigt_occupational_fitness != 'fit':
+            raise UserError(self.env._(
+                'Registre o resultado Apto da avaliação ocupacional antes de avançar.'
+            ))
         if gate == 'admission' and not self.voigt_checklist_complete:
             raise UserError(self.env._(
                 'Verify or formally waive all required admission checklist items before leaving this stage.'
             ))
         occupational_fitness = self.sudo().voigt_occupational_fitness
-        if gate in ('admission', 'offer') and occupational_fitness != 'fit':
+        if gate == 'offer' and occupational_fitness != 'fit':
             raise UserError(self.env._(
                 'The authorized occupational fitness result must be Apto before leaving this stage.'
             ))
@@ -169,7 +187,12 @@ class HrApplicant(models.Model):
                 ))
 
     def _create_voigt_onboarding_for_hired(self):
-        hired_applicants = self.filtered(lambda applicant: applicant.stage_id.hired_stage)
+        # Odoo closes the recruitment application when it reaches a Hired Stage;
+        # the employee is created separately with the native Create Employee action.
+        # RQ 006 is an employee onboarding record and must not precede that link.
+        hired_applicants = self.filtered(
+            lambda applicant: applicant.stage_id.hired_stage and applicant.employee_id
+        )
         if not hired_applicants:
             return
         existing_applicant_ids = self.env['voigt.onboarding'].sudo().search_fetch(
@@ -181,6 +204,11 @@ class HrApplicant(models.Model):
                 {'applicant_id': applicant.id, 'admission_date': fields.Date.context_today(self)}
                 for applicant in applicants_to_initialize
             ])
+
+    def create_employee_from_applicant(self):
+        action = super().create_employee_from_applicant()
+        self._create_voigt_onboarding_for_hired()
+        return action
 
     def action_request_occupational_fitness(self):
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):

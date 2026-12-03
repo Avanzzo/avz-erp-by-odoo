@@ -6,6 +6,10 @@ class HrRecruitmentStage(models.Model):
 
     voigt_gate = fields.Selection([
         ('none', 'Sem bloqueio Voigt'), ('screening', 'Exige avaliação RH aprovada'),
-        ('technical', 'Exige entrevista técnica aprovada'), ('admission', 'Exige documentos e aptidão ocupacional'),
-        ('offer', 'Exige aprovação RQ 077, documentos e aptidão ocupacional'),
+        ('technical', 'Exige entrevista técnica aprovada'),
+        ('director', 'Exige entrevistas da diretoria aprovadas'),
+        ('psychological', 'Exige avaliação organizacional aprovada'),
+        ('medical', 'Exige aptidão ocupacional aprovada'),
+        ('admission', 'Exige checklist admissional concluído'),
+        ('offer', 'Exige RQ 077 aprovada, checklist e aptidão ocupacional'),
     ], default='none', string='Controle de passagem Voigt')

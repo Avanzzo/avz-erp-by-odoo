@@ -1,0 +1,73 @@
+<odoo>
+    <record id="hr_employee_departure_view_form_voigt_request" model="ir.ui.view">
+        <field name="name">hr.employee.departure.view.form.voigt.request</field>
+        <field name="model">hr.employee.departure</field>
+        <field name="inherit_id" ref="hr.hr_employee_departure_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='employee_id']" position="after">
+                <field name="voigt_request_id" invisible="1" />
+            </xpath>
+        </field>
+    </record>
+    <record id="voigt_employee_departure_request_view_form" model="ir.ui.view">
+        <field name="name">voigt.employee.departure.request.form</field>
+        <field name="model">voigt.employee.departure.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Enviar para aprovação" class="btn-primary" invisible="state != 'draft'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
+                    <button name="action_approve_director" type="object" string="Aprovar pela diretoria" class="btn-primary" invisible="state != 'to_director'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
+                    <button name="action_approve_hr" type="object" string="Aprovar por RH/DP" class="btn-primary" invisible="state != 'to_hr'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
+                    <button name="action_open_odoo_departure" type="object" string="Registrar no Odoo" class="btn-primary" invisible="state != 'approved'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_director,to_hr,approved,planned,completed" />
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" /></h1></div>
+                    <group>
+                        <group>
+                            <field name="applicant_id" />
+                            <field name="employee_id" />
+                            <field name="onboarding_id" />
+                            <field name="departure_type" />
+                            <field name="justification" />
+                        </group>
+                        <group>
+                            <field name="notice_type" />
+                            <field name="notice_date" />
+                            <field name="dismissal_date" />
+                            <field name="departure_reason_id" options="{'no_create': True}" />
+                            <field name="requester_id" />
+                        </group>
+                    </group>
+                    <group string="Aprovações e registro do desligamento">
+                        <field name="director_approver_id" />
+                        <field name="director_approved_at" />
+                        <field name="hr_approver_id" />
+                        <field name="hr_approved_at" />
+                        <field name="departure_record_id" />
+                    </group>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="voigt_employee_departure_request_view_list" model="ir.ui.view">
+        <field name="name">voigt.employee.departure.request.list</field>
+        <field name="model">voigt.employee.departure.request</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="employee_id" />
+                <field name="departure_type" />
+                <field name="dismissal_date" />
+                <field name="state" />
+            </list>
+        </field>
+    </record>
+    <record id="voigt_employee_departure_request_action" model="ir.actions.act_window">
+        <field name="name">Solicitações de desligamento RQ 078</field>
+        <field name="res_model">voigt.employee.departure.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="voigt_employee_departure_request_menu" name="Desligamentos RQ 078" parent="voigt_recruitment_root_menu" action="voigt_employee_departure_request_action" sequence="25" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
+</odoo>

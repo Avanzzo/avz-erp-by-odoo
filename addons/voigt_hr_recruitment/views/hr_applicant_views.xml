@@ -59,7 +59,7 @@
                     <separator string="Integração" />
                     <group col="1">
                         <field name="voigt_onboarding_ids" nolabel="1">
-                            <list>
+                            <list create="0">
                                 <field name="admission_date" width="[150px]" />
                                 <field name="practical_done" width="[150px]" />
                                 <field name="final_evaluation" width="[150px]" class="o_list_text" />

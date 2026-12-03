@@ -1,0 +1,144 @@
+from odoo import api, fields, models
+from odoo.exceptions import UserError, ValidationError
+
+
+class VoigtEmployeeDepartureRequest(models.Model):
+    _name = 'voigt.employee.departure.request'
+    _description = 'Voigt Employee Departure Request (RQ 078)'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _order = 'id desc'
+
+    name = fields.Char(default='New', readonly=True, copy=False, tracking=True)
+    onboarding_id = fields.Many2one('voigt.onboarding', ondelete='restrict', tracking=True)
+    applicant_id = fields.Many2one('hr.applicant', required=True, ondelete='restrict', tracking=True)
+    employee_id = fields.Many2one('hr.employee', required=True, ondelete='restrict', tracking=True)
+    departure_type = fields.Selection([
+        ('resignation', 'Pedido de demissão'), ('dismissal_cause', 'Dispensa por justa causa'),
+        ('dismissal_no_cause', 'Dispensa sem justa causa'), ('experience', 'Término/dispensa no contrato de experiência'),
+    ], required=True, tracking=True)
+    justification = fields.Text(required=True, tracking=True)
+    notice_type = fields.Selection([
+        ('worked', 'Aviso trabalhado'), ('indemnified', 'Aviso indenizado'), ('not_applicable', 'Não aplicável'),
+    ], tracking=True)
+    notice_date = fields.Date(tracking=True)
+    dismissal_date = fields.Date(required=True, default=fields.Date.context_today, tracking=True)
+    departure_reason_id = fields.Many2one('hr.departure.reason', tracking=True)
+    requester_id = fields.Many2one('res.users', required=True, default=lambda self: self.env.user, readonly=True, tracking=True)
+    director_approver_id = fields.Many2one('res.users', readonly=True, tracking=True)
+    director_approved_at = fields.Datetime(readonly=True, tracking=True)
+    hr_approver_id = fields.Many2one('res.users', readonly=True, tracking=True)
+    hr_approved_at = fields.Datetime(readonly=True, tracking=True)
+    departure_record_id = fields.Many2one('hr.employee.departure', readonly=True, tracking=True)
+    state = fields.Selection([
+        ('draft', 'Rascunho'), ('to_director', 'Aguardando diretoria'),
+        ('to_hr', 'Aguardando RH/DP'), ('approved', 'Aprovada'),
+        ('planned', 'Desligamento agendado'), ('completed', 'Desligamento aplicado'),
+    ], default='draft', required=True, tracking=True)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('state', 'draft') != 'draft' or any(vals.get(key) for key in (
+                'director_approver_id', 'director_approved_at', 'hr_approver_id', 'hr_approved_at',
+                'departure_record_id',
+            )):
+                raise ValidationError(self.env._('A solicitação RQ 078 deve iniciar em rascunho e sem aprovações.'))
+            if vals.get('name', 'New') == 'New':
+                vals['name'] = self.env['ir.sequence'].next_by_code('voigt.employee.departure.request') or 'New'
+            onboarding = self.env['voigt.onboarding'].browse(vals.get('onboarding_id'))
+            if onboarding and (onboarding.employee_id.id != vals.get('employee_id') or onboarding.applicant_id.id != vals.get('applicant_id')):
+                raise ValidationError(self.env._('Empregado e candidatura devem corresponder à integração RQ 006.'))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        protected = {'state', 'director_approver_id', 'director_approved_at', 'hr_approver_id', 'hr_approved_at', 'departure_record_id'}
+        if protected.intersection(vals):
+            raise UserError(self.env._('Use as ações da solicitação para registrar aprovações e desligamento.'))
+        return super().write(vals)
+
+    def action_submit(self):
+        for request in self:
+            if request.state != 'draft':
+                raise UserError(self.env._('Somente solicitações RQ 078 em rascunho podem ser enviadas.'))
+            if not request.justification.strip():
+                raise UserError(self.env._('Informe a justificativa do desligamento.'))
+            super(VoigtEmployeeDepartureRequest, request).write({'state': 'to_director'})
+
+    def action_approve_director(self):
+        self._check_manager()
+        for request in self:
+            if request.state != 'to_director':
+                raise UserError(self.env._('A solicitação não está aguardando aprovação da diretoria.'))
+            if request.requester_id == self.env.user:
+                raise UserError(self.env._('A aprovação da diretoria deve ser feita por outra pessoa.'))
+            super(VoigtEmployeeDepartureRequest, request).write({
+                'state': 'to_hr', 'director_approver_id': self.env.user.id,
+                'director_approved_at': fields.Datetime.now(),
+            })
+
+    def action_approve_hr(self):
+        self._check_manager()
+        for request in self:
+            if request.state != 'to_hr':
+                raise UserError(self.env._('A solicitação não está aguardando aprovação de RH/DP.'))
+            if self.env.user in (request.requester_id | request.director_approver_id):
+                raise UserError(self.env._('A aprovação de RH/DP deve ser feita por pessoa diferente das aprovações anteriores.'))
+            if not request.departure_reason_id:
+                raise UserError(self.env._('Selecione o motivo correspondente no Odoo antes de aprovar.'))
+            super(VoigtEmployeeDepartureRequest, request).write({
+                'state': 'approved', 'hr_approver_id': self.env.user.id,
+                'hr_approved_at': fields.Datetime.now(),
+            })
+
+    def action_open_odoo_departure(self):
+        self.ensure_one()
+        self._check_manager()
+        if self.state != 'approved':
+            raise UserError(self.env._('A RQ 078 precisa das aprovações da diretoria e de RH/DP antes do desligamento.'))
+        if not self.env.user.has_group('hr.group_hr_user'):
+            raise UserError(self.env._('Para registrar o fim da colaboração, o usuário também precisa do grupo Funcionários / Usuário.'))
+        action = self.employee_id.action_new_departure()
+        if action.get('res_model') != 'hr.employee.departure':
+            return action
+        action['context'] = {
+            **action.get('context', {}), 'default_voigt_request_id': self.id,
+            'default_departure_reason_id': self.departure_reason_id.id,
+            'default_dismissal_date': self.dismissal_date,
+            'default_departure_description': self.justification,
+        }
+        return action
+
+    def _check_manager(self):
+        if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
+            raise UserError(self.env._('Somente gestores de recrutamento Voigt podem aprovar ou registrar a RQ 078.'))
+
+
+class HrEmployeeDeparture(models.Model):
+    _inherit = 'hr.employee.departure'
+
+    voigt_request_id = fields.Many2one(
+        'voigt.employee.departure.request', ondelete='restrict', readonly=True,
+        default=lambda self: self.env.context.get('default_voigt_request_id'),
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        departures = super().create(vals_list)
+        for departure in departures.filtered('voigt_request_id'):
+            request = departure.voigt_request_id
+            if request.state != 'approved' or request.employee_id != departure.employee_id:
+                raise ValidationError(self.env._('Vincule somente uma RQ 078 aprovada ao empregado correspondente.'))
+            super(VoigtEmployeeDepartureRequest, request).write({
+                'departure_record_id': departure.id, 'state': 'planned',
+            })
+        return departures
+
+    def action_register(self):
+        result = super().action_register()
+        requests = self.mapped('voigt_request_id').filtered(lambda request: request.state == 'planned')
+        for request in requests:
+            if request.departure_record_id.apply_date:
+                super(VoigtEmployeeDepartureRequest, request).write({'state': 'completed'})
+                if request.onboarding_id:
+                    request.onboarding_id.action_mark_ended_after_departure()
+        return result

@@ -51,6 +51,10 @@ class VoigtOnboarding(models.Model):
                 raise ValidationError(self.env._('New onboarding records must start without practical or final approvals.'))
             admission_date = fields.Date.to_date(vals.get('admission_date'))
             applicant = self.env['hr.applicant'].browse(vals.get('applicant_id'))
+            if applicant and not applicant.employee_id:
+                raise ValidationError(self.env._(
+                    'Create the employee record from the hired application before opening RQ 006 onboarding.'
+                ))
             if applicant.job_id.voigt_profile == 'production_rebarbacao':
                 vals.setdefault('production_area', 'rebarbacao')
             elif applicant.job_id.voigt_profile == 'production_moldagem':
@@ -116,7 +120,31 @@ class VoigtOnboarding(models.Model):
         self._action_finalize_evaluation('extended')
 
     def action_end_probation(self):
-        self._action_finalize_evaluation('ended')
+        self.ensure_one()
+        if not self.employee_id:
+            raise UserError(self.env._('Create the employee record before starting RQ 006 onboarding.'))
+        if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
+            raise UserError(self.env._('Only Voigt recruitment managers can request the end of the experience period.'))
+        return {
+            'type': 'ir.actions.act_window', 'name': self.env._('Solicitação de desligamento RQ 078'),
+            'res_model': 'voigt.employee.departure.request', 'view_mode': 'form', 'target': 'new',
+            'context': {
+                'default_onboarding_id': self.id, 'default_employee_id': self.employee_id.id,
+                'default_applicant_id': self.applicant_id.id,
+            },
+        }
+
+    def action_mark_ended_after_departure(self):
+        self.ensure_one()
+        departure = self.env['voigt.employee.departure.request'].search([
+            ('onboarding_id', '=', self.id), ('state', '=', 'completed'),
+        ], limit=1)
+        if not departure:
+            raise UserError(self.env._('Aplique o desligamento aprovado pela RQ 078 antes de encerrar a integração.'))
+        super(VoigtOnboarding, self).write({
+            'final_evaluation': 'ended', 'final_evaluation_by_id': self.env.user.id,
+            'final_evaluation_at': fields.Datetime.now(),
+        })
 
     def _action_finalize_evaluation(self, result):
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):

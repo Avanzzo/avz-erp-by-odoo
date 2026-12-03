@@ -2,6 +2,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.addons.base.tests.common import BaseCommon
 from odoo import fields
 from lxml import etree
+from unittest.mock import patch
 
 
 class TestVoigtRecruitment(BaseCommon):
@@ -14,6 +15,11 @@ class TestVoigtRecruitment(BaseCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        pt_br = cls.env['res.lang'].with_context(active_test=False).search([('code', '=', 'pt_BR')], limit=1)
+        if pt_br and not pt_br.active:
+            pt_br.action_unarchive()
+        elif pt_br:
+            cls.env['ir.module.module'].search([('state', '=', 'installed')])._update_translations(['pt_BR'])
         cls.company = cls.env.company
         cls.request_property_ids = {
             'number': 'f5fd9becf525f637',
@@ -474,11 +480,16 @@ class TestVoigtRecruitment(BaseCommon):
         applicant.with_user(administrator).write({'stage_id': conference_stage.id})
         applicant.with_user(administrator).write({'stage_id': offer_stage.id})
         applicant.with_user(administrator).write({'stage_id': hired_stage.id})
-
+        onboarding = self.env['voigt.onboarding'].with_user(administrator).search(
+            [('applicant_id', '=', applicant.id)], limit=1,
+        )
+        self.assertFalse(onboarding, 'RQ 006 must wait until Odoo has an employee record.')
+        applicant.with_user(administrator).create_employee_from_applicant()
         onboarding = self.env['voigt.onboarding'].with_user(administrator).search(
             [('applicant_id', '=', applicant.id)], limit=1,
         )
         self.assertTrue(onboarding)
+        self.assertEqual(onboarding.employee_id, applicant.employee_id)
         trainer = self.env['hr.employee'].sudo().create({
             'name': 'Líder Fictício de Treinamento', 'company_id': self.company.id,
         })
@@ -792,7 +803,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(reason_field[0].get('placeholder'), 'Explain the exception and any required follow-up.')
         self.assertEqual(len(root.xpath("//button[@name='action_confirm']")), 1)
 
-    def test_admission_gate_requires_occupational_fitness(self):
+    def test_admission_and_offer_gates_check_their_own_requirements(self):
         before_admission = self.env['hr.recruitment.stage'].create({
             'name': 'Entrevista técnica - Antes da admissão', 'sequence': 59,
         })
@@ -800,8 +811,21 @@ class TestVoigtRecruitment(BaseCommon):
             'name': 'Admissão - Teste', 'sequence': 60, 'voigt_gate': 'admission',
         })
         conference_stage = self.env['hr.recruitment.stage'].create({
-            'name': 'Conferência RQ 052 - Teste', 'sequence': 61,
+            'name': 'Conferência RQ 052 - Teste', 'sequence': 61, 'voigt_gate': 'offer',
         })
+        offer_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Proposta - Teste', 'sequence': 62, 'voigt_gate': 'offer',
+        })
+        administrator = self.env.ref('base.user_admin')
+        request = self.env['voigt.recruitment.request'].with_user(administrator).create({
+            'company_id': self.company.id, 'department_id': self.department.id,
+            'requested_job_id': self.job.id, 'quantity': 1, 'employment_type': 'permanent',
+            'reason': 'headcount', 'justification': 'Vaga fictícia para teste de gate.',
+            'work_schedule': 'Turno de teste', 'salary_reference': 'Referência fictícia',
+        })
+        request.with_user(administrator).action_submit()
+        request.with_user(administrator).action_approve_department()
+        request.with_user(administrator).action_approve_director()
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidato aptidão', 'job_id': self.job.id,
             'stage_id': before_admission.id,
@@ -820,10 +844,9 @@ class TestVoigtRecruitment(BaseCommon):
         with self.assertRaises(UserError):
             required_documents[0].write({'state': 'verified'})
         required_documents.action_verify()
+        applicant.write({'stage_id': conference_stage.id})
         with self.assertRaises(UserError):
-            applicant.write({'stage_id': conference_stage.id})
-        with self.assertRaises(UserError):
-            applicant.write({'voigt_occupational_fitness': 'fit'})
+            applicant.write({'stage_id': offer_stage.id})
         applicant.action_request_occupational_fitness()
         assessment = applicant.voigt_occupational_assessment_ids[-1]
         health_user = self.env['res.users'].sudo().create({
@@ -844,8 +867,8 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(assessment.status, 'fit')
         self.assertEqual(assessment.result_by_id, health_user)
         self.assertEqual(applicant.voigt_occupational_fitness, 'fit')
-        applicant.write({'stage_id': conference_stage.id})
-        self.assertEqual(applicant.stage_id, conference_stage)
+        applicant.write({'stage_id': offer_stage.id})
+        self.assertEqual(applicant.stage_id, offer_stage)
 
     def test_checklist_receipt_action_only_accepts_requested_items(self):
         applicant = self.env['hr.applicant'].create({
@@ -865,6 +888,9 @@ class TestVoigtRecruitment(BaseCommon):
 
     def test_onboarding_practical_release_requires_all_training(self):
         applicant = self.env['hr.applicant'].create({'partner_name': 'Candidato integração', 'job_id': self.job.id})
+        self.env['hr.employee'].sudo().create({
+            'name': applicant.partner_name, 'applicant_ids': [(4, applicant.id)],
+        })
         onboarding = self.env['voigt.onboarding'].create({
             'applicant_id': applicant.id, 'admission_date': '2026-11-24',
         })
@@ -887,6 +913,9 @@ class TestVoigtRecruitment(BaseCommon):
 
     def test_production_practical_release_requires_position_training(self):
         applicant = self.env['hr.applicant'].create({'partner_name': 'Candidata produção', 'job_id': self.job.id})
+        self.env['hr.employee'].sudo().create({
+            'name': applicant.partner_name, 'applicant_ids': [(4, applicant.id)],
+        })
         onboarding = self.env['voigt.onboarding'].create({
             'applicant_id': applicant.id, 'admission_date': '2026-11-24',
             'hr_training_done': True, 'quality_training_done': True, 'safety_training_done': True,
@@ -907,6 +936,100 @@ class TestVoigtRecruitment(BaseCommon):
         onboarding.action_confirm_effective()
         self.assertEqual(onboarding.final_evaluation, 'confirmed')
         self.assertEqual(onboarding.final_evaluation_by_id, self.env.user)
+
+    def test_rq006_requires_employee_and_failed_probation_starts_rq078(self):
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidato sem empregado', 'job_id': self.job.id,
+        })
+        with self.assertRaises(ValidationError):
+            self.env['voigt.onboarding'].create({
+                'applicant_id': applicant.id, 'admission_date': '2026-12-01',
+            })
+        employee = self.env['hr.employee'].sudo().create({
+            'name': applicant.partner_name, 'applicant_ids': [(4, applicant.id)],
+        })
+        onboarding = self.env['voigt.onboarding'].create({
+            'applicant_id': applicant.id, 'admission_date': '2026-12-01',
+        })
+        self.assertEqual(onboarding.employee_id, employee)
+        action = onboarding.action_end_probation()
+        self.assertEqual(action['res_model'], 'voigt.employee.departure.request')
+        self.assertEqual(action['context']['default_onboarding_id'], onboarding.id)
+        self.assertEqual(onboarding.final_evaluation, 'pending')
+
+        request = self.env['voigt.employee.departure.request'].create({
+            'applicant_id': applicant.id, 'employee_id': employee.id, 'onboarding_id': onboarding.id,
+            'departure_type': 'experience', 'justification': 'Não aprovado na avaliação do período.',
+            'notice_type': 'not_applicable', 'dismissal_date': '2026-12-15',
+        })
+        request.action_submit()
+        self.assertEqual(request.state, 'to_director')
+        with self.assertRaises(UserError):
+            request.action_open_odoo_departure()
+
+    def test_rq078_requires_distinct_approvals_and_prefills_native_departure(self):
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidato para desligamento RQ 078', 'job_id': self.job.id,
+        })
+        employee = self.env['hr.employee'].sudo().create({
+            'name': applicant.partner_name, 'applicant_ids': [(4, applicant.id)],
+        })
+        onboarding = self.env['voigt.onboarding'].create({
+            'applicant_id': applicant.id, 'admission_date': '2026-12-01',
+        })
+        manager_group = self.env.ref('voigt_hr_recruitment.group_voigt_recruitment_manager')
+        base_group = self.env.ref('base.group_user')
+        director = self.env['res.users'].sudo().create({
+            'name': 'Aprovador diretoria RQ 078', 'login': 'voigt-rq078-director',
+            'group_ids': [(6, 0, [base_group.id, manager_group.id])],
+            'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
+        })
+        hr_approver = self.env['res.users'].sudo().create({
+            'name': 'Aprovador RH RQ 078', 'login': 'voigt-rq078-hr',
+            'group_ids': [(6, 0, [base_group.id, manager_group.id])],
+            'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
+        })
+        reason = self.env['hr.departure.reason'].sudo().create({'name': 'Término do período de experiência - teste'})
+        request = self.env['voigt.employee.departure.request'].create({
+            'applicant_id': applicant.id, 'employee_id': employee.id, 'onboarding_id': onboarding.id,
+            'departure_type': 'experience', 'justification': 'Não atingiu os requisitos do período de experiência.',
+            'notice_type': 'not_applicable', 'dismissal_date': '2026-12-15',
+        })
+        request.action_submit()
+        request.with_user(director).action_approve_director()
+        self.assertEqual(request.director_approver_id, director)
+        with self.assertRaises(UserError):
+            request.with_user(director).action_approve_hr()
+        with self.assertRaises(UserError):
+            request.with_user(hr_approver).action_approve_hr()
+        request.write({'departure_reason_id': reason.id})
+        request.with_user(hr_approver).action_approve_hr()
+        self.assertEqual(request.state, 'approved')
+        self.assertEqual(request.hr_approver_id, hr_approver)
+        with self.assertRaises(UserError):
+            request.action_open_odoo_departure()
+        self.env.user.write({'group_ids': [(4, self.env.ref('hr.group_hr_user').id)]})
+        with patch.object(type(employee), 'action_new_departure', return_value={
+            'type': 'ir.actions.act_window', 'res_model': 'hr.employee.departure', 'context': {},
+        }):
+            action = request.action_open_odoo_departure()
+        self.assertEqual(action['res_model'], 'hr.employee.departure')
+        self.assertEqual(action['context']['default_voigt_request_id'], request.id)
+        self.assertEqual(action['context']['default_departure_reason_id'], reason.id)
+        self.assertEqual(action['context']['default_dismissal_date'], fields.Date.from_string('2026-12-15'))
+        self.assertEqual(onboarding.final_evaluation, 'pending')
+
+    def test_stage_gates_include_each_recruitment_approval_checkpoint(self):
+        gate_labels = dict(self.env['hr.recruitment.stage']._fields['voigt_gate'].selection)
+        self.assertIn('director', gate_labels)
+        self.assertIn('psychological', gate_labels)
+        self.assertIn('medical', gate_labels)
+        self.assertEqual(gate_labels['admission'], 'Exige checklist admissional concluído')
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata para conferir fases', 'job_id': self.job.id,
+        })
+        with self.assertRaises(UserError):
+            applicant._check_voigt_stage_gate('director')
 
     def test_profile_selection_seeds_editable_position_matrix_once(self):
         job = self.env['hr.job'].create({
@@ -1060,7 +1183,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(onboarding_field.get('nolabel'), '1')
         onboarding_list = onboarding_field.xpath('./list')[0]
         # The unconfigured create control keeps Odoo's existing "Adicionar uma linha" behavior.
-        self.assertIsNone(onboarding_list.get('create'))
+        self.assertEqual(onboarding_list.get('create'), '0')
         self.assertIsNone(onboarding_list.get('editable'))
         for field_name in ('admission_date', 'practical_done', 'final_evaluation'):
             self.assertEqual(
@@ -1084,7 +1207,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(onboarding_field.get('nolabel'), '1')
         onboarding_list = onboarding_field.xpath('./list')[0]
         # Keep the existing inline "Adicionar uma linha" creation behavior.
-        self.assertIsNone(onboarding_list.get('create'))
+        self.assertEqual(onboarding_list.get('create'), '0')
         self.assertIsNone(onboarding_list.get('editable'))
         for field_name in ('admission_date', 'practical_done', 'final_evaluation'):
             self.assertEqual(

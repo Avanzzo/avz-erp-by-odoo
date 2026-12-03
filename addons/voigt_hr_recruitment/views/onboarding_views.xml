@@ -8,7 +8,7 @@
                     <button name="action_approve_practical" type="object" string="Aprovar liberação PRÁTICO" class="btn-primary" invisible="practical_done" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
                     <button name="action_confirm_effective" type="object" string="Efetivar" invisible="final_evaluation != 'pending'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
                     <button name="action_extend_probation" type="object" string="Acompanhar / adequar" invisible="final_evaluation != 'pending'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
-                    <button name="action_end_probation" type="object" string="Encerrar" invisible="final_evaluation != 'pending'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
+                    <button name="action_end_probation" type="object" string="Solicitar desligamento (RQ 078)" invisible="final_evaluation != 'pending'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
                     <field name="practical_done" widget="boolean_toggle" />
                     <field name="final_evaluation" widget="statusbar" />
                 </header>

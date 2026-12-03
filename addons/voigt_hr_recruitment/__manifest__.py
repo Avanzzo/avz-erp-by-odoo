@@ -1,6 +1,6 @@
 {
     'name': 'Voigt Recruitment Process',
-    'version': '20.0.1.1.20',
+    'version': '20.0.1.1.21',
     'category': 'Human Resources/Recruitment',
     'summary': 'Voigt-specific recruitment controls and onboarding',
     'description': 'Voigt recruitment controls, assessments, admission checklist and onboarding.',
@@ -20,6 +20,7 @@
         'views/assessment_views.xml',
         'views/conditional_approval_wizard_views.xml',
         'views/onboarding_views.xml',
+        'views/departure_request_views.xml',
         'views/recruitment_template_views.xml',
         'views/job_competency_views.xml',
     ],
