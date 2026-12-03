@@ -452,10 +452,12 @@ class TestVoigtRecruitment(BaseCommon):
             'name': 'Conferência RQ 052 - Tutorial', 'sequence': 40, 'voigt_gate': 'offer',
         })
         offer_stage = self.env['hr.recruitment.stage'].with_user(administrator).create({
-            'name': 'Proposta - Tutorial', 'sequence': 50,
+            'name': 'Proposta e contrato de experiência - Tutorial', 'sequence': 50,
+            'voigt_gate': 'offer_decision',
         })
         hired_stage = self.env['hr.recruitment.stage'].with_user(administrator).create({
-            'name': 'Contratado - Tutorial', 'sequence': 60, 'hired_stage': True,
+            'name': 'Integração / acompanhamento (RQ 006) - Tutorial', 'sequence': 60,
+            'hired_stage': True, 'voigt_gate': 'integration',
         })
 
         hr_assessment = self.env['voigt.applicant.assessment'].with_user(administrator).create({
@@ -479,17 +481,19 @@ class TestVoigtRecruitment(BaseCommon):
         occupational_assessment.with_user(administrator).action_mark_fit()
         applicant.with_user(administrator).write({'stage_id': conference_stage.id})
         applicant.with_user(administrator).write({'stage_id': offer_stage.id})
-        applicant.with_user(administrator).write({'stage_id': hired_stage.id})
         onboarding = self.env['voigt.onboarding'].with_user(administrator).search(
             [('applicant_id', '=', applicant.id)], limit=1,
         )
         self.assertFalse(onboarding, 'RQ 006 must wait until Odoo has an employee record.')
-        applicant.with_user(administrator).create_employee_from_applicant()
+        applicant.with_user(administrator).action_voigt_accept_offer()
         onboarding = self.env['voigt.onboarding'].with_user(administrator).search(
             [('applicant_id', '=', applicant.id)], limit=1,
         )
         self.assertTrue(onboarding)
         self.assertEqual(onboarding.employee_id, applicant.employee_id)
+        self.assertEqual(applicant.stage_id, hired_stage)
+        self.assertEqual(applicant.voigt_offer_decision, 'accepted')
+        self.assertEqual(applicant.application_status, 'hired')
         trainer = self.env['hr.employee'].sudo().create({
             'name': 'Líder Fictício de Treinamento', 'company_id': self.company.id,
         })
@@ -814,7 +818,7 @@ class TestVoigtRecruitment(BaseCommon):
             'name': 'Conferência RQ 052 - Teste', 'sequence': 61, 'voigt_gate': 'offer',
         })
         offer_stage = self.env['hr.recruitment.stage'].create({
-            'name': 'Proposta - Teste', 'sequence': 62, 'voigt_gate': 'offer',
+            'name': 'Proposta - Teste', 'sequence': 62, 'voigt_gate': 'offer_decision',
         })
         administrator = self.env.ref('base.user_admin')
         request = self.env['voigt.recruitment.request'].with_user(administrator).create({
@@ -966,6 +970,73 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(request.state, 'to_director')
         with self.assertRaises(UserError):
             request.action_open_odoo_departure()
+
+    def test_refusing_offer_closes_application_and_preserves_talent_in_selected_pool(self):
+        proposal_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Proposta Voigt - Recusa teste', 'sequence': 70, 'voigt_gate': 'offer_decision',
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata que recusou - teste', 'job_id': self.job.id,
+            'stage_id': proposal_stage.id,
+        })
+        pool = self.env['hr.talent.pool'].sudo().create({
+            'name': 'Banco de talentos - Recusa de oferta teste', 'company_id': self.company.id,
+        })
+        reason = self.env['hr.applicant.refuse.reason'].sudo().create({
+            'name': 'Candidato recusou a proposta - teste',
+        })
+
+        action = applicant.action_voigt_refuse_offer()
+        self.assertEqual(action['res_model'], 'voigt.offer.refusal.wizard')
+        wizard = self.env['voigt.offer.refusal.wizard'].create({
+            'applicant_id': applicant.id, 'refuse_reason_id': reason.id, 'talent_pool_id': pool.id,
+        })
+        wizard.action_confirm()
+
+        self.assertFalse(applicant.active)
+        self.assertEqual(applicant.application_status, 'refused')
+        self.assertEqual(applicant.voigt_offer_decision, 'refused')
+        self.assertEqual(applicant.refuse_reason_id, reason)
+        self.assertFalse(applicant.employee_id)
+        self.assertFalse(applicant.voigt_onboarding_ids)
+        talent = applicant.pool_applicant_id
+        self.assertTrue(talent.is_pool_applicant)
+        self.assertFalse(talent.job_id)
+        self.assertIn(pool, talent.talent_pool_ids)
+
+    def test_integration_stage_requires_acceptance_and_employee_and_is_hired_stage(self):
+        integration_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Integração RQ 006 - gate teste', 'sequence': 80,
+            'voigt_gate': 'integration', 'hired_stage': True,
+        })
+        proposal_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Proposta RQ 006 - gate teste', 'sequence': 70, 'voigt_gate': 'offer_decision',
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidato antes da integração', 'job_id': self.job.id,
+            'stage_id': proposal_stage.id,
+        })
+        with self.assertRaises(UserError):
+            applicant.write({'stage_id': integration_stage.id})
+        with self.assertRaises(UserError):
+            applicant._check_voigt_stage_gate('integration')
+        with self.assertRaises(UserError):
+            applicant.create_employee_from_applicant()
+        self.assertTrue(integration_stage.hired_stage)
+        self.assertFalse(applicant.employee_id)
+        self.assertFalse(applicant.voigt_onboarding_ids)
+
+    def test_offer_stage_exposes_only_the_audited_decision_actions(self):
+        view = self.env.ref('voigt_hr_recruitment.hr_applicant_view_form_inherit_voigt').sudo()
+        root = etree.fromstring(view.arch_db.encode())
+        accept = root.xpath("//button[@name='action_voigt_accept_offer']")[0]
+        refuse = root.xpath("//button[@name='action_voigt_refuse_offer']")[0]
+        self.assertIn("stage_id.voigt_gate != 'offer_decision'", accept.get('invisible'))
+        self.assertIn("stage_id.voigt_gate != 'offer_decision'", refuse.get('invisible'))
+        self.assertEqual(accept.get('string'), 'Aceitar proposta e contratar')
+        self.assertEqual(refuse.get('string'), 'Recusar proposta e enviar ao banco de talentos')
+        create_employee = root.xpath("//xpath[@expr=\"//header/button[@name='create_employee_from_applicant']\"]")[0]
+        self.assertIn("stage_id.voigt_gate == 'offer_decision'", create_employee.xpath('./attribute[@name="invisible"]/text()')[0])
 
     def test_rq078_requires_distinct_approvals_and_prefills_native_departure(self):
         applicant = self.env['hr.applicant'].create({

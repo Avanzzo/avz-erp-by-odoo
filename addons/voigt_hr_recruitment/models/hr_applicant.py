@@ -33,6 +33,9 @@ class HrApplicant(models.Model):
         ('not_requested', 'Não solicitado'), ('pending', 'Pendente'),
         ('fit', 'Apto'), ('unfit', 'Inapto'),
     ], compute='_compute_voigt_occupational_fitness', groups='voigt_hr_recruitment.group_voigt_recruitment_manager')
+    voigt_offer_decision = fields.Selection([
+        ('pending', 'Aguardando decisão'), ('accepted', 'Proposta aceita'), ('refused', 'Proposta recusada'),
+    ], string='Decisão da proposta', default='pending', readonly=True, copy=False, tracking=True)
 
     @api.depends(
         'voigt_assessment_ids.assessment_type', 'voigt_assessment_ids.result',
@@ -88,6 +91,8 @@ class HrApplicant(models.Model):
     def create(self, vals_list):
         if any('voigt_occupational_fitness' in vals for vals in vals_list):
             raise ValidationError(self.env._('Occupational fitness is computed from its restricted assessment record.'))
+        if any(vals.get('voigt_offer_decision', 'pending') != 'pending' for vals in vals_list):
+            raise ValidationError(self.env._('Proposta nova deve começar aguardando decisão.'))
         applicants = super().create(vals_list)
         for applicant in applicants:
             templates = self.env['voigt.applicant.document.template'].sudo().search([
@@ -106,8 +111,18 @@ class HrApplicant(models.Model):
     def write(self, vals):
         if 'voigt_occupational_fitness' in vals:
             raise UserError(self.env._('Occupational fitness is computed from its restricted assessment record.'))
+        if 'voigt_offer_decision' in vals:
+            raise UserError(self.env._('Registre o aceite ou a recusa usando as ações da proposta.'))
         if 'stage_id' in vals:
             target_stage = self.env['hr.recruitment.stage'].browse(vals['stage_id'])
+            if target_stage.voigt_gate == 'integration':
+                for applicant in self:
+                    decision = vals.get('voigt_offer_decision', applicant.voigt_offer_decision)
+                    employee = vals.get('employee_id', applicant.employee_id.id)
+                    if decision != 'accepted' or not employee:
+                        raise UserError(self.env._(
+                            'A integração RQ 006 só pode receber uma candidatura com proposta aceita e empregado criado.'
+                        ))
             for applicant in self:
                 for stage in applicant._voigt_gates_crossed_before(target_stage):
                     applicant._check_voigt_stage_gate(stage.voigt_gate)
@@ -176,7 +191,7 @@ class HrApplicant(models.Model):
             raise UserError(self.env._(
                 'The authorized occupational fitness result must be Apto before leaving this stage.'
             ))
-        if gate == 'offer':
+        if gate in ('offer', 'offer_decision'):
             if not self.voigt_checklist_complete:
                 raise UserError(self.env._(
                     'Complete the required admission checklist before leaving this stage.'
@@ -185,14 +200,25 @@ class HrApplicant(models.Model):
                 raise UserError(self.env._(
                     'The linked RQ 077 request must be approved before leaving this stage.'
                 ))
+        if gate == 'offer_decision' and self.voigt_offer_decision != 'accepted':
+            raise UserError(self.env._(
+                'Registre o aceite da proposta antes de sair para a integração RQ 006.'
+            ))
+        if gate == 'integration' and (self.voigt_offer_decision != 'accepted' or not self.employee_id):
+            raise UserError(self.env._(
+                'Aceite a proposta e crie o empregado antes de iniciar a integração RQ 006.'
+            ))
 
     def _create_voigt_onboarding_for_hired(self):
-        # Odoo closes the recruitment application when it reaches a Hired Stage;
-        # the employee is created separately with the native Create Employee action.
-        # RQ 006 is an employee onboarding record and must not precede that link.
-        hired_applicants = self.filtered(
-            lambda applicant: applicant.stage_id.hired_stage and applicant.employee_id
-        )
+        # Odoo closes the recruitment application at its Hired Stage. The Voigt
+        # offer action creates the employee before moving to the integration stage;
+        # RQ 006 must never precede that employee link or an accepted offer.
+        hired_applicants = self.filtered(lambda applicant: (
+            applicant.stage_id.hired_stage
+            and applicant.stage_id.voigt_gate == 'integration'
+            and applicant.voigt_offer_decision == 'accepted'
+            and applicant.employee_id
+        ))
         if not hired_applicants:
             return
         existing_applicant_ids = self.env['voigt.onboarding'].sudo().search_fetch(
@@ -206,9 +232,93 @@ class HrApplicant(models.Model):
             ])
 
     def create_employee_from_applicant(self):
+        self.ensure_one()
+        if self.stage_id.voigt_gate == 'offer_decision' and self.voigt_offer_decision != 'accepted':
+            raise UserError(self.env._('Use Aceitar proposta e contratar para criar o empregado nesta etapa.'))
         action = super().create_employee_from_applicant()
         self._create_voigt_onboarding_for_hired()
         return action
+
+    def action_voigt_accept_offer(self):
+        self.ensure_one()
+        if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
+            raise UserError(self.env._('Somente gestores de recrutamento Voigt podem registrar o aceite da proposta.'))
+        if not self.active or self.stage_id.voigt_gate != 'offer_decision' or self.voigt_offer_decision != 'pending':
+            raise UserError(self.env._('O aceite só pode ser registrado uma vez, na etapa de proposta pendente.'))
+        if self.employee_id:
+            raise UserError(self.env._('Esta candidatura já possui um empregado vinculado.'))
+        self._check_voigt_stage_gate('offer')
+        integration_stages = self.env['hr.recruitment.stage'].search([
+            ('voigt_gate', '=', 'integration'), ('hired_stage', '=', True),
+            '|', ('job_ids', '=', False), ('job_ids', 'in', [self.job_id.id]),
+        ])
+        if len(integration_stages) != 1:
+            raise UserError(self.env._(
+                'Configure exatamente uma etapa de integração RQ 006 marcada como Etapa contratada para esta vaga.'
+            ))
+        super(HrApplicant, self).write({'voigt_offer_decision': 'accepted'})
+        self.create_employee_from_applicant()
+        self.invalidate_recordset(['employee_id'])
+        if not self.employee_id:
+            raise UserError(self.env._('O Odoo não criou o empregado; a candidatura permanece sem aceite concluído.'))
+        integration_stage = integration_stages
+        self._check_voigt_stage_gate('integration')
+        self.write({'stage_id': integration_stage.id})
+        if not self.voigt_onboarding_ids:
+            raise UserError(self.env._('Não foi possível criar a integração RQ 006 após criar o empregado.'))
+        return {
+            'type': 'ir.actions.client', 'tag': 'display_notification',
+            'params': {
+                'title': self.env._('Proposta aceita'),
+                'message': self.env._('Empregado criado e candidatura movida para a integração RQ 006.'),
+                'type': 'success', 'sticky': False,
+            },
+        }
+
+    def action_voigt_mark_offer_refused(self, refuse_reason_id, talent_pool_id):
+        self.ensure_one()
+        if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
+            raise UserError(self.env._('Somente gestores de recrutamento Voigt podem recusar propostas.'))
+        if not self.active or self.stage_id.voigt_gate != 'offer_decision' or self.voigt_offer_decision != 'pending':
+            raise UserError(self.env._('A proposta já foi decidida ou a candidatura não está na etapa de proposta.'))
+        if self.employee_id:
+            raise UserError(self.env._('Não é possível recusar uma proposta após a criação do empregado.'))
+        reason = self.env['hr.applicant.refuse.reason'].browse(refuse_reason_id).exists()
+        pool = self.env['hr.talent.pool'].browse(talent_pool_id).exists()
+        if not reason or not pool or not pool.active or (pool.company_id and pool.company_id != self.company_id):
+            raise UserError(self.env._('Selecione um motivo de recusa e um banco de talentos ativo da mesma empresa.'))
+        self.env['talent.pool.add.applicants'].sudo().create({
+            'applicant_ids': [(4, self.id)], 'talent_pool_ids': [(4, pool.id)],
+        })._add_applicants_to_pool()
+        super(HrApplicant, self).write({
+            'voigt_offer_decision': 'refused',
+            'refuse_reason_id': reason.id,
+            'refuse_date': fields.Datetime.now(),
+        })
+        self.action_archive()
+        return {
+            'type': 'ir.actions.client', 'tag': 'display_notification',
+            'params': {
+                'title': self.env._('Proposta recusada'),
+                'message': self.env._('A candidatura foi encerrada e o perfil foi incluído no banco de talentos.'),
+                'type': 'success', 'sticky': False,
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
+            },
+        }
+
+    def action_voigt_refuse_offer(self):
+        self.ensure_one()
+        if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
+            raise UserError(self.env._('Somente gestores de recrutamento Voigt podem registrar a recusa da proposta.'))
+        if not self.active or self.stage_id.voigt_gate != 'offer_decision' or self.voigt_offer_decision != 'pending':
+            raise UserError(self.env._('A recusa só pode ser registrada na etapa de proposta pendente.'))
+        if self.employee_id:
+            raise UserError(self.env._('Esta candidatura já possui um empregado vinculado.'))
+        return {
+            'type': 'ir.actions.act_window', 'name': self.env._('Recusar proposta e adicionar ao banco de talentos'),
+            'res_model': 'voigt.offer.refusal.wizard', 'view_mode': 'form', 'target': 'new',
+            'context': {'default_applicant_id': self.id},
+        }
 
     def action_request_occupational_fitness(self):
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):

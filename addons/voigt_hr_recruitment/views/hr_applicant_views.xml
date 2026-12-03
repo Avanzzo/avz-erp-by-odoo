@@ -4,6 +4,24 @@
         <field name="model">hr.applicant</field>
         <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form" />
         <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='archive_applicant']" position="before">
+                <field name="voigt_offer_decision" invisible="1" />
+                <button name="action_voigt_accept_offer" type="object" string="Aceitar proposta e contratar" class="btn-primary"
+                    groups="voigt_hr_recruitment.group_voigt_recruitment_manager"
+                    invisible="not active or stage_id.voigt_gate != 'offer_decision' or voigt_offer_decision != 'pending' or employee_id" />
+                <button name="action_voigt_refuse_offer" type="object" string="Recusar proposta e enviar ao banco de talentos"
+                    groups="voigt_hr_recruitment.group_voigt_recruitment_manager"
+                    invisible="not active or stage_id.voigt_gate != 'offer_decision' or voigt_offer_decision != 'pending' or employee_id" />
+            </xpath>
+            <xpath expr="//header/button[@name='create_employee_from_applicant']" position="attributes">
+                <attribute name="invisible">employee_id or not active or not date_closed or stage_id.voigt_gate == 'offer_decision'</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='archive_applicant']" position="attributes">
+                <attribute name="invisible">not active or is_pool_applicant or stage_id.voigt_gate == 'offer_decision'</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_talent_pool_add_applicants']" position="attributes">
+                <attribute name="invisible">not active or is_pool_applicant or is_applicant_in_pool or stage_id.voigt_gate == 'offer_decision'</attribute>
+            </xpath>
             <xpath expr="//header/field[@name='stage_id']" position="attributes">
                 <attribute name="widget">voigt_applicant_stage_statusbar</attribute>
             </xpath>

@@ -12,4 +12,6 @@ class HrRecruitmentStage(models.Model):
         ('medical', 'Exige aptidão ocupacional aprovada'),
         ('admission', 'Exige checklist admissional concluído'),
         ('offer', 'Exige RQ 077 aprovada, checklist e aptidão ocupacional'),
+        ('offer_decision', 'Etapa de decisão da proposta Voigt'),
+        ('integration', 'Exige aceite da proposta e empregado criado'),
     ], default='none', string='Controle de passagem Voigt')
