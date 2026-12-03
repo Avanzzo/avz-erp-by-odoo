@@ -129,6 +129,156 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertTrue(definitions_by_name['test_technical_interview_result']['hidden'])
         self.assertFalse(definitions_by_name['test_matrix_adherence'].get('hidden', False))
 
+    def _configure_matrix_adherence(self):
+        property_name = 'voigt_test_matrix_adherence'
+        self.company.sudo().write({'applicant_properties_definition': [
+            {
+                'name': property_name, 'string': 'Aderência à Matriz de Competências', 'type': 'selection',
+                'selection': [
+                    ['pending', 'Pendente'],
+                    ['meets', 'Atende aos requisitos avaliados'],
+                    ['does_not_meet', 'Não atende aos requisitos avaliados'],
+                    ['exception', 'Exceção em análise'],
+                ],
+            },
+        ]})
+        current_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Triagem com matriz - teste', 'sequence': 100, 'voigt_gate': 'matrix',
+        })
+        next_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Entrevista após matriz - teste', 'sequence': 110,
+        })
+        return property_name, current_stage, next_stage
+
+    def _create_matrix_applicant(self, property_name, current_stage, decision=False, notes=False):
+        vals = {
+            'partner_name': 'Candidato teste de aderência à matriz', 'job_id': self.job.id,
+            'stage_id': current_stage.id,
+        }
+        if notes:
+            vals['applicant_notes'] = notes
+        applicant = self.env['hr.applicant'].create(vals)
+        if decision:
+            applicant.write({'applicant_properties': {property_name: decision}})
+        return applicant
+
+    def test_matrix_adherence_blocks_forward_movement_when_unfilled(self):
+        property_name, current_stage, next_stage = self._configure_matrix_adherence()
+        applicant = self._create_matrix_applicant(property_name, current_stage)
+        with self.assertRaisesRegex(UserError, 'Preencha “Aderência à Matriz de Competências”'):
+            applicant.write({'stage_id': next_stage.id})
+        self.assertEqual(applicant.stage_id, current_stage)
+
+    def test_matrix_adherence_allows_qualified_decision(self):
+        property_name, current_stage, next_stage = self._configure_matrix_adherence()
+        applicant = self._create_matrix_applicant(property_name, current_stage, 'meets')
+        applicant.write({'stage_id': next_stage.id})
+        self.assertEqual(applicant.stage_id, next_stage)
+
+    def test_matrix_exception_requires_note_and_allows_advance_with_justification(self):
+        property_name, current_stage, next_stage = self._configure_matrix_adherence()
+        applicant = self._create_matrix_applicant(property_name, current_stage, 'exception')
+        with self.assertRaisesRegex(UserError, 'justificativa da exceção na aba Nota'):
+            applicant.write({'stage_id': next_stage.id})
+        applicant.write({'applicant_notes': '<p>Exceção justificada para o teste.</p>'})
+        applicant.write({'stage_id': next_stage.id})
+        self.assertEqual(applicant.stage_id, next_stage)
+
+    def test_pending_or_non_qualifying_matrix_outcome_closes_and_saves_talent_to_pool(self):
+        property_name, current_stage, next_stage = self._configure_matrix_adherence()
+        pool = self.env['hr.talent.pool'].sudo().create({
+            'name': 'Banco de talentos - matriz teste', 'company_id': self.company.id,
+        })
+        reason = self.env['hr.applicant.refuse.reason'].sudo().create({
+            'name': 'Encerramento por resultado da matriz - teste',
+        })
+        for decision in ('pending', 'does_not_meet'):
+            with self.subTest(decision=decision):
+                applicant = self._create_matrix_applicant(property_name, current_stage, decision)
+                with self.assertRaisesRegex(UserError, 'Encerrar e enviar ao banco de talentos'):
+                    applicant.write({'stage_id': next_stage.id})
+                self.assertTrue(applicant.active)
+                action = applicant.action_voigt_open_matrix_outcome_closure()
+                self.assertEqual(action['res_model'], 'voigt.matrix.outcome.closure.wizard')
+                wizard = self.env['voigt.matrix.outcome.closure.wizard'].create({
+                    'applicant_id': applicant.id, 'refuse_reason_id': reason.id, 'talent_pool_id': pool.id,
+                })
+                wizard.action_confirm()
+                self.assertFalse(applicant.active)
+                self.assertEqual(applicant.refuse_reason_id, reason)
+                self.assertTrue(applicant.pool_applicant_id.is_pool_applicant)
+                self.assertIn(pool, applicant.pool_applicant_id.talent_pool_ids)
+
+    def test_matrix_adherence_property_uses_company_label_and_selection_options(self):
+        property_name, current_stage, _next_stage = self._configure_matrix_adherence()
+        applicant = self._create_matrix_applicant(property_name, current_stage, 'meets')
+        self.assertEqual(applicant.voigt_matrix_adherence, 'meets')
+
+    def _create_job_without_competency_matrix(self):
+        return self.env['hr.job'].create({
+            'name': 'Cargo sem matriz - teste', 'company_id': self.company.id,
+            'department_id': self.department.id, 'voigt_profile': 'other',
+        })
+
+    def test_empty_job_matrix_defaults_adherence_to_meets_on_applicant_creation(self):
+        property_name, current_stage, next_stage = self._configure_matrix_adherence()
+        job = self._create_job_without_competency_matrix()
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata sem matriz - padrão automático',
+            'job_id': job.id, 'stage_id': current_stage.id,
+        })
+
+        self.assertFalse(applicant.voigt_competency_ids)
+        self.assertEqual(applicant.applicant_properties.get(property_name), 'meets')
+        self.assertEqual(applicant.voigt_matrix_adherence, 'meets')
+        applicant.write({'stage_id': next_stage.id})
+        self.assertEqual(applicant.stage_id, next_stage)
+
+    def test_empty_job_matrix_defaults_adherence_in_candidate_form_onchange(self):
+        property_name, _current_stage, _next_stage = self._configure_matrix_adherence()
+        job = self._create_job_without_competency_matrix()
+        applicant = self.env['hr.applicant'].new({
+            'partner_name': 'Candidata do formulário sem matriz - teste',
+            'company_id': self.company.id,
+        })
+
+        applicant.job_id = job
+        applicant._onchange_job_id_voigt_empty_matrix_default()
+
+        self.assertFalse(applicant.voigt_competency_ids)
+        self.assertEqual(applicant.applicant_properties.get(property_name), 'meets')
+
+    def test_empty_job_matrix_defaults_existing_blank_adherence_before_stage_gate(self):
+        property_name, current_stage, next_stage = self._configure_matrix_adherence()
+        job = self._create_job_without_competency_matrix()
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata legada sem decisão - teste',
+            'job_id': job.id, 'stage_id': current_stage.id,
+        })
+        # Simula candidatura criada antes da regra de preenchimento automático.
+        applicant.with_context(voigt_skip_matrix_default=True).write({
+            'applicant_properties': {property_name: False},
+        })
+
+        applicant.write({'stage_id': next_stage.id})
+
+        self.assertEqual(applicant.applicant_properties.get(property_name), 'meets')
+        self.assertEqual(applicant.stage_id, next_stage)
+
+    def test_empty_job_matrix_does_not_overwrite_an_explicit_pending_decision(self):
+        property_name, current_stage, next_stage = self._configure_matrix_adherence()
+        job = self._create_job_without_competency_matrix()
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata com decisão explícita - teste',
+            'job_id': job.id, 'stage_id': current_stage.id,
+        })
+        applicant.write({'applicant_properties': {property_name: 'pending'}})
+
+        with self.assertRaisesRegex(UserError, 'Encerrar e enviar ao banco de talentos'):
+            applicant.write({'stage_id': next_stage.id})
+        self.assertEqual(applicant.applicant_properties.get(property_name), 'pending')
+        self.assertEqual(applicant.stage_id, current_stage)
+
     def test_request_submission_starts_approval_flow(self):
         request = self.env['voigt.recruitment.request'].create({
             'department_id': self.department.id, 'requested_job_id': self.job.id,

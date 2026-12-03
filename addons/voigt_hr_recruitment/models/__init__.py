@@ -10,6 +10,7 @@ from . import voigt_job_competency
 from . import voigt_onboarding
 from . import voigt_employee_departure_request
 from . import voigt_offer_refusal_wizard
+from . import voigt_matrix_outcome_closure_wizard
 from . import voigt_onboarding_skill_template
 from . import voigt_onboarding_skill
 from . import voigt_occupational_assessment

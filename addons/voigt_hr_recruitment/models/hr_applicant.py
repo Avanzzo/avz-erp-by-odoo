@@ -1,5 +1,8 @@
+import unicodedata
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import is_html_empty
 
 
 class HrApplicant(models.Model):
@@ -36,6 +39,13 @@ class HrApplicant(models.Model):
     voigt_offer_decision = fields.Selection([
         ('pending', 'Aguardando decisão'), ('accepted', 'Proposta aceita'), ('refused', 'Proposta recusada'),
     ], string='Decisão da proposta', default='pending', readonly=True, copy=False, tracking=True)
+    voigt_matrix_adherence = fields.Selection([
+        ('pending', 'Pendente'),
+        ('meets', 'Atende aos requisitos avaliados'),
+        ('does_not_meet', 'Não atende aos requisitos avaliados'),
+        ('exception', 'Exceção em análise'),
+    ], string='Aderência à Matriz de Competências', compute='_compute_voigt_matrix_adherence',
+        compute_sudo=True, readonly=True)
 
     @api.depends(
         'voigt_assessment_ids.assessment_type', 'voigt_assessment_ids.result',
@@ -61,6 +71,118 @@ class HrApplicant(models.Model):
             applicant.voigt_technical_interview_result = latest_by_applicant_and_type.get(
                 (applicant.id, 'technical'), False,
             )
+
+    @api.model
+    def _voigt_normalize_matrix_text(self, value):
+        value = unicodedata.normalize('NFKD', value or '')
+        return ''.join(char for char in value if not unicodedata.combining(char)).casefold().strip()
+
+    def _voigt_matrix_property_definition(self):
+        self.ensure_one()
+        labels = {'aderencia a matriz de competencias', 'adesao a matriz de competencias'}
+        return next((definition for definition in self.company_id.applicant_properties_definition
+                     if self._voigt_normalize_matrix_text(definition.get('string')) in labels), False)
+
+    def _voigt_has_competency_matrix(self):
+        self.ensure_one()
+        return bool(self.job_id and self.job_id.voigt_competency_ids)
+
+    def _voigt_matrix_property_value(self):
+        """Return the stored choice and its label for the company property, if any."""
+        self.ensure_one()
+        definition = self._voigt_matrix_property_definition()
+        if not definition or definition.get('type') != 'selection':
+            return False, False
+        value = (self.applicant_properties or {}).get(definition['name'])
+        option = next((item for item in (definition.get('selection') or []) if item[0] == value), False)
+        return (value, option) if option else (value, False)
+
+    def _voigt_ensure_empty_matrix_defaults(self):
+        """Default an empty job matrix to an affirmative result without replacing a choice."""
+        for applicant in self:
+            if not applicant.job_id or applicant._voigt_has_competency_matrix():
+                continue
+            definition = applicant._voigt_matrix_property_definition()
+            if not definition or definition.get('type') != 'selection':
+                continue
+            value = (applicant.applicant_properties or {}).get(definition['name'])
+            if value:
+                continue
+            meets_option = next((
+                item for item in (definition.get('selection') or [])
+                if applicant._voigt_normalize_matrix_text(item[1]) == 'atende aos requisitos avaliados'
+            ), False)
+            if meets_option:
+                applicant.with_context(voigt_skip_matrix_default=True).write({
+                    'applicant_properties': {definition['name']: meets_option[0]},
+                })
+
+    @api.onchange('job_id')
+    def _onchange_job_id_voigt_empty_matrix_default(self):
+        for applicant in self:
+            if not applicant.job_id or applicant._voigt_has_competency_matrix():
+                continue
+            definition = applicant._voigt_matrix_property_definition()
+            if not definition or definition.get('type') != 'selection':
+                continue
+            properties = dict(applicant.applicant_properties or {})
+            if properties.get(definition['name']):
+                continue
+            meets_option = next((
+                item for item in (definition.get('selection') or [])
+                if applicant._voigt_normalize_matrix_text(item[1]) == 'atende aos requisitos avaliados'
+            ), False)
+            if meets_option:
+                properties[definition['name']] = meets_option[0]
+                applicant.applicant_properties = properties
+
+    def _voigt_matrix_adherence_decision(self):
+        self.ensure_one()
+        _value, option = self._voigt_matrix_property_value()
+        if not option:
+            return 'meets' if self.job_id and not self._voigt_has_competency_matrix() else False
+        label = self._voigt_normalize_matrix_text(option[1])
+        if label == 'pendente':
+            return 'pending'
+        if label == 'atende aos requisitos avaliados':
+            return 'meets'
+        if label == 'nao atende aos requisitos avaliados':
+            return 'does_not_meet'
+        if label == 'excecao em analise':
+            return 'exception'
+        return False
+
+    @api.depends(
+        'applicant_properties', 'company_id.applicant_properties_definition',
+        'job_id.voigt_competency_ids',
+    )
+    def _compute_voigt_matrix_adherence(self):
+        for applicant in self:
+            applicant.voigt_matrix_adherence = applicant._voigt_matrix_adherence_decision()
+
+    def _check_voigt_matrix_adherence(self):
+        self.ensure_one()
+        definition = self._voigt_matrix_property_definition()
+        if not definition or definition.get('type') != 'selection':
+            raise UserError(self.env._(
+                'Configure a propriedade de seleção “Aderência à Matriz de Competências” para esta empresa.'
+            ))
+        decision = self._voigt_matrix_adherence_decision()
+        if decision == 'meets':
+            return
+        if decision == 'exception':
+            if is_html_empty(self.applicant_notes or ''):
+                raise UserError(self.env._(
+                    'Registre a justificativa da exceção na aba Nota antes de avançar.'
+                ))
+            return
+        if decision in ('pending', 'does_not_meet'):
+            raise UserError(self.env._(
+                'A candidatura não pode avançar com este resultado. Use “Encerrar e enviar ao banco de talentos” para concluir o processo.'
+            ))
+        raise UserError(self.env._(
+            'Preencha “Aderência à Matriz de Competências” antes de avançar a candidatura.'
+        ))
 
     @api.depends('voigt_occupational_assessment_ids.status')
     def _compute_voigt_occupational_fitness(self):
@@ -94,6 +216,7 @@ class HrApplicant(models.Model):
         if any(vals.get('voigt_offer_decision', 'pending') != 'pending' for vals in vals_list):
             raise ValidationError(self.env._('Proposta nova deve começar aguardando decisão.'))
         applicants = super().create(vals_list)
+        applicants._voigt_ensure_empty_matrix_defaults()
         for applicant in applicants:
             templates = self.env['voigt.applicant.document.template'].sudo().search([
                 ('active', '=', True), ('profile', 'in', ['all', applicant.job_id.voigt_profile]),
@@ -124,9 +247,13 @@ class HrApplicant(models.Model):
                             'A integração RQ 006 só pode receber uma candidatura com proposta aceita e empregado criado.'
                         ))
             for applicant in self:
+                if not self.env.context.get('voigt_skip_matrix_default'):
+                    applicant._voigt_ensure_empty_matrix_defaults()
                 for stage in applicant._voigt_gates_crossed_before(target_stage):
                     applicant._check_voigt_stage_gate(stage.voigt_gate)
         result = super().write(vals)
+        if 'job_id' in vals and not self.env.context.get('voigt_skip_matrix_default'):
+            self._voigt_ensure_empty_matrix_defaults()
         if 'stage_id' in vals:
             self._create_voigt_onboarding_for_hired()
         return result
@@ -152,6 +279,8 @@ class HrApplicant(models.Model):
 
     def _check_voigt_stage_gate(self, gate):
         self.ensure_one()
+        if gate == 'matrix' and self.job_id.voigt_profile:
+            self._check_voigt_matrix_adherence()
         if gate == 'screening' and not self.voigt_assessment_ids.filtered(
             lambda item: item.assessment_type == 'hr' and item.result in ('approved', 'conditional')
         ):
@@ -317,6 +446,47 @@ class HrApplicant(models.Model):
         return {
             'type': 'ir.actions.act_window', 'name': self.env._('Recusar proposta e adicionar ao banco de talentos'),
             'res_model': 'voigt.offer.refusal.wizard', 'view_mode': 'form', 'target': 'new',
+            'context': {'default_applicant_id': self.id},
+        }
+
+    def action_voigt_close_for_matrix_outcome(self, refuse_reason_id, talent_pool_id):
+        self.ensure_one()
+        if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
+            raise UserError(self.env._('Somente gestores de recrutamento Voigt podem encerrar esta candidatura.'))
+        if (not self.active or not self.job_id.voigt_profile or self.employee_id
+                or self._voigt_matrix_adherence_decision() not in ('pending', 'does_not_meet')):
+            raise UserError(self.env._(
+                'O encerramento pelo resultado da matriz só é permitido para candidaturas ativas com resultado Pendente ou Não atende.'
+            ))
+        reason = self.env['hr.applicant.refuse.reason'].browse(refuse_reason_id).exists()
+        pool = self.env['hr.talent.pool'].browse(talent_pool_id).exists()
+        if not reason or not pool or not pool.active or (pool.company_id and pool.company_id != self.company_id):
+            raise UserError(self.env._('Selecione um motivo de encerramento e um banco de talentos ativo da mesma empresa.'))
+        self.env['talent.pool.add.applicants'].sudo().create({
+            'applicant_ids': [(4, self.id)], 'talent_pool_ids': [(4, pool.id)],
+        })._add_applicants_to_pool()
+        self.write({'refuse_reason_id': reason.id, 'refuse_date': fields.Datetime.now()})
+        self.action_archive()
+        return {
+            'type': 'ir.actions.client', 'tag': 'display_notification',
+            'params': {
+                'title': self.env._('Candidatura encerrada'),
+                'message': self.env._('A candidatura foi encerrada e o perfil foi incluído no banco de talentos.'),
+                'type': 'success', 'sticky': False,
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
+            },
+        }
+
+    def action_voigt_open_matrix_outcome_closure(self):
+        self.ensure_one()
+        if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
+            raise UserError(self.env._('Somente gestores de recrutamento Voigt podem encerrar esta candidatura.'))
+        if (not self.active or not self.job_id.voigt_profile or self.employee_id
+                or self._voigt_matrix_adherence_decision() not in ('pending', 'does_not_meet')):
+            raise UserError(self.env._('Esta candidatura não está em uma situação de encerramento pela matriz.'))
+        return {
+            'type': 'ir.actions.act_window', 'name': self.env._('Encerrar candidatura e enviar ao banco de talentos'),
+            'res_model': 'voigt.matrix.outcome.closure.wizard', 'view_mode': 'form', 'target': 'new',
             'context': {'default_applicant_id': self.id},
         }
 

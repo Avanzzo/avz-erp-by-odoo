@@ -6,6 +6,10 @@
         <field name="arch" type="xml">
             <xpath expr="//header/button[@name='archive_applicant']" position="before">
                 <field name="voigt_offer_decision" invisible="1" />
+                <field name="voigt_matrix_adherence" invisible="1" />
+                <button name="action_voigt_open_matrix_outcome_closure" type="object" string="Encerrar e enviar ao banco de talentos"
+                    groups="voigt_hr_recruitment.group_voigt_recruitment_manager"
+                    invisible="not active or employee_id or voigt_matrix_adherence not in ['pending', 'does_not_meet']" />
                 <button name="action_voigt_accept_offer" type="object" string="Aceitar proposta e contratar" class="btn-primary"
                     groups="voigt_hr_recruitment.group_voigt_recruitment_manager"
                     invisible="not active or stage_id.voigt_gate != 'offer_decision' or voigt_offer_decision != 'pending' or employee_id" />
@@ -27,6 +31,9 @@
             </xpath>
             <xpath expr="//notebook/page[1]" position="before">
                 <page string="Processo Voigt" name="voigt_recruitment" groups="voigt_hr_recruitment.group_voigt_recruitment_manager">
+                    <div class="alert alert-info" role="alert">
+                        Antes de avançar, selecione “Aderência à Matriz de Competências” no cabeçalho. Em “Exceção em análise”, registre a justificativa na aba Nota. Para “Pendente” ou “Não atende aos requisitos avaliados”, use “Encerrar e enviar ao banco de talentos”.
+                    </div>
                     <separator string="Avaliações do processo seletivo" />
                     <field name="voigt_assessment_ids" nolabel="1">
                         <list editable="bottom">
