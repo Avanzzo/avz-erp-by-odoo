@@ -126,6 +126,23 @@ class TestVoigtRecruitment(BaseCommon):
             )
         self.assertFalse(summary_group.xpath("./field[@name='voigt_matrix_adherence'][@readonly='1']"))
 
+    def test_applicant_chatter_keeps_native_attachment_preview_structure(self):
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        sheet = root.xpath('//sheet')[0]
+        chatter = root.xpath('//chatter')
+        notebook = sheet.xpath('./notebook')
+        attachment_preview = root.xpath("//div[contains(concat(' ', normalize-space(@class), ' '), ' o_attachment_preview ')]")
+
+        self.assertEqual(len(chatter), 1)
+        self.assertEqual(len(notebook), 1)
+        self.assertEqual(len(attachment_preview), 1)
+        self.assertIs(chatter[0].getparent(), root)
+        self.assertEqual(chatter[0].getprevious(), attachment_preview[0])
+
     def test_qae_summary_follows_assessments_and_is_readonly(self):
         administrator = self.env.ref('base.user_admin')
         applicant = self.env['hr.applicant'].create({

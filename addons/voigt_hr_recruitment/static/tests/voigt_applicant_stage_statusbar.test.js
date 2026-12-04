@@ -8,6 +8,10 @@ import {
     mountView,
 } from "@web/../tests/web_test_helpers";
 import { VoigtApplicantStageStatusBar } from "../src/js/voigt_applicant_stage_statusbar";
+import {
+    voigtProcessChatterLayout,
+    voigtProcessFormClassName,
+} from "../src/js/voigt_applicant_chatter_layout";
 
 class Candidate extends models.Model {
     name = fields.Char();
@@ -83,4 +87,29 @@ test("an empty matrix decision opens its choices on the first click", async () =
     expect(".o_field_selection_menu").toHaveText(
         "Pendente\nAtende aos requisitos avaliados\nNão atende aos requisitos avaliados\nExceção em análise"
     );
+});
+
+test("applicant chatter stays below the form while other models keep the native layout", () => {
+    expect(voigtProcessChatterLayout("hr.applicant", "SIDE_CHATTER")).toBe("BOTTOM_CHATTER");
+    expect(voigtProcessChatterLayout("voigt.applicant.assessment", "SIDE_CHATTER")).toBe("BOTTOM_CHATTER");
+    expect(voigtProcessChatterLayout("voigt.occupational.assessment", "SIDE_CHATTER")).toBe("BOTTOM_CHATTER");
+    expect(voigtProcessChatterLayout("voigt.recruitment.request", "SIDE_CHATTER")).toBe("BOTTOM_CHATTER");
+    expect(voigtProcessChatterLayout("voigt.employee.departure.request", "SIDE_CHATTER")).toBe("BOTTOM_CHATTER");
+    expect(voigtProcessChatterLayout("voigt.onboarding", "SIDE_CHATTER")).toBe("BOTTOM_CHATTER");
+    expect(voigtProcessChatterLayout("hr.applicant", "COMBO")).toBe("COMBO");
+    expect(voigtProcessChatterLayout("hr.applicant", "EXTERNAL_COMBO_XXL")).toBe("EXTERNAL_COMBO");
+    expect(voigtProcessChatterLayout("res.partner", "SIDE_CHATTER")).toBe("SIDE_CHATTER");
+});
+
+test("Voigt forms opt out of Odoo's XXL side-by-side form layout", () => {
+    const nativeClasses = { o_xxl_form_view: true, h_100: true };
+    expect(voigtProcessFormClassName("hr.applicant", nativeClasses)).toEqual({
+        ...nativeClasses,
+        o_voigt_process_form_view: true,
+    });
+    expect(voigtProcessFormClassName("voigt.onboarding", nativeClasses)).toEqual({
+        ...nativeClasses,
+        o_voigt_process_form_view: true,
+    });
+    expect(voigtProcessFormClassName("res.partner", nativeClasses)).toBe(nativeClasses);
 });

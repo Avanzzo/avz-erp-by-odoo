@@ -1,6 +1,6 @@
 {
     'name': 'Voigt Recruitment Process',
-    'version': '20.0.1.1.28',
+    'version': '20.0.1.1.30',
     'category': 'Human Resources/Recruitment',
     'summary': 'Voigt-specific recruitment controls and onboarding',
     'description': 'Voigt recruitment controls, assessments, admission checklist and onboarding.',
@@ -28,10 +28,14 @@
     ],
     'assets': {
         'web.assets_backend': [
+            'voigt_hr_recruitment/static/src/js/voigt_applicant_chatter_layout.js',
             'voigt_hr_recruitment/static/src/js/voigt_applicant_stage_statusbar.js',
+            'voigt_hr_recruitment/static/src/scss/voigt_form_chatter_layout.scss',
             'voigt_hr_recruitment/static/src/xml/voigt_matrix_adherence.xml',
         ],
         'web.assets_unit_tests': [
+            'voigt_hr_recruitment/static/src/js/voigt_applicant_chatter_layout.js',
+            'voigt_hr_recruitment/static/src/scss/voigt_form_chatter_layout.scss',
             'voigt_hr_recruitment/static/tests/**/*',
         ],
     },
