@@ -36,14 +36,13 @@
                     <separator string="Avaliações do processo seletivo" />
                     <field name="voigt_assessment_ids" nolabel="1"
                         context="{'default_assessment_type': stage_id.voigt_gate == 'technical' and 'technical' or stage_id.voigt_gate == 'director' and 'director' or stage_id.voigt_gate == 'psychological' and 'psychological' or 'hr'}">
-                        <list editable="bottom">
+                        <list editable="bottom" open_form_view="1" class="o_voigt_assessment_list">
                             <field name="assessment_type" width="[150px]" class="o_list_text" />
                             <field name="assessor_id" width="[150px]" class="o_list_text" />
                             <field name="assessment_datetime" width="[150px]" />
                             <field name="revision" width="[150px]" class="o_list_text" />
                             <field name="score" width="[150px]" />
                             <field name="result" width="[150px]" class="o_list_text" />
-                            <button name="action_open_form" type="object" string="Abrir" icon="fa-external-link" title="Abrir avaliação" width="90px" />
                         </list>
                     </field>
                     <separator string="Checklist de admissão" />

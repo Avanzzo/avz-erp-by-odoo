@@ -75,7 +75,7 @@ class TestVoigtRecruitment(BaseCommon):
 
         self.assertEqual(assessment.assessment_type, 'hr')
         self.assertEqual(assessment.applicant_id, applicant)
-        self.assertEqual(assessment.action_open_form()['res_id'], assessment.id)
+        self.assertTrue(assessment.exists())
 
         technical_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Entrevista técnica - Teste', 'sequence': 60,
@@ -1021,20 +1021,18 @@ class TestVoigtRecruitment(BaseCommon):
             "assessment_type not in ('qae_01', 'qae_02')",
         )
 
-    def test_assessment_row_open_button_opens_the_assessment_form(self):
-        assessment = self.env['voigt.applicant.assessment'].create({
-            'applicant_id': self.env['hr.applicant'].create({
-                'partner_name': 'Candidata para abrir avaliação', 'job_id': self.job.id,
-            }).id,
-            'assessment_type': 'hr',
-            'assessor_id': self.env.user.id,
-        })
-        action = assessment.action_open_form()
-        self.assertEqual(action['res_model'], 'voigt.applicant.assessment')
-        self.assertEqual(action['res_id'], assessment.id)
-        self.assertEqual(action['view_mode'], 'form')
-        translated_action = assessment.with_context(lang='pt_BR').action_open_form()
-        self.assertEqual(translated_action['name'], 'Avaliação da candidatura')
+    def test_assessment_row_uses_native_open_form_view(self):
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        list_view = root.xpath(
+            "//page[@name='voigt_recruitment']//field[@name='voigt_assessment_ids']/list"
+        )[0]
+        self.assertEqual(list_view.get('open_form_view'), '1')
+        self.assertIn('o_voigt_assessment_list', list_view.get('class').split())
+        self.assertFalse(list_view.xpath('./button[@name="action_open_form"]'))
 
     def test_assessment_header_uses_type_and_candidate_name(self):
         applicant = self.env['hr.applicant'].create({
@@ -1585,11 +1583,8 @@ class TestVoigtRecruitment(BaseCommon):
         assessment_list = assessment_field[0].xpath('./list')[0]
         self.assertEqual(assessment_list.get('editable'), 'bottom')
         self.assertEqual(assessment_field[0].get('nolabel'), '1')
-        self.assertFalse(assessment_list.get('open_form_view'))
-        open_button = assessment_list.xpath('./button[@name="action_open_form"]')
-        self.assertEqual(len(open_button), 1)
-        self.assertEqual(open_button[0].get('string'), 'Abrir')
-        self.assertEqual(open_button[0].get('icon'), 'fa-external-link')
+        self.assertEqual(assessment_list.get('open_form_view'), '1')
+        self.assertFalse(assessment_list.xpath('./button[@name="action_open_form"]'))
         self.assertEqual(
             [section.get('string') for section in page.xpath('./separator')],
             [
@@ -1728,6 +1723,7 @@ class TestVoigtRecruitment(BaseCommon):
         list_view = root.xpath(
             "//page[@name='voigt_recruitment']//field[@name='voigt_assessment_ids']/list"
         )[0]
+        self.assertIn('o_voigt_assessment_list', list_view.get('class').split())
         self.assertEqual(list_view.getparent().get('nolabel'), '1')
         equal_width = '[150px]'
         for field_name in (
@@ -1738,8 +1734,7 @@ class TestVoigtRecruitment(BaseCommon):
         for field_name in ('assessment_type', 'assessor_id', 'revision', 'result'):
             field_node = list_view.xpath(f'./field[@name="{field_name}"]')[0]
             self.assertIn('o_list_text', field_node.get('class').split())
-        open_button = list_view.xpath('./button[@name="action_open_form"]')[0]
-        self.assertEqual(open_button.get('width'), '90px')
+        self.assertEqual(list_view.get('open_form_view'), '1')
 
     def test_existing_position_migration_inference_is_conservative(self):
         from odoo.addons.voigt_hr_recruitment.hooks import infer_job_profile, seed_existing_job_competencies
