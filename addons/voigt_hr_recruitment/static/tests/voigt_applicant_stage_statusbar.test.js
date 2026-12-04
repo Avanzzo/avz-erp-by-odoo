@@ -24,8 +24,15 @@ class Candidate extends models.Model {
             ["exception", "Exceção em análise"],
         ],
     });
+    assessment_ids = fields.One2many({ relation: "assessment", inverse: "candidate_id" });
 
-    _records = [{ id: 1, name: "Candidatura de teste", stage_id: 1, voigt_matrix_adherence: false }];
+    _records = [{ id: 1, name: "Candidatura de teste", stage_id: 1, voigt_matrix_adherence: false, assessment_ids: [1] }];
+}
+
+class Assessment extends models.Model {
+    candidate_id = fields.Many2one({ relation: "candidate" });
+    name = fields.Char();
+    _records = [{ id: 1, candidate_id: 1, name: "Entrevista RH" }];
 }
 
 class Stage extends models.Model {
@@ -37,7 +44,7 @@ class Stage extends models.Model {
     ];
 }
 
-defineModels({ ...mailModels, Candidate, Stage });
+defineModels({ ...mailModels, Candidate, Stage, Assessment });
 
 test("a rejected stage gate restores the previous stage and keeps the form editable", async () => {
     const previousStage = { id: 1, display_name: "Novo / triagem" };
@@ -159,4 +166,33 @@ test("Voigt forms opt out of Odoo's XXL side-by-side form layout", () => {
         o_voigt_process_form_view: true,
     });
     expect(voigtProcessFormClassName("res.partner", nativeClasses)).toBe(nativeClasses);
+});
+
+test("assessment open and delete actions have separate columns", async () => {
+    await mountView({
+        type: "form",
+        resModel: "candidate",
+        resId: 1,
+        arch: /* xml */ `
+            <form>
+                <field name="assessment_ids">
+                    <list editable="bottom" open_form_view="1" class="o_voigt_assessment_list">
+                        <field name="name" />
+                    </list>
+                </field>
+            </form>
+        `,
+    });
+
+    const openHeader = document.querySelector(".o_voigt_assessment_list th.o_list_open_form_view");
+    const deleteHeader = document.querySelector(".o_voigt_assessment_list th.o_list_actions_header");
+    const openCell = document.querySelector(".o_voigt_assessment_list td.o_list_record_open_form_view");
+    const deleteCell = document.querySelector(".o_voigt_assessment_list td.o_list_record_remove");
+    expect(Boolean(openHeader)).toBe(true);
+    expect(Boolean(deleteHeader)).toBe(true);
+    expect(Boolean(openCell)).toBe(true);
+    expect(Boolean(deleteCell)).toBe(true);
+    expect(openHeader.getBoundingClientRect().width).toBeGreaterThan(119);
+    expect(deleteHeader.getBoundingClientRect().width).toBeGreaterThan(43);
+    expect(openCell.getBoundingClientRect().right).toBeLessThan(deleteCell.getBoundingClientRect().left + 1);
 });

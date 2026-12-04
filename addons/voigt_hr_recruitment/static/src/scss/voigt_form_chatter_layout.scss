@@ -52,16 +52,21 @@
 // intentionally gives both action cells a 1px width; the translated "Visualização"
 // label needs explicit room in this long, full-width Voigt assessment table.
 .o_voigt_assessment_list {
+    // Odoo's column-width hook sets inline widths on the <th> elements (54px
+    // for open and 12px for delete). Override those header widths as well as
+    // the body cells; styling only <td> does not affect the fixed table grid.
+    .o_list_open_form_view,
     .o_list_record_open_form_view {
-        width: 7rem !important;
-        min-width: 7rem;
+        width: 7.5rem !important;
+        min-width: 7.5rem !important;
         padding-inline: 0.5rem !important;
         white-space: nowrap;
     }
 
+    .o_list_actions_header,
     .o_list_record_remove {
-        width: 2.5rem !important;
-        min-width: 2.5rem;
-        padding-inline-start: 0.5rem !important;
+        width: 2.75rem !important;
+        min-width: 2.75rem !important;
+        padding-inline: 0.5rem !important;
     }
 }
