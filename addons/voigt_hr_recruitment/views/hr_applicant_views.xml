@@ -34,7 +34,8 @@
                         Antes de avançar, selecione “Aderência à Matriz de Competências” no cabeçalho. Em “Exceção em análise”, registre a justificativa na aba Nota. Para “Pendente” ou “Não atende aos requisitos avaliados”, use “Encerrar e enviar ao banco de talentos”.
                     </div>
                     <separator string="Avaliações do processo seletivo" />
-                    <field name="voigt_assessment_ids" nolabel="1">
+                    <field name="voigt_assessment_ids" nolabel="1"
+                        context="{'default_assessment_type': stage_id.voigt_gate == 'technical' and 'technical' or stage_id.voigt_gate == 'director' and 'director' or stage_id.voigt_gate == 'psychological' and 'psychological' or 'hr'}">
                         <list editable="bottom">
                             <field name="assessment_type" width="[150px]" class="o_list_text" />
                             <field name="assessor_id" width="[150px]" class="o_list_text" />

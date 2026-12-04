@@ -61,6 +61,35 @@ class TestVoigtRecruitment(BaseCommon):
                 'salary_reference': 'Faixa vigente', 'replacement_for': False,
             })
 
+    def test_inline_assessment_without_type_defaults_from_candidate_stage_and_can_open(self):
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - avaliação inline', 'job_id': self.job.id,
+            'stage_id': self.screening_stage.id,
+        })
+
+        # An inline row can be opened before the user has selected its type. The
+        # server infers the stage's evaluation type so the parent save can complete.
+        assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id,
+        })
+
+        self.assertEqual(assessment.assessment_type, 'hr')
+        self.assertEqual(assessment.applicant_id, applicant)
+        self.assertEqual(assessment.action_open_form()['res_id'], assessment.id)
+
+        technical_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Entrevista técnica - Teste', 'sequence': 60,
+            'voigt_gate': 'technical',
+        })
+        technical_applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidato - avaliação técnica inline', 'job_id': self.job.id,
+            'stage_id': technical_stage.id,
+        })
+        technical_assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': technical_applicant.id,
+        })
+        self.assertEqual(technical_assessment.assessment_type, 'technical')
+
     def test_candidate_interview_summaries_follow_latest_assessments_and_are_readonly(self):
         administrator = self.env.ref('base.user_admin')
         applicant = self.env['hr.applicant'].create({
@@ -1549,6 +1578,10 @@ class TestVoigtRecruitment(BaseCommon):
         assessment_field = page.xpath('./field[@name="voigt_assessment_ids"]')
         self.assertEqual(len(assessment_field), 1)
         self.assertLess(page.index(title[0]), page.index(assessment_field[0]))
+        field_context = assessment_field[0].get('context')
+        self.assertIn('default_assessment_type', field_context)
+        self.assertIn("stage_id.voigt_gate == 'technical'", field_context)
+        self.assertIn("'psychological'", field_context)
         assessment_list = assessment_field[0].xpath('./list')[0]
         self.assertEqual(assessment_list.get('editable'), 'bottom')
         self.assertEqual(assessment_field[0].get('nolabel'), '1')

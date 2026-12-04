@@ -72,7 +72,21 @@ class VoigtApplicantAssessment(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        assessment_type_by_gate = {
+            'screening': 'hr',
+            'technical': 'technical',
+            'director': 'director',
+            'psychological': 'psychological',
+        }
         for vals in vals_list:
+            # Inline one2many rows are still virtual until the parent form is saved.
+            # Give them a useful stage-based type so the standard "Abrir" action can
+            # save the parent and open the complete assessment form on its first click.
+            if not vals.get('assessment_type') and vals.get('applicant_id'):
+                applicant = self.env['hr.applicant'].browse(vals['applicant_id'])
+                vals['assessment_type'] = assessment_type_by_gate.get(
+                    applicant.stage_id.voigt_gate, 'hr',
+                )
             if vals.get('result', 'pending') != 'pending':
                 raise ValidationError(self.env._('Assessments must start as pending. Use an assessment action to record a decision.'))
             if vals.get('assessment_datetime'):
