@@ -23,6 +23,20 @@ class HrApplicant(models.Model):
         ], string='Entrevista técnica', compute='_compute_voigt_interview_results',
         compute_sudo=True, readonly=True,
     )
+    voigt_qae_result = fields.Selection(
+        selection=[
+            ('pending', 'Pendente'), ('approved', 'Apto'), ('rejected', 'Inapto'),
+            ('conditional', 'Condicional em análise'),
+        ], string='Resultado QAE (RQ 079 / RQ 081)', compute='_compute_voigt_qae_result',
+        compute_sudo=True, readonly=True,
+    )
+    voigt_document_result = fields.Selection(
+        selection=[
+            ('not_started', 'Não iniciada'), ('pending', 'Pendente'),
+            ('partial', 'Parcial'), ('completed', 'Concluída'),
+        ], string='Conferência documental (RQ 052)', compute='_compute_voigt_document_result',
+        readonly=True,
+    )
     voigt_document_ids = fields.One2many('voigt.applicant.document', 'applicant_id', string='Checklist admissional')
     voigt_onboarding_ids = fields.One2many('voigt.onboarding', 'applicant_id', string='Integração')
     voigt_competency_ids = fields.One2many(
@@ -71,6 +85,43 @@ class HrApplicant(models.Model):
             applicant.voigt_technical_interview_result = latest_by_applicant_and_type.get(
                 (applicant.id, 'technical'), False,
             )
+
+    @api.depends(
+        'voigt_assessment_ids.assessment_type', 'voigt_assessment_ids.result',
+        'voigt_assessment_ids.assessment_date', 'voigt_assessment_ids.assessment_datetime',
+    )
+    def _compute_voigt_qae_result(self):
+        assessments = self.env['voigt.applicant.assessment'].sudo().search_fetch(
+            [
+                ('applicant_id', 'in', self.ids),
+                ('assessment_type', 'in', ['qae_01', 'qae_02']),
+            ],
+            ['applicant_id', 'result', 'assessment_date', 'assessment_datetime'],
+            order='assessment_date desc, id desc',
+        )
+        latest_by_applicant = {}
+        for assessment in assessments:
+            latest_by_applicant.setdefault(assessment.applicant_id.id, assessment.result)
+        for applicant in self:
+            applicant.voigt_qae_result = latest_by_applicant.get(applicant.id, False)
+
+    @api.depends('voigt_document_ids.state', 'voigt_document_ids.required')
+    def _compute_voigt_document_result(self):
+        for applicant in self:
+            required_documents = applicant.voigt_document_ids.filtered('required')
+            if not required_documents:
+                applicant.voigt_document_result = False
+                continue
+            states = required_documents.mapped('state')
+            if all(state in ('verified', 'waived') for state in states):
+                result = 'completed'
+            elif all(state == 'not_requested' for state in states):
+                result = 'not_started'
+            elif any(state in ('received', 'verified', 'waived') for state in states):
+                result = 'partial'
+            else:
+                result = 'pending'
+            applicant.voigt_document_result = result
 
     @api.model
     def _voigt_normalize_matrix_text(self, value):

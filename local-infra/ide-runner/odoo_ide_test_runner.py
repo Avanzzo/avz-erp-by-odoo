@@ -26,6 +26,8 @@ TEST_DATABASE = "voigt_ide_tests"
 MINIMUM_PYTHON = (3, 12)
 INITIAL_LD_LIBRARY_PATH = os.environ.get("LD_LIBRARY_PATH", "")
 TEST_MODULE = os.environ.get("ODOO_IDE_TEST_MODULE", "").strip()
+WEBSOCKET_CLIENT_VERSION = "1.9.2"
+TEST_ONLY_PYTHON_DIR = INFRA / ".local" / "python-test-deps" / f"websocket-client-{WEBSOCKET_CLIENT_VERSION}"
 
 
 def selected_test_tag() -> str:
@@ -165,6 +167,48 @@ def restart_with_native_loader_path(native_prefix: pathlib.Path) -> None:
         return
 
     os.execve(sys.executable, [sys.executable, *sys.argv], os.environ)
+
+
+def ensure_test_websocket_client() -> None:
+    """Install websocket-client in a test-only local target and expose it to Odoo.
+
+    The application runner and shared project virtualenv do not see this package.
+
+    Raises:
+        RuntimeError: If pip cannot install the pinned package in the private target.
+    """
+    installed_version = next(
+        (
+            distribution.version
+            for distribution in importlib.metadata.distributions(path=[str(TEST_ONLY_PYTHON_DIR)])
+            if (distribution.metadata.get("Name") or "").lower().replace("_", "-") == "websocket-client"
+        ),
+        None,
+    )
+
+    if installed_version != WEBSOCKET_CLIENT_VERSION:
+        TEST_ONLY_PYTHON_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+        install = subprocess.run(
+            [
+                sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
+                "--no-deps", "--upgrade", "--target", str(TEST_ONLY_PYTHON_DIR),
+                f"websocket-client=={WEBSOCKET_CLIENT_VERSION}",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if install.returncode:
+            details = install.stderr.strip() or install.stdout.strip()
+            details = "\n".join(details.splitlines()[-80:])
+            raise RuntimeError(
+                "não foi possível preparar websocket-client no diretório privado dos testes.\n"
+                f"{details or f'pip terminou com código {install.returncode}'}"
+            )
+
+    if str(TEST_ONLY_PYTHON_DIR) not in sys.path:
+        sys.path.insert(0, str(TEST_ONLY_PYTHON_DIR))
 
 
 def prepare_runtime() -> dict[str, str]:
@@ -368,6 +412,7 @@ def main() -> None:
 
         test_tag = selected_test_tag()
         test_scope = f"do módulo {TEST_MODULE}" if TEST_MODULE else "padrão do Odoo"
+        ensure_test_websocket_client()
         print(
             f"Executando testes {test_scope} no banco temporário {TEST_DATABASE}; "
             "a suíte será removida ao encerrar.",

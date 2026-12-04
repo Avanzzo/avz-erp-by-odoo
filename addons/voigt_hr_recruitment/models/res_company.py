@@ -12,6 +12,10 @@ class ResCompany(models.Model):
     _VOIGT_MATRIX_ADHERENCE_PROPERTY_LABELS = {
         'aderencia a matriz de competencias', 'adesao a matriz de competencias',
     }
+    _VOIGT_COMPUTED_APPLICANT_RESULT_PROPERTY_LABELS = {
+        'resultado qae (rq 079 / rq 081)',
+        'conferencia documental (rq 052)',
+    }
 
     @api.model
     def _voigt_normalize_property_label(self, value):
@@ -32,6 +36,12 @@ class ResCompany(models.Model):
                     and item.get('type') == 'selection' and not item.get('hidden')):
                 # The addon renders this property through a labeled Selection field so
                 # users get a clear, consistently interactive control in the form.
+                item['hidden'] = True
+                changed = True
+            if (label in self._VOIGT_COMPUTED_APPLICANT_RESULT_PROPERTY_LABELS
+                    and not item.get('hidden')):
+                # These summaries are now read-only fields computed from their
+                # assessment/checklist records; keep old property data intact.
                 item['hidden'] = True
                 changed = True
             result.append(item)

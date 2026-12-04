@@ -111,14 +111,76 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(summary_group.get('col'), '2')
         self.assertEqual(
             summary_group.xpath('./field/@name'),
-            ['voigt_hr_interview_result', 'voigt_technical_interview_result'],
+            [
+                'voigt_matrix_adherence', 'voigt_hr_interview_result',
+                'voigt_technical_interview_result', 'voigt_qae_result',
+                'voigt_document_result',
+            ],
         )
+        for field_name in (
+            'voigt_hr_interview_result', 'voigt_technical_interview_result',
+            'voigt_qae_result', 'voigt_document_result',
+        ):
+            self.assertEqual(
+                summary_group.xpath(f"./field[@name='{field_name}']/@readonly"), ['1'],
+            )
+        self.assertFalse(summary_group.xpath("./field[@name='voigt_matrix_adherence'][@readonly='1']"))
+
+    def test_qae_summary_follows_assessments_and_is_readonly(self):
+        administrator = self.env.ref('base.user_admin')
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - resumo QAE', 'job_id': self.job.id,
+        })
+        self.assertFalse(applicant.voigt_qae_result)
+
+        qae = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id, 'assessment_type': 'qae_01',
+            'assessor_id': administrator.id,
+            'score': 80,
+        })
+        self.assertEqual(applicant.voigt_qae_result, 'pending')
+        qae.action_evaluate()
+        self.assertEqual(applicant.voigt_qae_result, 'approved')
+
+        newer_qae = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id, 'assessment_type': 'qae_02',
+            'assessor_id': administrator.id,
+            'assessment_date': fields.Date.add(fields.Date.context_today(self), days=1),
+            'score': 40,
+        })
+        self.assertEqual(applicant.voigt_qae_result, 'pending')
+        newer_qae.action_evaluate()
+        self.assertEqual(applicant.voigt_qae_result, 'rejected')
+
+    def test_admission_document_summary_follows_required_checklist_state(self):
+        administrator = self.env.ref('base.user_admin')
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - resumo documental', 'job_id': self.job.id,
+        })
+        required_documents = applicant.voigt_document_ids.filtered('required')
+        self.assertTrue(required_documents)
+        self.assertEqual(applicant.voigt_document_result, 'not_started')
+
+        required_documents.write({'state': 'requested'})
+        self.assertEqual(applicant.voigt_document_result, 'pending')
+        required_documents[0].with_user(administrator).action_mark_received()
+        self.assertEqual(applicant.voigt_document_result, 'partial')
+        required_documents[0].with_user(administrator).action_verify()
+        self.assertEqual(applicant.voigt_document_result, 'partial')
+
+        remaining_documents = required_documents[1:]
+        remaining_documents.write({'state': 'requested'})
+        remaining_documents.with_user(administrator).action_mark_received()
+        remaining_documents.with_user(administrator).action_verify()
+        self.assertEqual(applicant.voigt_document_result, 'completed')
 
     def test_managed_interview_result_properties_are_hidden_but_other_properties_remain(self):
         definitions = [
             {'name': 'test_hr_interview_result', 'string': 'Entrevista RH', 'type': 'char'},
             {'name': 'test_technical_interview_result', 'string': 'Entrevista técnica', 'type': 'char'},
             {'name': 'test_matrix_adherence', 'string': 'Adesão à Matriz de Competências', 'type': 'char'},
+            {'name': 'test_qae_result', 'string': 'Resultado QAE (RQ 079 / RQ 081)', 'type': 'selection'},
+            {'name': 'test_document_result', 'string': 'Conferência documental (RQ 052)', 'type': 'selection'},
         ]
         self.company.sudo().write({'applicant_properties_definition': definitions})
         definitions_by_name = {
@@ -127,6 +189,8 @@ class TestVoigtRecruitment(BaseCommon):
         }
         self.assertTrue(definitions_by_name['test_hr_interview_result']['hidden'])
         self.assertTrue(definitions_by_name['test_technical_interview_result']['hidden'])
+        self.assertTrue(definitions_by_name['test_qae_result']['hidden'])
+        self.assertTrue(definitions_by_name['test_document_result']['hidden'])
         self.assertFalse(definitions_by_name['test_matrix_adherence'].get('hidden', False))
 
     def _configure_matrix_adherence(self):
@@ -235,7 +299,7 @@ class TestVoigtRecruitment(BaseCommon):
             view_type='form',
         )
         root = etree.fromstring(view['arch'].encode())
-        group = root.xpath("//group[@name='voigt_matrix_adherence_group']")
+        group = root.xpath("//group[@name='voigt_interview_results']")
         self.assertEqual(len(group), 1)
         field_node = group[0].xpath("./field[@name='voigt_matrix_adherence']")
         self.assertEqual(len(field_node), 1)
