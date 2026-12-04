@@ -45,7 +45,7 @@ class HrApplicant(models.Model):
         ('does_not_meet', 'Não atende aos requisitos avaliados'),
         ('exception', 'Exceção em análise'),
     ], string='Aderência à Matriz de Competências', compute='_compute_voigt_matrix_adherence',
-        compute_sudo=True, readonly=True)
+        inverse='_inverse_voigt_matrix_adherence', compute_sudo=True)
 
     @api.depends(
         'voigt_assessment_ids.assessment_type', 'voigt_assessment_ids.result',
@@ -159,6 +159,33 @@ class HrApplicant(models.Model):
     def _compute_voigt_matrix_adherence(self):
         for applicant in self:
             applicant.voigt_matrix_adherence = applicant._voigt_matrix_adherence_decision()
+
+    def _inverse_voigt_matrix_adherence(self):
+        """Persist the explicit form choice in the company's dynamic property."""
+        display_labels = {
+            'pending': 'pendente',
+            'meets': 'atende aos requisitos avaliados',
+            'does_not_meet': 'nao atende aos requisitos avaliados',
+            'exception': 'excecao em analise',
+        }
+        for applicant in self:
+            definition = applicant._voigt_matrix_property_definition()
+            if not definition or definition.get('type') != 'selection':
+                raise UserError(applicant.env._(
+                    'Configure a propriedade de seleção “Aderência à Matriz de Competências” para esta empresa.'
+                ))
+            label = display_labels.get(applicant.voigt_matrix_adherence)
+            option = next((
+                item for item in (definition.get('selection') or [])
+                if applicant._voigt_normalize_matrix_text(item[1]) == label
+            ), False)
+            if not option:
+                raise UserError(applicant.env._(
+                    'A opção selecionada não está configurada na propriedade de aderência à matriz.'
+                ))
+            properties = dict(applicant.applicant_properties or {})
+            properties[definition['name']] = option[0]
+            applicant.applicant_properties = properties
 
     def _check_voigt_matrix_adherence(self):
         self.ensure_one()

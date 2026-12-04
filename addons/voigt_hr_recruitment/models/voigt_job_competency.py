@@ -6,7 +6,7 @@ class VoigtJobCompetencyTemplate(models.Model):
     _description = 'Modelo de competência por perfil Voigt'
     _order = 'profile, category, sequence, id'
 
-    name = fields.Char(required=True, translate=True)
+    name = fields.Char(string='Nome', required=True, translate=True)
     sequence = fields.Integer(default=10)
     profile = fields.Selection([
         ('administrative', 'Administrativo'), ('production_rebarbacao', 'Auxiliar de Produção - Rebarbação'),
@@ -16,7 +16,7 @@ class VoigtJobCompetencyTemplate(models.Model):
     category = fields.Selection([
         ('technical', 'Conhecimento técnico'), ('experience', 'Experiência'),
         ('behavioral', 'Habilidade ou atitude'), ('safety', 'Segurança'), ('education', 'Escolaridade'),
-    ], required=True, default='technical')
+    ], string='Categoria', required=True, default='technical')
     description = fields.Text(translate=True)
     expected_level = fields.Char(string='Nível esperado', translate=True)
     source_reference = fields.Char(string='Documento de referência', required=True)
@@ -34,8 +34,8 @@ class VoigtJobCompetency(models.Model):
     category = fields.Selection([
         ('technical', 'Conhecimento técnico'), ('experience', 'Experiência'),
         ('behavioral', 'Habilidade ou atitude'), ('safety', 'Segurança'), ('education', 'Escolaridade'),
-    ], required=True, default='technical')
-    name = fields.Char(required=True, translate=True)
+    ], string='Categoria', required=True, default='technical')
+    name = fields.Char(string='Nome', required=True, translate=True)
     description = fields.Text(translate=True)
     expected_level = fields.Char(string='Nível esperado', translate=True)
     source_reference = fields.Char(string='Documento de referência', required=True)

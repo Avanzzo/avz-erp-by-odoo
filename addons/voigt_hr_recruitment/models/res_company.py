@@ -1,3 +1,5 @@
+import unicodedata
+
 from odoo import api, models
 
 
@@ -7,6 +9,14 @@ class ResCompany(models.Model):
     _VOIGT_INTERVIEW_RESULT_PROPERTY_LABELS = {
         'entrevista rh', 'entrevista técnica', 'entrevista tecnica',
     }
+    _VOIGT_MATRIX_ADHERENCE_PROPERTY_LABELS = {
+        'aderencia a matriz de competencias', 'adesao a matriz de competencias',
+    }
+
+    @api.model
+    def _voigt_normalize_property_label(self, value):
+        value = unicodedata.normalize('NFKD', value or '')
+        return ''.join(char for char in value if not unicodedata.combining(char)).casefold().strip()
 
     @api.model
     def _voigt_hide_managed_applicant_properties(self, definitions):
@@ -14,8 +24,14 @@ class ResCompany(models.Model):
         result = []
         for definition in definitions or []:
             item = dict(definition)
-            label = (item.get('string') or '').strip().casefold()
+            label = self._voigt_normalize_property_label(item.get('string'))
             if label in self._VOIGT_INTERVIEW_RESULT_PROPERTY_LABELS and not item.get('hidden'):
+                item['hidden'] = True
+                changed = True
+            if (label in self._VOIGT_MATRIX_ADHERENCE_PROPERTY_LABELS
+                    and item.get('type') == 'selection' and not item.get('hidden')):
+                # The addon renders this property through a labeled Selection field so
+                # users get a clear, consistently interactive control in the form.
                 item['hidden'] = True
                 changed = True
             result.append(item)

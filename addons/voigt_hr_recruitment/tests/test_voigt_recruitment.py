@@ -169,6 +169,20 @@ class TestVoigtRecruitment(BaseCommon):
             applicant.write({'stage_id': next_stage.id})
         self.assertEqual(applicant.stage_id, current_stage)
 
+    def test_matrix_adherence_can_be_corrected_after_blocked_stage_attempt(self):
+        property_name, current_stage, next_stage = self._configure_matrix_adherence()
+        applicant = self._create_matrix_applicant(property_name, current_stage)
+
+        with self.assertRaisesRegex(UserError, 'Preencha “Aderência à Matriz de Competências”'):
+            applicant.write({'stage_id': next_stage.id})
+
+        self.assertEqual(applicant.stage_id, current_stage)
+        self.assertFalse(applicant.applicant_properties.get(property_name))
+        applicant.write({'voigt_matrix_adherence': 'meets'})
+        self.assertEqual(applicant.voigt_matrix_adherence, 'meets')
+        applicant.write({'stage_id': next_stage.id})
+        self.assertEqual(applicant.stage_id, next_stage)
+
     def test_matrix_adherence_allows_qualified_decision(self):
         property_name, current_stage, next_stage = self._configure_matrix_adherence()
         applicant = self._create_matrix_applicant(property_name, current_stage, 'meets')
@@ -213,6 +227,79 @@ class TestVoigtRecruitment(BaseCommon):
         property_name, current_stage, _next_stage = self._configure_matrix_adherence()
         applicant = self._create_matrix_applicant(property_name, current_stage, 'meets')
         self.assertEqual(applicant.voigt_matrix_adherence, 'meets')
+
+    def test_matrix_adherence_form_control_is_visible_and_writes_company_property(self):
+        property_name, current_stage, _next_stage = self._configure_matrix_adherence()
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        group = root.xpath("//group[@name='voigt_matrix_adherence_group']")
+        self.assertEqual(len(group), 1)
+        field_node = group[0].xpath("./field[@name='voigt_matrix_adherence']")
+        self.assertEqual(len(field_node), 1)
+        self.assertEqual(field_node[0].get('widget'), 'voigt_matrix_adherence')
+        self.assertEqual(len(root.xpath("//field[@name='voigt_matrix_adherence']")), 1)
+        self.assertNotEqual(field_node[0].get('readonly'), '1')
+        field_metadata = self.env['hr.applicant'].fields_get(['voigt_matrix_adherence'])['voigt_matrix_adherence']
+        self.assertEqual(field_metadata['string'], 'Aderência à Matriz de Competências')
+        self.assertEqual(field_metadata['selection'], (
+            ('pending', 'Pendente'),
+            ('meets', 'Atende aos requisitos avaliados'),
+            ('does_not_meet', 'Não atende aos requisitos avaliados'),
+            ('exception', 'Exceção em análise'),
+        ))
+
+        applicant = self._create_matrix_applicant(property_name, current_stage)
+        applicant.voigt_matrix_adherence = 'exception'
+        self.assertEqual(applicant.applicant_properties[property_name], 'exception')
+        self.assertEqual(applicant.voigt_matrix_adherence, 'exception')
+
+    def test_selection_matrix_property_is_hidden_from_generic_properties_widget(self):
+        property_name, current_stage, _next_stage = self._configure_matrix_adherence()
+        definitions = {item['name']: item for item in self.company.sudo().applicant_properties_definition}
+        self.assertTrue(definitions[property_name]['hidden'])
+        applicant = self._create_matrix_applicant(property_name, current_stage)
+        applicant.voigt_matrix_adherence = 'does_not_meet'
+        self.assertEqual(applicant._voigt_matrix_property_value()[1][1], 'Não atende aos requisitos avaliados')
+
+    def test_matrix_adherence_reopens_and_roundtrips_opaque_options_without_losing_other_properties(self):
+        property_name = 'voigt_matrix_adherence_opaque'
+        unrelated_name = 'voigt_matrix_unrelated'
+        option_keys = {
+            'pending': 'choice_101',
+            'meets': 'choice_205',
+            'does_not_meet': 'choice_309',
+            'exception': 'choice_407',
+        }
+        labels = {
+            'pending': 'Pendente',
+            'meets': 'Atende aos requisitos avaliados',
+            'does_not_meet': 'Não atende aos requisitos avaliados',
+            'exception': 'Exceção em análise',
+        }
+        self.company.sudo().write({'applicant_properties_definition': [
+            {
+                'name': property_name, 'string': 'Aderência à Matriz de Competências', 'type': 'selection',
+                'selection': [[key, labels[value]] for value, key in option_keys.items()],
+            },
+            {'name': unrelated_name, 'string': 'Outra propriedade de teste', 'type': 'char'},
+        ]})
+        stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Triagem - opções opacas', 'sequence': 100, 'voigt_gate': 'matrix',
+        })
+        applicant = self._create_matrix_applicant(property_name, stage)
+        applicant.write({'applicant_properties': {unrelated_name: 'Valor preservado'}})
+
+        for decision, option_key in option_keys.items():
+            with self.subTest(decision=decision):
+                applicant.write({'voigt_matrix_adherence': decision})
+                applicant.invalidate_recordset(['applicant_properties', 'voigt_matrix_adherence'])
+                self.assertEqual(applicant.applicant_properties[property_name], option_key)
+                self.assertEqual(applicant.applicant_properties[unrelated_name], 'Valor preservado')
+                self.assertEqual(applicant.voigt_matrix_adherence, decision)
+                self.assertEqual(applicant._voigt_matrix_property_value()[1][1], labels[decision])
 
     def _create_job_without_competency_matrix(self):
         return self.env['hr.job'].create({
@@ -1336,6 +1423,19 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertTrue(recruiter_root.xpath("//page[@name='voigt_competency_matrix']//field[@name='job_id']"))
         recruiter_page_names = [page.get('name') for page in recruiter_root.xpath('//notebook/page')]
         self.assertLess(recruiter_page_names.index('application_details'), recruiter_page_names.index('application_note'))
+
+    def test_competency_matrix_column_labels_are_clear_in_portuguese(self):
+        expected_labels = {
+            'category': 'Categoria',
+            'name': 'Nome',
+            'expected_level': 'Nível esperado',
+            'source_reference': 'Documento de referência',
+        }
+        for model_name in ('voigt.job.competency', 'voigt.job.competency.template'):
+            metadata = self.env[model_name].fields_get(list(expected_labels))
+            with self.subTest(model=model_name):
+                for field_name, expected_label in expected_labels.items():
+                    self.assertEqual(metadata[field_name]['string'], expected_label)
 
     def test_stage_gate_error_is_translated_to_brazilian_portuguese(self):
         admission_stage = self.env['hr.recruitment.stage'].create({

@@ -1,0 +1,86 @@
+import { expect, test, waitFor } from "@odoo/hoot";
+import { mailModels } from "@mail/../tests/mail_test_helpers";
+import { click } from "@odoo/hoot-dom";
+import {
+    defineModels,
+    fields,
+    models,
+    mountView,
+} from "@web/../tests/web_test_helpers";
+import { VoigtApplicantStageStatusBar } from "../src/js/voigt_applicant_stage_statusbar";
+
+class Candidate extends models.Model {
+    name = fields.Char();
+    stage_id = fields.Many2one({ relation: "stage" });
+    voigt_matrix_adherence = fields.Selection({
+        selection: [
+            ["pending", "Pendente"],
+            ["meets", "Atende aos requisitos avaliados"],
+            ["does_not_meet", "Não atende aos requisitos avaliados"],
+            ["exception", "Exceção em análise"],
+        ],
+    });
+
+    _records = [{ id: 1, name: "Candidatura de teste", stage_id: 1, voigt_matrix_adherence: false }];
+}
+
+class Stage extends models.Model {
+    name = fields.Char();
+    sequence = fields.Integer();
+    _records = [
+        { id: 1, name: "Novo / triagem", sequence: 1 },
+        { id: 2, name: "Entrevista RH", sequence: 2 },
+    ];
+}
+
+defineModels({ ...mailModels, Candidate, Stage });
+
+test("a rejected stage gate restores the previous stage and keeps the form editable", async () => {
+    const previousStage = { id: 1, display_name: "Novo / triagem" };
+    const gateError = new Error("Preencha a aderência antes de avançar.");
+    const record = {
+        fields: { stage_id: { type: "many2one" } },
+        data: { stage_id: previousStage, voigt_matrix_adherence: false },
+        dirty: true,
+        async update(changes) {
+            Object.assign(this.data, changes);
+        },
+        async save() {
+            throw gateError;
+        },
+    };
+    const field = Object.create(VoigtApplicantStageStatusBar.prototype);
+    field.props = { name: "stage_id", record };
+
+    let rejectedError;
+    try {
+        await field.selectItem({ value: 2, label: "Entrevista RH" });
+    } catch (error) {
+        rejectedError = error;
+    }
+
+    expect(rejectedError).toBe(gateError);
+    expect(record.data.stage_id).toEqual(previousStage);
+    expect(record.data.voigt_matrix_adherence).toBe(false);
+    await record.update({ voigt_matrix_adherence: "meets" });
+    expect(record.data.voigt_matrix_adherence).toBe("meets");
+});
+
+test("an empty matrix decision opens its choices on the first click", async () => {
+    await mountView({
+        type: "form",
+        resModel: "candidate",
+        resId: 1,
+        arch: /* xml */ `
+            <form>
+                <field name="voigt_matrix_adherence" widget="voigt_matrix_adherence" />
+            </form>
+        `,
+    });
+
+    await click(".o_field_widget[name='voigt_matrix_adherence'] .o_select_menu_toggler");
+    await waitFor(".o_field_selection_menu");
+    expect(".o_field_selection_menu").toHaveText(
+        "Pendente\nAtende aos requisitos avaliados\nNão atende aos requisitos avaliados\nExceção em análise"
+    );
+});

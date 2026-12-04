@@ -6,7 +6,6 @@
         <field name="arch" type="xml">
             <xpath expr="//header/button[@name='archive_applicant']" position="before">
                 <field name="voigt_offer_decision" invisible="1" />
-                <field name="voigt_matrix_adherence" invisible="1" />
                 <button name="action_voigt_open_matrix_outcome_closure" type="object" string="Encerrar e enviar ao banco de talentos"
                     groups="voigt_hr_recruitment.group_voigt_recruitment_manager"
                     invisible="not active or employee_id or voigt_matrix_adherence not in ['pending', 'does_not_meet']" />
@@ -124,6 +123,9 @@
                 <group string="Resultados das entrevistas" name="voigt_interview_results" col="2">
                     <field name="voigt_hr_interview_result" readonly="1" />
                     <field name="voigt_technical_interview_result" readonly="1" />
+                </group>
+                <group name="voigt_matrix_adherence_group" col="2">
+                    <field name="voigt_matrix_adherence" widget="voigt_matrix_adherence" />
                 </group>
             </xpath>
             <xpath expr="//notebook/page[@name='application_note']" position="before">
