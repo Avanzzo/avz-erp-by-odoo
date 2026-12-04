@@ -19,11 +19,22 @@ export class VoigtApplicantStageStatusBar extends RottingStatusBarDurationField 
             }
         } catch (error) {
             // A rejected gate leaves the optimistic stage value in the client record.
-            // Restore only the statusbar field so the user can correct the gate without
-            // seeing a false destination stage or losing other unsaved form changes.
+            // Restore the prior stage, then save that rollback. This clears the dirty
+            // state left by the optimistic statusbar update without requiring a second
+            // click on the form's save/discard controls. Other edits submitted with the
+            // attempted transition are retained and saved with the restored stage.
             const currentStage = record.data[name];
-            if (currentStage?.id !== previousStage?.id) {
-                await record.update({ [name]: previousStage || false });
+            try {
+                if (currentStage?.id !== previousStage?.id) {
+                    await record.update({ [name]: previousStage || false });
+                }
+                if (record.dirty) {
+                    await record.save();
+                }
+            } catch {
+                // Keep the original gate error visible. If the rollback save itself
+                // cannot complete (for example, a network interruption), Odoo keeps
+                // the record dirty so the user can retry saving it.
             }
             throw error;
         }

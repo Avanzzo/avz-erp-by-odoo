@@ -42,15 +42,22 @@ defineModels({ ...mailModels, Candidate, Stage });
 test("a rejected stage gate restores the previous stage and keeps the form editable", async () => {
     const previousStage = { id: 1, display_name: "Novo / triagem" };
     const gateError = new Error("Preencha a aderência antes de avançar.");
+    let saveCount = 0;
     const record = {
         fields: { stage_id: { type: "many2one" } },
         data: { stage_id: previousStage, voigt_matrix_adherence: false },
         dirty: true,
         async update(changes) {
             Object.assign(this.data, changes);
+            this.dirty = true;
         },
         async save() {
-            throw gateError;
+            saveCount++;
+            if (saveCount === 1) {
+                this.data.stage_id = { id: 2, display_name: "Entrevista RH" };
+                throw gateError;
+            }
+            this.dirty = false;
         },
     };
     const field = Object.create(VoigtApplicantStageStatusBar.prototype);
@@ -65,9 +72,49 @@ test("a rejected stage gate restores the previous stage and keeps the form edita
 
     expect(rejectedError).toBe(gateError);
     expect(record.data.stage_id).toEqual(previousStage);
+    expect(record.dirty).toBe(false);
+    expect(saveCount).toBe(2);
     expect(record.data.voigt_matrix_adherence).toBe(false);
     await record.update({ voigt_matrix_adherence: "meets" });
     expect(record.data.voigt_matrix_adherence).toBe("meets");
+});
+
+test("a failed rollback save does not replace the original stage gate error", async () => {
+    const previousStage = { id: 1, display_name: "Novo / triagem" };
+    const gateError = new Error("A avaliação de RH ainda não foi aprovada.");
+    const rollbackError = new Error("Conexão indisponível.");
+    let saveCount = 0;
+    const record = {
+        fields: { stage_id: { type: "many2one" } },
+        data: { stage_id: previousStage },
+        dirty: true,
+        async update(changes) {
+            Object.assign(this.data, changes);
+            this.dirty = true;
+        },
+        async save() {
+            saveCount++;
+            if (saveCount === 1) {
+                this.data.stage_id = { id: 2, display_name: "Entrevista RH" };
+                throw gateError;
+            }
+            throw rollbackError;
+        },
+    };
+    const field = Object.create(VoigtApplicantStageStatusBar.prototype);
+    field.props = { name: "stage_id", record };
+
+    let rejectedError;
+    try {
+        await field.selectItem({ value: 2, label: "Entrevista RH" });
+    } catch (error) {
+        rejectedError = error;
+    }
+
+    expect(rejectedError).toBe(gateError);
+    expect(record.data.stage_id).toEqual(previousStage);
+    expect(record.dirty).toBe(true);
+    expect(saveCount).toBe(2);
 });
 
 test("an empty matrix decision opens its choices on the first click", async () => {
