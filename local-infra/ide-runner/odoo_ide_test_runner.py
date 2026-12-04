@@ -170,12 +170,12 @@ def restart_with_native_loader_path(native_prefix: pathlib.Path) -> None:
 
 
 def ensure_test_websocket_client() -> None:
-    """Install websocket-client in a test-only local target and expose it to Odoo.
+    """Instala websocket-client em um diretório local exclusivo para testes e o disponibiliza ao Odoo.
 
-    The application runner and shared project virtualenv do not see this package.
+    O executor da aplicação e o ambiente virtual compartilhado do projeto não têm acesso a este pacote.
 
-    Raises:
-        RuntimeError: If pip cannot install the pinned package in the private target.
+    Exceções:
+        RuntimeError: Se o pip não conseguir instalar a versão fixada do pacote no diretório privado.
     """
     installed_version = next(
         (

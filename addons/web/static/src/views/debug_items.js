@@ -80,7 +80,7 @@ export function editSearchView({ accessRights, component }) {
     if (!accessRights.canEditView) {
         return null;
     }
-    const { searchViewId } = component.componentProps.info;
+    const searchViewId = component.componentProps?.info?.searchViewId;
     if (searchViewId === undefined) {
         return null;
     }
