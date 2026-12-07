@@ -1,6 +1,6 @@
 {
     'name': 'Voigt Recruitment Process',
-    'version': '20.0.1.1.41',
+    'version': '20.0.1.1.43',
     'category': 'Human Resources/Recruitment',
     'summary': 'Voigt-specific recruitment controls and onboarding',
     'description': 'Voigt recruitment controls, assessments, admission checklist and onboarding.',

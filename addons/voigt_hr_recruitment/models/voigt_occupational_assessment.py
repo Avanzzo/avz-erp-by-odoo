@@ -43,10 +43,10 @@ class VoigtOccupationalAssessment(models.Model):
         return super().write(vals)
 
     def action_mark_fit(self):
-        self._action_record_result('fit')
+        return self._action_record_result('fit')
 
     def action_mark_unfit(self):
-        self._action_record_result('unfit')
+        return self._action_record_result('unfit')
 
     def _action_record_result(self, status):
         is_occupational_health = self.env.user.has_group('voigt_hr_recruitment.group_voigt_occupational_health')
@@ -61,6 +61,23 @@ class VoigtOccupationalAssessment(models.Model):
             })
         applicants = self.sudo().mapped('applicant_id')
         applicants.invalidate_recordset(['voigt_occupational_fitness'])
+        blocked_messages = []
+        if status == 'fit':
+            for applicant in applicants:
+                error = applicant._voigt_advance_to_next_stage('medical')
+                if error and error is not True:
+                    blocked_messages.append(f'{applicant.display_name}: {error}')
+        if blocked_messages:
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'title': self.env._('Aptidão registrada; etapa não avançada'),
+                    'message': '\n'.join(blocked_messages),
+                    'type': 'warning',
+                    'sticky': True,
+                },
+            }
 
     def unlink(self):
         raise UserError(self.env._('Occupational assessment records cannot be deleted.'))

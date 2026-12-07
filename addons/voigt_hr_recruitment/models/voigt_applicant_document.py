@@ -29,13 +29,25 @@ class VoigtApplicantDocument(models.Model):
             for vals in vals_list
         ):
             raise ValidationError(self.env._('Checklist items must start unverified. Use the checklist actions to record verification.'))
-        return super().create(vals_list)
+        documents = super().create(vals_list)
+        documents._voigt_try_advance_applicants_after_request()
+        return documents
 
     def write(self, vals):
         protected_fields = {'verified_by_id', 'verified_at'}
         if protected_fields.intersection(vals) or vals.get('state') in ('verified', 'waived'):
             raise UserError(self.env._('Use the checklist actions to verify or waive an item.'))
-        return super().write(vals)
+        result = super().write(vals)
+        if {'state', 'required'}.intersection(vals):
+            self._voigt_try_advance_applicants_after_request()
+        return result
+
+    def _voigt_try_advance_applicants_after_request(self):
+        applicants = self.mapped('applicant_id').filtered(
+            lambda applicant: applicant.stage_id.voigt_gate == 'admission'
+        )
+        for applicant in applicants:
+            applicant._voigt_advance_after_checklist_request()
 
     @api.constrains('state', 'required', 'waiver_reason')
     def _check_waiver_reason(self):

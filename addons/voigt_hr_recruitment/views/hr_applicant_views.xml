@@ -57,6 +57,22 @@
                             <field name="result" width="[150px]" class="o_list_text" />
                         </list>
                     </field>
+                    <separator string="Aptidão ocupacional" />
+                    <group col="2">
+                        <field name="voigt_occupational_fitness" />
+                        <button name="action_request_occupational_fitness" type="object" string="Solicitar avaliação" invisible="voigt_occupational_fitness == 'pending'" />
+                    </group>
+                    <separator string="Avaliações ocupacionais" />
+                    <group col="1">
+                        <field name="voigt_occupational_assessment_ids" nolabel="1">
+                            <list>
+                                <field name="requested_at" width="[150px]" />
+                                <field name="status" width="[150px]" class="o_list_text" />
+                                <field name="result_by_id" width="[150px]" class="o_list_text" />
+                                <field name="result_at" width="[150px]" />
+                            </list>
+                        </field>
+                    </group>
                     <separator string="Checklist de admissão" />
                     <group col="2">
                         <field name="voigt_checklist_complete" />
@@ -76,22 +92,6 @@
                             <field name="waiver_reason" width="[150px]" class="o_list_text" />
                         </list>
                     </field>
-                    <separator string="Aptidão ocupacional" />
-                    <group col="2">
-                        <field name="voigt_occupational_fitness" />
-                        <button name="action_request_occupational_fitness" type="object" string="Solicitar avaliação" invisible="voigt_occupational_fitness == 'pending'" />
-                    </group>
-                    <separator string="Avaliações ocupacionais" />
-                    <group col="1">
-                        <field name="voigt_occupational_assessment_ids" nolabel="1">
-                            <list>
-                                <field name="requested_at" width="[150px]" />
-                                <field name="status" width="[150px]" class="o_list_text" />
-                                <field name="result_by_id" width="[150px]" class="o_list_text" />
-                                <field name="result_at" width="[150px]" />
-                            </list>
-                        </field>
-                    </group>
                     <separator string="Integração" />
                     <group col="1">
                         <field name="voigt_onboarding_ids" nolabel="1">

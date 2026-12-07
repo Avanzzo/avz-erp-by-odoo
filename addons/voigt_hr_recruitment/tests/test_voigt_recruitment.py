@@ -1007,6 +1007,85 @@ class TestVoigtRecruitment(BaseCommon):
         applicant.write({'stage_id': next_stage.id})
         self.assertEqual(applicant.stage_id, next_stage)
 
+    def test_occupational_fit_advances_from_medical_stage(self):
+        medical_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Exame ocupacional - avanço automático', 'sequence': 300, 'voigt_gate': 'medical',
+        })
+        admission_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Admissão/documentos - avanço automático', 'sequence': 301, 'voigt_gate': 'admission',
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - aptidão automática', 'job_id': self.job.id,
+            'stage_id': medical_stage.id,
+        })
+        applicant.action_request_occupational_fitness()
+        occupational_assessment = applicant.voigt_occupational_assessment_ids
+
+        occupational_assessment.action_mark_fit()
+
+        self.assertEqual(occupational_assessment.status, 'fit')
+        self.assertEqual(applicant.stage_id, admission_stage)
+
+    def test_unfit_occupational_result_does_not_advance_candidate(self):
+        medical_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Exame ocupacional inapto - teste', 'sequence': 310, 'voigt_gate': 'medical',
+        })
+        next_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Após exame inapto - teste', 'sequence': 311,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata inapta - sem avanço', 'job_id': self.job.id,
+            'stage_id': medical_stage.id,
+        })
+        applicant.action_request_occupational_fitness()
+        occupational_assessment = applicant.voigt_occupational_assessment_ids
+
+        occupational_assessment.action_mark_unfit()
+
+        self.assertEqual(occupational_assessment.status, 'unfit')
+        self.assertEqual(applicant.stage_id, medical_stage)
+        with self.assertRaises(UserError):
+            applicant.write({'stage_id': next_stage.id})
+
+    def test_requesting_all_required_documents_advances_to_conference(self):
+        admission_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Admissão/documentos - solicitação automática', 'sequence': 320,
+            'voigt_gate': 'admission',
+        })
+        conference_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Conferência admissional - solicitação automática', 'sequence': 321,
+            'voigt_gate': 'offer',
+        })
+        offer_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Proposta - após conferência automática', 'sequence': 322,
+            'voigt_gate': 'offer_decision',
+        })
+        before_admission = self.env['hr.recruitment.stage'].create({
+            'name': 'Antes da admissão/documentos - solicitação automática', 'sequence': 319,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - checklist automático', 'job_id': self.job.id,
+            'stage_id': before_admission.id,
+        })
+        applicant.write({'stage_id': admission_stage.id})
+        required_documents = applicant.voigt_document_ids.filtered('required')
+        optional_document = applicant.voigt_document_ids.filtered(lambda item: not item.required)[:1]
+        if not optional_document:
+            optional_document = self.env['voigt.applicant.document'].create({
+                'applicant_id': applicant.id, 'name': 'Documento opcional de teste', 'required': False,
+            })
+
+        required_documents[0].write({'state': 'requested'})
+        self.assertEqual(applicant.stage_id, admission_stage)
+        required_documents[1:].write({'state': 'requested'})
+
+        self.assertEqual(applicant.stage_id, conference_stage)
+        self.assertEqual(optional_document.state, 'not_requested')
+        self.assertFalse(applicant.voigt_checklist_complete)
+        with self.assertRaises(UserError):
+            applicant.write({'stage_id': offer_stage.id})
+        self.assertEqual(applicant.stage_id, conference_stage)
+
     def test_approved_assessment_auto_advances_and_respects_director_gate(self):
         director_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Entrevista diretoria - avanço automático',
@@ -1341,17 +1420,16 @@ class TestVoigtRecruitment(BaseCommon):
             applicant.write({'stage_id': conference_stage.id})
         required_documents = applicant.voigt_document_ids.filtered(lambda document: document.required)
         required_documents.write({'state': 'requested'})
+        self.assertEqual(applicant.stage_id, conference_stage)
         required_documents.action_mark_received()
         self.assertTrue(all(document.state == 'received' for document in required_documents))
         self.assertFalse(applicant.voigt_checklist_complete)
         with self.assertRaises(UserError):
-            applicant.write({'stage_id': conference_stage.id})
+            applicant.write({'stage_id': offer_stage.id})
         with self.assertRaises(UserError):
             required_documents[0].write({'state': 'verified'})
         required_documents.action_verify()
-        applicant.write({'stage_id': conference_stage.id})
-        with self.assertRaises(UserError):
-            applicant.write({'stage_id': offer_stage.id})
+        self.assertTrue(applicant.voigt_checklist_complete)
         applicant.action_request_occupational_fitness()
         assessment = applicant.voigt_occupational_assessment_ids[-1]
         health_user = self.env['res.users'].sudo().create({
@@ -1596,7 +1674,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertIn('director', gate_labels)
         self.assertIn('psychological', gate_labels)
         self.assertIn('medical', gate_labels)
-        self.assertEqual(gate_labels['admission'], 'Exige checklist admissional concluído')
+        self.assertEqual(gate_labels['admission'], 'Exige todos os itens obrigatórios do checklist solicitados')
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata para conferir fases', 'job_id': self.job.id,
         })
@@ -1716,7 +1794,7 @@ class TestVoigtRecruitment(BaseCommon):
 
         with self.assertRaisesRegex(
             UserError,
-            'Verifique ou dispense formalmente todos os itens obrigatórios do checklist admissional antes de sair desta etapa\\.',
+            'Solicite todos os itens obrigatórios do checklist admissional antes de sair desta etapa\\.',
         ):
             applicant.with_context(lang='pt_BR').write({'stage_id': next_stage.id})
 
@@ -1744,8 +1822,8 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(
             [section.get('string') for section in page.xpath('./separator')],
             [
-                'Avaliações do processo seletivo', 'Checklist de admissão',
-                'Checklist adicional', 'Aptidão ocupacional', 'Avaliações ocupacionais', 'Integração',
+                'Avaliações do processo seletivo', 'Aptidão ocupacional', 'Avaliações ocupacionais',
+                'Checklist de admissão', 'Checklist adicional', 'Integração',
             ],
         )
         self.assertEqual(

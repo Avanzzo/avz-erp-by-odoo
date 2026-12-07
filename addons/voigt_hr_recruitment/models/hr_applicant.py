@@ -287,6 +287,40 @@ class HrApplicant(models.Model):
                 state in ('verified', 'waived') for state in states
             )
 
+    def _voigt_required_documents_requested(self):
+        self.ensure_one()
+        documents = self.env['voigt.applicant.document'].sudo().search_fetch(
+            [('applicant_id', '=', self.id), ('required', '=', True)], ['state'],
+        )
+        return bool(documents) and all(document.state != 'not_requested' for document in documents)
+
+    def _voigt_advance_to_next_stage(self, expected_gate):
+        self.ensure_one()
+        current_stage = self.stage_id
+        if not current_stage or current_stage.voigt_gate != expected_gate:
+            return False
+        current_order = (current_stage.sequence, current_stage.id)
+        next_stage = self.env['hr.recruitment.stage'].search([
+            ('sequence', '>=', current_stage.sequence),
+        ], order='sequence, id').filtered(lambda stage: (
+            (stage.sequence, stage.id) > current_order
+            and (not stage.job_ids or self.job_id in stage.job_ids)
+        ))[:1]
+        if not next_stage:
+            return False
+        try:
+            with self.env.cr.savepoint():
+                self.write({'stage_id': next_stage.id})
+        except UserError as error:
+            return error
+        return True
+
+    def _voigt_advance_after_checklist_request(self):
+        self.ensure_one()
+        if not self._voigt_required_documents_requested():
+            return False
+        return self._voigt_advance_to_next_stage('admission')
+
     @api.model_create_multi
     def create(self, vals_list):
         if any('voigt_occupational_fitness' in vals for vals in vals_list):
@@ -334,6 +368,11 @@ class HrApplicant(models.Model):
             self._voigt_ensure_empty_matrix_defaults()
         if 'stage_id' in vals:
             self._create_voigt_onboarding_for_hired()
+            applicants_ready_for_document_stage = self.filtered(
+                lambda applicant: applicant.stage_id.voigt_gate == 'admission'
+            )
+            for applicant in applicants_ready_for_document_stage:
+                applicant._voigt_advance_after_checklist_request()
         return result
 
     def _voigt_gates_crossed_before(self, target_stage):
@@ -392,9 +431,9 @@ class HrApplicant(models.Model):
             raise UserError(self.env._(
                 'Registre o resultado Apto da avaliação ocupacional antes de avançar.'
             ))
-        if gate == 'admission' and not self.voigt_checklist_complete:
+        if gate == 'admission' and not self._voigt_required_documents_requested():
             raise UserError(self.env._(
-                'Verify or formally waive all required admission checklist items before leaving this stage.'
+                'Solicite todos os itens obrigatórios do checklist admissional antes de sair desta etapa.'
             ))
         occupational_fitness = self.sudo().voigt_occupational_fitness
         if gate == 'offer' and occupational_fitness != 'fit':

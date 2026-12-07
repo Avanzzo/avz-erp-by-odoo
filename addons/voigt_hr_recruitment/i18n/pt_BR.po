@@ -832,6 +832,10 @@ msgstr ""
 
 #. module: voigt_hr_recruitment
 #: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_recruitment_stage__voigt_gate__admission
+msgid "Exige todos os itens obrigatórios do checklist solicitados"
+msgstr "Exige todos os itens obrigatórios do checklist solicitados"
+
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_recruitment_stage__voigt_gate__admission
 msgid "Exige documentos e aptidão ocupacional"
 msgstr ""
 
