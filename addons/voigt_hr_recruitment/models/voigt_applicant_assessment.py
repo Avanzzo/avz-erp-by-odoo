@@ -185,11 +185,63 @@ class VoigtApplicantAssessment(models.Model):
             super(VoigtApplicantAssessment, assessment).write({'result': result})
 
     def action_mark_approved(self):
+        blocked_messages = []
         for assessment in self:
             assessment._check_assessor()
             if assessment.assessment_type in ('qae_01', 'qae_02'):
                 raise UserError(self.env._('Use the score calculation for QAE assessments.'))
             super(VoigtApplicantAssessment, assessment).write({'result': 'approved'})
+            message = assessment._advance_applicant_after_approval()
+            if message:
+                blocked_messages.append(message)
+        if blocked_messages:
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'title': self.env._('Avaliação aprovada; etapa não avançada'),
+                    'message': '\n'.join(blocked_messages),
+                    'type': 'warning',
+                    'sticky': True,
+                },
+            }
+
+    def _advance_applicant_after_approval(self):
+        """Advance only from the stage gated by this assessment; keep applicant gates intact."""
+        self.ensure_one()
+        gate_by_assessment = {
+            'hr': 'screening',
+            'technical': 'technical',
+            'director': 'director',
+            'psychological': 'psychological',
+        }
+        expected_gate = gate_by_assessment.get(self.assessment_type)
+        applicant = self.applicant_id
+        current_stage = applicant.stage_id
+        if not expected_gate or not current_stage or current_stage.voigt_gate != expected_gate:
+            return False
+
+        current_order = (current_stage.sequence, current_stage.id)
+        next_stage = self.env['hr.recruitment.stage'].search([
+            ('sequence', '>=', current_stage.sequence),
+        ], order='sequence, id').filtered(lambda stage: (
+            (stage.sequence, stage.id) > current_order
+            and (not stage.job_ids or applicant.job_id in stage.job_ids)
+        ))[:1]
+        if not next_stage:
+            return False
+
+        try:
+            # The normal applicant write runs every crossed Voigt gate and the
+            # existing stage-change automations (including onboarding hooks).
+            with self.env.cr.savepoint():
+                applicant.write({'stage_id': next_stage.id})
+        except UserError as error:
+            # Keep the approved assessment even when another gate still requires
+            # work. The savepoint guarantees that a partial stage transition is
+            # rolled back, while the user gets the reason and can complete it.
+            return str(error)
+        return False
 
     def action_mark_rejected(self):
         for assessment in self:

@@ -845,19 +845,18 @@ class TestVoigtRecruitment(BaseCommon):
             'hired_stage': True, 'voigt_gate': 'integration',
         })
 
+        applicant.with_user(administrator).write({'stage_id': hr_stage.id})
         hr_assessment = self.env['voigt.applicant.assessment'].with_user(administrator).create({
             'applicant_id': applicant.id, 'assessment_type': 'hr', 'assessor_id': administrator.id,
         })
         hr_assessment.with_user(administrator).action_mark_approved()
-        applicant.with_user(administrator).write({'stage_id': hr_stage.id})
         technical_assessment = self.env['voigt.applicant.assessment'].with_user(administrator).create({
             'applicant_id': applicant.id, 'assessment_type': 'technical', 'assessor_id': administrator.id,
         })
         technical_assessment.with_user(administrator).action_mark_approved()
-        applicant.with_user(administrator).write({'stage_id': technical_stage.id})
 
         # The admission stage is where documents/fitness are completed; entering it is not gated.
-        applicant.with_user(administrator).write({'stage_id': admission_stage.id})
+        self.assertEqual(applicant.stage_id, admission_stage)
         required_documents = applicant.voigt_document_ids.filtered(lambda item: item.required)
         required_documents.with_user(administrator).write({'state': 'received'})
         required_documents.with_user(administrator).action_verify()
@@ -973,6 +972,7 @@ class TestVoigtRecruitment(BaseCommon):
             assessment.write({'result': 'approved'})
         assessment.action_mark_approved()
         self.assertEqual(assessment.result, 'approved')
+        self.assertEqual(applicant.stage_id, next_stage)
 
         applicant.write({'stage_id': next_stage.id})
         self.assertEqual(applicant.stage_id, next_stage)
@@ -1003,8 +1003,77 @@ class TestVoigtRecruitment(BaseCommon):
             'applicant_id': applicant.id, 'assessment_type': 'technical', 'assessor_id': self.env.user.id,
         })
         assessment.action_mark_approved()
+        self.assertEqual(applicant.stage_id, next_stage)
         applicant.write({'stage_id': next_stage.id})
         self.assertEqual(applicant.stage_id, next_stage)
+
+    def test_approved_assessment_auto_advances_and_respects_director_gate(self):
+        director_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Entrevista diretoria - avanço automático',
+            'sequence': self.screening_stage.sequence + 1, 'voigt_gate': 'director',
+        })
+        next_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Após diretoria - avanço automático', 'sequence': director_stage.sequence + 1,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - avanço automático com gate', 'job_id': self.job.id,
+            'stage_id': director_stage.id,
+        })
+        first = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id, 'assessment_type': 'director', 'assessor_id': self.env.user.id,
+        })
+
+        result = first.action_mark_approved()
+
+        self.assertEqual(first.result, 'approved')
+        self.assertEqual(applicant.stage_id, director_stage)
+        self.assertEqual(result['tag'], 'display_notification')
+        self.assertIn('dois avaliadores diferentes', result['params']['message'])
+
+        second_user = self.env['res.users'].sudo().create({
+            'name': 'Segundo avaliador Voigt', 'login': 'voigt-second-director-assessor',
+            'group_ids': [(6, 0, [
+                self.env.ref('base.group_user').id,
+                self.env.ref('voigt_hr_recruitment.group_voigt_recruitment_manager').id,
+            ])],
+            'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
+        })
+        second = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id, 'assessment_type': 'director', 'assessor_id': second_user.id,
+        })
+        second.with_user(second_user).action_mark_approved()
+
+        self.assertEqual(second.result, 'approved')
+        self.assertEqual(applicant.stage_id, next_stage)
+
+    def test_approved_rh_and_technical_assessments_advance_sequentially(self):
+        technical_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Entrevista técnica - avanço automático',
+            'sequence': self.screening_stage.sequence + 1, 'voigt_gate': 'technical',
+        })
+        after_technical_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Após entrevista técnica - avanço automático',
+            'sequence': technical_stage.sequence + 1,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - avanço RH e técnico', 'job_id': self.job.id,
+            'stage_id': self.screening_stage.id,
+        })
+        hr_assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id, 'assessment_type': 'hr', 'assessor_id': self.env.user.id,
+        })
+
+        hr_assessment.action_mark_approved()
+
+        self.assertEqual(hr_assessment.result, 'approved')
+        self.assertEqual(applicant.stage_id, technical_stage)
+        technical_assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id, 'assessment_type': 'technical', 'assessor_id': self.env.user.id,
+        })
+        technical_assessment.action_mark_approved()
+
+        self.assertEqual(technical_assessment.result, 'approved')
+        self.assertEqual(applicant.stage_id, after_technical_stage)
 
     def test_forward_move_checks_gates_on_intermediate_stages(self):
         before_rh = self.env['hr.recruitment.stage'].create({
