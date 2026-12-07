@@ -459,9 +459,14 @@ class HrApplicant(models.Model):
             ))
 
     def _create_voigt_onboarding_for_hired(self):
-        # Odoo closes the recruitment application at its Hired Stage. The Voigt
-        # offer action creates the employee before moving to the integration stage;
-        # RQ 006 must never precede that employee link or an accepted offer.
+        """Cria o registro de integração RQ 006 para candidaturas contratadas.
+
+        Considera apenas candidaturas na etapa de contratação configurada para
+        integração, com proposta aceita e empregado vinculado. Para evitar
+        duplicidades, consulta os registros de integração existentes e cria
+        somente os que ainda não foram inicializados, usando a data atual do
+        contexto como data de admissão.
+        """
         hired_applicants = self.filtered(lambda applicant: (
             applicant.stage_id.hired_stage
             and applicant.stage_id.voigt_gate == 'integration'
