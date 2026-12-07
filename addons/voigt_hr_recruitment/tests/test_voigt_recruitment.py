@@ -130,6 +130,20 @@ class TestVoigtRecruitment(BaseCommon):
             self.assertEqual(len(field_node), 1)
             self.assertEqual(field_node[0].get('readonly'), '1')
 
+    def test_candidate_header_hides_recruiter_but_keeps_interviewers(self):
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        recruiter = root.xpath("//sheet/group[1]/group[2]/field[@name='recruiter_id']")
+        interviewers = root.xpath("//sheet/group[1]/group[2]/field[@name='interviewer_ids']")
+
+        self.assertEqual(len(recruiter), 1)
+        self.assertEqual(recruiter[0].get('invisible'), '1')
+        self.assertEqual(len(interviewers), 1)
+        self.assertEqual(interviewers[0].get('invisible'), 'is_pool_applicant')
+
     def test_interview_result_fields_are_stacked_in_one_column(self):
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
