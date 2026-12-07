@@ -375,7 +375,10 @@ class HrApplicant(models.Model):
             director_assessments = self.voigt_assessment_ids.filtered(
                 lambda item: item.assessment_type == 'director' and item.result in ('approved', 'conditional')
             )
-            if len(director_assessments.mapped('assessor_id')) < 2:
+            is_system_admin = self.env.user.has_group('base.group_system')
+            if not director_assessments or (
+                not is_system_admin and len(director_assessments.mapped('assessor_id')) < 2
+            ):
                 raise UserError(self.env._(
                     'Registre e aprove as entrevistas da diretoria por dois avaliadores diferentes antes de avançar.'
                 ))

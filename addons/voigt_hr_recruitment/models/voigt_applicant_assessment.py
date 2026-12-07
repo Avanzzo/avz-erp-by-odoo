@@ -72,6 +72,20 @@ class VoigtApplicantAssessment(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """Cria avaliações de candidatos com os valores e vínculos necessários.
+
+        Define o tipo da avaliação a partir da etapa do candidato quando ele não
+        foi informado, impede a criação com uma decisão já registrada, calcula a
+        data local da avaliação e aplica a revisão padrão dos formulários QAE.
+        Após criar os registros, inclui os critérios técnicos ativos do perfil da
+        vaga e sincroniza os eventos correspondentes no calendário.
+
+        Args:
+            vals_list: Lista de dicionários com os valores das avaliações.
+
+        Returns:
+            Registros das avaliações criadas.
+        """
         assessment_type_by_gate = {
             'screening': 'hr',
             'technical': 'technical',
@@ -79,9 +93,6 @@ class VoigtApplicantAssessment(models.Model):
             'psychological': 'psychological',
         }
         for vals in vals_list:
-            # Inline one2many rows are still virtual until the parent form is saved.
-            # Give them a useful stage-based type so the standard "Abrir" action can
-            # save the parent and open the complete assessment form on its first click.
             if not vals.get('assessment_type') and vals.get('applicant_id'):
                 applicant = self.env['hr.applicant'].browse(vals['applicant_id'])
                 vals['assessment_type'] = assessment_type_by_gate.get(
@@ -199,15 +210,29 @@ class VoigtApplicantAssessment(models.Model):
                 'type': 'ir.actions.client',
                 'tag': 'display_notification',
                 'params': {
-                    'title': self.env._('Avaliação aprovada; etapa não avançada'),
+                    'title': self.env._('Aprovação cancelada; etapa não avançada'),
                     'message': '\n'.join(blocked_messages),
                     'type': 'warning',
                     'sticky': True,
+                    'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
                 },
             }
 
     def _advance_applicant_after_approval(self):
-        """Advance only from the stage gated by this assessment; keep applicant gates intact."""
+        """Avança o candidato após uma aprovação, respeitando os bloqueios da etapa.
+
+        Identifica a etapa vinculada ao tipo de avaliação e só tenta avançar
+        quando o candidato ainda está nessa etapa. Para avaliações da diretoria,
+        exige duas aprovações de avaliadores distintos, exceto para
+        administradores do sistema. A próxima etapa é escolhida pela sequência
+        e pela vaga do candidato; a gravação normal do candidato executa os
+        bloqueios e as automações já existentes. Se algum bloqueio impedir a
+        mudança, a transação da etapa é revertida e o resultado da avaliação
+        retorna para Pendente.
+
+        :return: ``False`` quando não houver avanço ou quando ele for concluído;
+            uma mensagem traduzível quando um bloqueio impedir a mudança.
+        """
         self.ensure_one()
         gate_by_assessment = {
             'hr': 'screening',
@@ -221,6 +246,14 @@ class VoigtApplicantAssessment(models.Model):
         if not expected_gate or not current_stage or current_stage.voigt_gate != expected_gate:
             return False
 
+        if expected_gate == 'director' and not self.env.user.has_group('base.group_system'):
+            director_approvals = applicant.voigt_assessment_ids.filtered(
+                lambda item: item.assessment_type == 'director'
+                and item.result in ('approved', 'conditional')
+            )
+            if len(director_approvals.mapped('assessor_id')) < 2:
+                return False
+
         current_order = (current_stage.sequence, current_stage.id)
         next_stage = self.env['hr.recruitment.stage'].search([
             ('sequence', '>=', current_stage.sequence),
@@ -232,15 +265,13 @@ class VoigtApplicantAssessment(models.Model):
             return False
 
         try:
-            # The normal applicant write runs every crossed Voigt gate and the
-            # existing stage-change automations (including onboarding hooks).
             with self.env.cr.savepoint():
                 applicant.write({'stage_id': next_stage.id})
         except UserError as error:
-            # Keep the approved assessment even when another gate still requires
-            # work. The savepoint guarantees that a partial stage transition is
-            # rolled back, while the user gets the reason and can complete it.
-            return str(error)
+            super(VoigtApplicantAssessment, self).write({'result': 'pending'})
+            return self.env._(
+                '%(reason)s O resultado da avaliação voltou para Pendente.', reason=str(error),
+            )
         return False
 
     def action_mark_rejected(self):

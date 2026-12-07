@@ -1027,8 +1027,7 @@ class TestVoigtRecruitment(BaseCommon):
 
         self.assertEqual(first.result, 'approved')
         self.assertEqual(applicant.stage_id, director_stage)
-        self.assertEqual(result['tag'], 'display_notification')
-        self.assertIn('dois avaliadores diferentes', result['params']['message'])
+        self.assertIsNone(result, 'The first regular approval is stored while waiting for a distinct reviewer.')
 
         second_user = self.env['res.users'].sudo().create({
             'name': 'Segundo avaliador Voigt', 'login': 'voigt-second-director-assessor',
@@ -1045,6 +1044,56 @@ class TestVoigtRecruitment(BaseCommon):
 
         self.assertEqual(second.result, 'approved')
         self.assertEqual(applicant.stage_id, next_stage)
+
+    def test_system_administrator_can_advance_after_one_director_approval(self):
+        administrator = self.env.ref('base.user_admin')
+        director_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Entrevista diretoria - administrador',
+            'sequence': self.screening_stage.sequence + 1, 'voigt_gate': 'director',
+        })
+        next_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Após diretoria - administrador', 'sequence': director_stage.sequence + 1,
+        })
+        applicant = self.env['hr.applicant'].with_user(administrator).create({
+            'partner_name': 'Candidata - aprovação administrativa', 'job_id': self.job.id,
+            'stage_id': director_stage.id,
+        })
+        assessment = self.env['voigt.applicant.assessment'].with_user(administrator).create({
+            'applicant_id': applicant.id, 'assessment_type': 'director', 'assessor_id': administrator.id,
+        })
+
+        assessment.with_user(administrator).action_mark_approved()
+
+        self.assertEqual(assessment.result, 'approved')
+        self.assertEqual(applicant.stage_id, next_stage)
+
+    def test_failed_auto_advance_resets_approval_to_pending(self):
+        technical_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Entrevista técnica - falha de avanço',
+            'sequence': self.screening_stage.sequence + 1, 'voigt_gate': 'technical',
+        })
+        self.env['hr.recruitment.stage'].create({
+            'name': 'Após técnica - falha de avanço', 'sequence': technical_stage.sequence + 1,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - retorno a pendente', 'job_id': self.job.id,
+            'stage_id': technical_stage.id,
+        })
+        assessment = self.env['voigt.applicant.assessment'].create({
+            'applicant_id': applicant.id, 'assessment_type': 'technical', 'assessor_id': self.env.user.id,
+        })
+
+        with patch.object(
+            type(applicant), '_check_voigt_stage_gate', side_effect=UserError('Bloqueio de teste'),
+        ):
+            result = assessment.action_mark_approved()
+
+        self.assertEqual(assessment.result, 'pending')
+        self.assertEqual(applicant.stage_id, technical_stage)
+        self.assertEqual(result['tag'], 'display_notification')
+        self.assertEqual(result['params']['next']['tag'], 'soft_reload')
+        self.assertIn('Bloqueio de teste', result['params']['message'])
+        self.assertIn('Pendente', result['params']['message'])
 
     def test_approved_rh_and_technical_assessments_advance_sequentially(self):
         technical_stage = self.env['hr.recruitment.stage'].create({
