@@ -136,8 +136,8 @@
                     <field name="voigt_matrix_adherence" widget="voigt_matrix_adherence" />
                     <field name="voigt_hr_interview_result" readonly="1" />
                     <field name="voigt_technical_interview_result" readonly="1" />
-                    <field name="voigt_qae_result" readonly="1" />
                     <field name="voigt_document_result" readonly="1" />
+                    <field name="voigt_qae_result" readonly="1" />
                 </group>
             </xpath>
             <xpath expr="//notebook/page[@name='application_note']" position="before">

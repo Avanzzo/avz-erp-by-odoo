@@ -180,8 +180,8 @@ class TestVoigtRecruitment(BaseCommon):
             summary_group.xpath('./field/@name'),
             [
                 'voigt_matrix_adherence', 'voigt_hr_interview_result',
-                'voigt_technical_interview_result', 'voigt_qae_result',
-                'voigt_document_result',
+                'voigt_technical_interview_result', 'voigt_document_result',
+                'voigt_qae_result',
             ],
         )
         for field_name in (
