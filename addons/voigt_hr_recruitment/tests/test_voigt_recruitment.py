@@ -130,19 +130,43 @@ class TestVoigtRecruitment(BaseCommon):
             self.assertEqual(len(field_node), 1)
             self.assertEqual(field_node[0].get('readonly'), '1')
 
-    def test_candidate_header_hides_recruiter_but_keeps_interviewers(self):
+    def test_candidate_header_hides_standard_fields_but_keeps_interviewers(self):
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
         )
         root = etree.fromstring(view['arch'].encode())
         recruiter = root.xpath("//sheet/group[1]/group[2]/field[@name='recruiter_id']")
+        priority = root.xpath("//sheet/group[1]/group[2]/field[@name='priority']")
+        tags = root.xpath("//sheet/group[1]/group[2]/field[@name='categ_ids']")
         interviewers = root.xpath("//sheet/group[1]/group[2]/field[@name='interviewer_ids']")
 
-        self.assertEqual(len(recruiter), 1)
-        self.assertEqual(recruiter[0].get('invisible'), '1')
+        for field_nodes in (recruiter, priority, tags):
+            self.assertEqual(len(field_nodes), 1)
+            self.assertEqual(field_nodes[0].get('invisible'), '1')
         self.assertEqual(len(interviewers), 1)
         self.assertEqual(interviewers[0].get('invisible'), 'is_pool_applicant')
+
+    def test_candidate_header_shows_readonly_department_before_job(self):
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        header_group = root.xpath('//sheet/group[1]/group[2]')[0]
+        department = header_group.xpath('./field[@name="department_id"]')
+        job = header_group.xpath('./field[@name="job_id"]')
+
+        self.assertEqual(len(department), 1)
+        self.assertEqual(department[0].get('string'), 'Departamento')
+        self.assertEqual(department[0].get('readonly'), '1')
+        self.assertEqual(len(job), 1)
+        self.assertLess(header_group.index(department[0]), header_group.index(job[0]))
+        self.assertEqual(
+            len(root.xpath('//page[@name="application_details"]//field[@name="department_id"]')),
+            1,
+            'O campo original de departamento em Detalhes deve continuar disponível.',
+        )
 
     def test_interview_result_fields_are_stacked_in_one_column(self):
         view = self.env['hr.applicant'].get_view(
