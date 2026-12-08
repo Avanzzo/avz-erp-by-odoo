@@ -34,8 +34,17 @@
                         <field name="mechanic_equipment_training" invisible="profile != 'mechanic'" />
                     </group>
                     <group string="Acompanhamento">
-                        <field name="evaluation_date" />
-                        <field name="probation_followup_date" />
+                        <label for="evaluation_date" />
+                        <div class="o_row">
+                            <field name="evaluation_date" />
+                            <button name="action_open_evaluation_event" type="object" string="Abrir no Calendário" class="oe_link" invisible="not evaluation_date" />
+                        </div>
+                        <label for="probation_followup_date" />
+                        <div class="o_row">
+                            <field name="probation_followup_date" />
+                            <button name="action_open_probation_followup_event" type="object" string="Abrir no Calendário" class="oe_link" invisible="not probation_followup_date" />
+                        </div>
+                        <field name="followup_user_id" />
                         <field name="evaluation_notes" />
                         <field name="final_evaluation_by_id" />
                         <field name="final_evaluation_at" />

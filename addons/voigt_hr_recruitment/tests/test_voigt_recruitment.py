@@ -1744,7 +1744,6 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(action['res_model'], 'voigt.employee.departure.request')
         self.assertEqual(action['context']['default_onboarding_id'], onboarding.id)
         self.assertEqual(onboarding.final_evaluation, 'pending')
-
         request = self.env['voigt.employee.departure.request'].create({
             'applicant_id': applicant.id, 'employee_id': employee.id, 'onboarding_id': onboarding.id,
             'departure_type': 'experience', 'justification': 'Não aprovado na avaliação do período.',
@@ -1754,6 +1753,127 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(request.state, 'to_director')
         with self.assertRaises(UserError):
             request.action_open_odoo_departure()
+
+    def test_rq006_followup_dates_create_calendar_events_and_sync_both_ways(self):
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata com agenda RQ 006', 'job_id': self.job.id,
+        })
+        self.env['hr.employee'].sudo().create({
+            'name': applicant.partner_name, 'applicant_ids': [(4, applicant.id)],
+        })
+        onboarding = self.env['voigt.onboarding'].create({
+            'applicant_id': applicant.id, 'admission_date': '2026-12-08',
+        })
+
+        evaluation_event = onboarding.evaluation_event_id
+        followup_event = onboarding.probation_followup_event_id
+        self.assertTrue(evaluation_event and followup_event)
+        self.assertEqual(onboarding.evaluation_date.isoformat(), '2026-12-23')
+        self.assertEqual(onboarding.probation_followup_date.isoformat(), '2027-01-07')
+        self.assertEqual(evaluation_event.start_date, onboarding.evaluation_date)
+        self.assertEqual(evaluation_event.stop_date, onboarding.evaluation_date)
+        self.assertTrue(evaluation_event.allday)
+        self.assertEqual(evaluation_event.user_id, onboarding.followup_user_id)
+        self.assertIn(onboarding.followup_user_id.partner_id, evaluation_event.partner_ids)
+        self.assertIn(self.env.ref('calendar.alarm_notif_5'), evaluation_event.alarm_ids)
+        self.assertEqual(evaluation_event.voigt_onboarding_id, onboarding)
+        self.assertEqual(evaluation_event.voigt_onboarding_event_type, 'evaluation')
+        self.assertEqual(followup_event.start_date, onboarding.probation_followup_date)
+        onboarding._sync_calendar_events()
+        self.assertEqual(len(onboarding.calendar_event_ids), 2, 'Repeated synchronization must not duplicate reminders.')
+        self.assertEqual(
+            onboarding.action_open_evaluation_event()['res_id'], evaluation_event.id,
+        )
+        self.assertEqual(
+            onboarding.action_open_probation_followup_event()['res_id'], followup_event.id,
+        )
+
+        onboarding.write({'evaluation_date': '2026-12-24'})
+        self.assertEqual(evaluation_event.start_date.isoformat(), '2026-12-24')
+        evaluation_event.write({'start_date': '2026-12-26', 'stop_date': '2026-12-26'})
+        self.assertEqual(onboarding.evaluation_date.isoformat(), '2026-12-26')
+
+        other_user = self.env['res.users'].sudo().create({
+            'name': 'Responsável RQ 006', 'login': 'rq006-followup-responsible',
+            'email': 'rq006-followup@example.invalid',
+        })
+        onboarding.write({'followup_user_id': other_user.id})
+        self.assertEqual(evaluation_event.user_id, other_user)
+        self.assertEqual(followup_event.user_id, other_user)
+        self.assertIn(other_user.partner_id, evaluation_event.partner_ids)
+
+        evaluation_event.write({'user_id': self.env.user.id})
+        self.assertEqual(onboarding.followup_user_id, self.env.user)
+        self.assertEqual(followup_event.user_id, self.env.user)
+
+        onboarding.write({'probation_followup_date': False})
+        self.assertFalse(followup_event.exists())
+        evaluation_event.unlink()
+        self.assertFalse(onboarding.evaluation_date)
+
+    def test_rq006_followup_fields_expose_calendar_actions(self):
+        view = self.env.ref('voigt_hr_recruitment.voigt_onboarding_view_form').sudo()
+        root = etree.fromstring(view.arch.encode())
+        group = root.xpath("//group[@string='Acompanhamento']")[0]
+        self.assertEqual(
+            group.xpath('./div/button/@name'),
+            ['action_open_evaluation_event', 'action_open_probation_followup_event'],
+        )
+        self.assertIn('followup_user_id', group.xpath('./field/@name'))
+
+    def test_rq006_onboarding_form_title_uses_candidate_friendly_label(self):
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata com nome amigável', 'job_id': self.job.id,
+        })
+        self.env['hr.employee'].sudo().create({
+            'name': applicant.partner_name, 'applicant_ids': [(4, applicant.id)],
+        })
+        onboarding = self.env['voigt.onboarding'].create({
+            'applicant_id': applicant.id, 'admission_date': '2026-12-08',
+        })
+
+        self.assertEqual(
+            onboarding.display_name,
+            'Integração RQ 006 - Candidata com nome amigável',
+        )
+        applicant.write({'partner_name': 'Candidata com nome atualizado'})
+        self.assertEqual(
+            onboarding.display_name,
+            'Integração RQ 006 - Candidata com nome atualizado',
+        )
+
+    def test_rq006_upgrade_migration_backfills_reminders_without_duplicates(self):
+        recruiter_user = self.env['res.users'].sudo().create({
+            'name': 'Recrutador RQ 006 legado', 'login': 'rq006-legacy-recruiter',
+            'email': 'rq006-legacy-recruiter@example.invalid',
+        })
+        recruiter = self.env['hr.employee'].sudo().create({
+            'name': recruiter_user.name, 'user_id': recruiter_user.id,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata RQ 006 legado', 'job_id': self.job.id,
+            'recruiter_id': recruiter.id,
+        })
+        self.env['hr.employee'].sudo().create({
+            'name': applicant.partner_name, 'applicant_ids': [(4, applicant.id)],
+        })
+        onboarding = self.env['voigt.onboarding'].create({
+            'applicant_id': applicant.id, 'admission_date': '2026-12-08',
+        })
+        onboarding.calendar_event_ids.with_context(
+            skip_voigt_onboarding_calendar_sync=True,
+        ).unlink()
+        onboarding.write({'followup_user_id': self.env.user.id})
+
+        self.env['voigt.onboarding']._migrate_followup_calendar_events()
+
+        self.assertEqual(onboarding.followup_user_id, recruiter_user)
+        self.assertEqual(len(onboarding.calendar_event_ids), 2)
+        self.assertEqual(
+            set(onboarding.calendar_event_ids.mapped('user_id').ids), {recruiter_user.id},
+        )
+        self.env['voigt.onboarding']._migrate_followup_calendar_events()
+        self.assertEqual(len(onboarding.calendar_event_ids), 2)
 
     def test_refusing_offer_closes_application_and_preserves_talent_in_selected_pool(self):
         proposal_stage = self.env['hr.recruitment.stage'].create({

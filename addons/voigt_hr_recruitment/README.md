@@ -82,6 +82,8 @@ Inclua o addon em um repositório/branch conectado ao projeto Odoo.sh. Publique 
 
 Faça backup/snapshot antes de atualizar qualquer base com dados. Com o código já presente no `addons_path`, atualize a base de teste com:
 
+A versão `20.0.1.1.53` inclui a migração dos lembretes das integrações RQ 006 existentes. Ela preserva as datas, cria os eventos correspondentes e escolhe como responsável o usuário interno do recrutador, o criador da integração ou o administrador, nessa ordem. A versão `20.0.1.1.54` apresenta cada formulário com o título **Integração RQ 006 - nome do candidato**, substituindo a referência técnica automática pelo nome que ajuda a pessoa usuária a reconhecer o registro.
+
 ```bash
 ./odoo-bin -c /etc/odoo.conf -d voigt_recruitment_test \
   --update=voigt_hr_recruitment --stop-after-init
@@ -215,16 +217,18 @@ Um usuário Voigt Manager abre **Recrutamento > Processo Voigt > Integração RQ
 1. confirma admissão e responsável operacional (líder/Anjo da Guarda);
 2. registra conclusão dos treinamentos de RH, Qualidade, Segurança, operação e entrega de documentos técnicos;
 3. preenche requisitos do perfil: tarefa e EPIs em Rebarbação/Moldagem; treinamento de equipamentos/rotinas no perfil Mecânico;
-4. confere as datas de avaliação, que por padrão são 15 dias e 30 dias após admissão, e ajusta conforme procedimento vigente;
+4. confere as datas de avaliação, que por padrão são 15 dias e 30 dias após admissão, define **Responsável pelo acompanhamento** e ajusta as datas conforme procedimento vigente;
 5. avalia as nove habilidades e dez atitudes com escala 0, 1, 3 ou 5, registrando notas e evidências;
 6. usa **Aprovar liberação PRÁTICO** somente após realizar os treinamentos gerais e específicos exigidos;
 7. após completar todas as 19 notas, registra **Efetivar**, **Acompanhar / adequar** ou **Encerrar**.
 
-As datas são editáveis, e o módulo não agenda atividades. Os documentos divergem entre uma semana completa (PO 017) e 15–30 dias (RQ 006); confirme o prazo aprovado com RH/Qualidade.
+Cada data gera um evento de dia inteiro no **Calendário** do Odoo, atribuído ao responsável pelo acompanhamento e com lembrete interno um dia antes. **Abrir no Calendário** permite conferir ou reagendar o compromisso; alterações feitas no evento atualizam a data no RQ 006. Ao limpar uma data, o evento correspondente é removido. O responsável precisa ser um usuário interno ativo, com acesso ao Calendário. A exibição de notificações do Odoo no navegador depende das preferências de notificação do usuário e do navegador. A atualização `20.0.1.1.53` cria eventos também para registros RQ 006 existentes e atribui-os ao usuário vinculado ao recrutador da candidatura ou, se ele não estiver configurado, ao usuário que criou a integração (com fallback para o administrador se necessário).
+
+**Importante:** PO 017 Rev. B e RQ 006 Rev. A divergem quanto ao primeiro prazo de avaliação (uma semana completa versus 15–30 dias). As datas padrão são lembretes internos configuráveis, não prazos legais definidos pelo addon. RH/DP e Qualidade devem validar os prazos aplicáveis, o contrato assinado e eventuais instrumentos coletivos antes de usar a agenda em produção.
 
 ## Limites e cuidados
 
-- O módulo não cria automaticamente estágios, vagas, propostas, contratos ou e-mails. Ao informar data e hora em uma avaliação, cria e mantém a reunião correspondente no Calendário do Odoo.
+- O módulo não cria automaticamente estágios, vagas, propostas, contratos ou e-mails. Avaliações com data e hora e as duas datas RQ 006 criam eventos no Calendário do Odoo, com lembretes internos atribuídos aos responsáveis.
 - QAE registra a pontuação total inserida pelo avaliador; não interpreta respostas.
 - Templates/checklists iniciais são intencionalmente mínimos e precisam de revisão por RH/DP e SGQ.
 - Não são critérios automáticos: idade, estado civil, filhos, moradia, aparência ou condição clínica. Experiência com lixadeira para Rebarbação é diferencial, não eliminatório.

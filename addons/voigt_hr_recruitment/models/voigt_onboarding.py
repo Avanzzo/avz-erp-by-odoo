@@ -7,9 +7,13 @@ from odoo.exceptions import UserError, ValidationError
 class VoigtOnboarding(models.Model):
     _name = 'voigt.onboarding'
     _description = 'Voigt Onboarding (RQ 006)'
+    _rec_name = 'name'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'id desc'
 
+    name = fields.Char(
+        string='Integração', compute='_compute_name', store=True, readonly=True,
+    )
     applicant_id = fields.Many2one('hr.applicant', required=True, ondelete='restrict', index=True)
     employee_id = fields.Many2one(related='applicant_id.employee_id', readonly=True, store=True)
     admission_date = fields.Date(required=True, tracking=True)
@@ -31,6 +35,20 @@ class VoigtOnboarding(models.Model):
     practical_approved_at = fields.Datetime(readonly=True, tracking=True)
     evaluation_date = fields.Date(help='Avaliação de habilidades e atitudes, prevista entre 15 e 30 dias.')
     probation_followup_date = fields.Date(help='Avaliação intermediária de 30 ou 45 dias, quando necessária.')
+    followup_user_id = fields.Many2one(
+        'res.users', string='Responsável pelo acompanhamento', required=True,
+        default=lambda self: self.env.user, domain=[('active', '=', True), ('share', '=', False)],
+        help='Usuário responsável por receber os lembretes das datas RQ 006 no Calendário.',
+    )
+    calendar_event_ids = fields.One2many(
+        'calendar.event', 'voigt_onboarding_id', string='Eventos de acompanhamento', readonly=True,
+    )
+    evaluation_event_id = fields.Many2one(
+        'calendar.event', compute='_compute_calendar_events', string='Evento da avaliação',
+    )
+    probation_followup_event_id = fields.Many2one(
+        'calendar.event', compute='_compute_calendar_events', string='Evento do acompanhamento',
+    )
     final_evaluation = fields.Selection([
         ('pending', 'Pendente'), ('confirmed', 'Efetivado'),
         ('extended', 'Adequação / acompanhamento'), ('ended', 'Encerrado'),
@@ -39,6 +57,14 @@ class VoigtOnboarding(models.Model):
     skill_ids = fields.One2many('voigt.onboarding.skill', 'onboarding_id', string='Avaliação RQ 006')
     final_evaluation_by_id = fields.Many2one('res.users', readonly=True, tracking=True)
     final_evaluation_at = fields.Datetime(readonly=True, tracking=True)
+
+    @api.depends('applicant_id.display_name')
+    def _compute_name(self):
+        for onboarding in self:
+            candidate_name = onboarding.applicant_id.display_name or ''
+            onboarding.name = self.env._(
+                'Integração RQ 006 - %(candidate)s', candidate=candidate_name,
+            )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -69,6 +95,7 @@ class VoigtOnboarding(models.Model):
             onboarding.skill_ids = [Command.create({
                 'sequence': template.sequence, 'kind': template.kind, 'name': template.name,
             }) for template in templates]
+        onboardings._sync_calendar_events()
         return onboardings
 
     def write(self, vals):
@@ -78,7 +105,95 @@ class VoigtOnboarding(models.Model):
         }
         if protected_fields.intersection(vals):
             raise UserError(self.env._('Use the practical release action to record PRÁTICO approval.'))
-        return super().write(vals)
+        result = super().write(vals)
+        if not self.env.context.get('skip_voigt_onboarding_calendar_sync') and {
+            'evaluation_date', 'probation_followup_date', 'followup_user_id', 'applicant_id',
+        }.intersection(vals):
+            self._sync_calendar_events()
+        return result
+
+    @api.depends('calendar_event_ids', 'calendar_event_ids.voigt_onboarding_event_type')
+    def _compute_calendar_events(self):
+        for onboarding in self:
+            onboarding.evaluation_event_id = onboarding.calendar_event_ids.filtered(
+                lambda event: event.voigt_onboarding_event_type == 'evaluation'
+            )[:1]
+            onboarding.probation_followup_event_id = onboarding.calendar_event_ids.filtered(
+                lambda event: event.voigt_onboarding_event_type == 'probation_followup'
+            )[:1]
+
+    def _sync_calendar_events(self):
+        Event = self.env['calendar.event']
+        alarm = self.env.ref('calendar.alarm_notif_5')
+        for onboarding in self:
+            candidate_name = onboarding.employee_id.name or onboarding.applicant_id.display_name
+            for event_type, date_field, event_label in (
+                ('evaluation', 'evaluation_date', 'Avaliação RQ 006'),
+                ('probation_followup', 'probation_followup_date', 'Acompanhamento da experiência'),
+            ):
+                event = onboarding.calendar_event_ids.filtered(
+                    lambda item: item.voigt_onboarding_event_type == event_type
+                )[:1]
+                date_value = onboarding[date_field]
+                if not date_value:
+                    if event:
+                        event.with_context(skip_voigt_onboarding_calendar_sync=True).unlink()
+                    continue
+                event_values = {
+                    'name': f'{event_label} - {candidate_name}',
+                    'allday': True,
+                    'start_date': date_value,
+                    'stop_date': date_value,
+                    'user_id': onboarding.followup_user_id.id,
+                    'partner_ids': [Command.set(onboarding.followup_user_id.partner_id.ids)],
+                    'applicant_id': onboarding.applicant_id.id,
+                    'voigt_onboarding_id': onboarding.id,
+                    'voigt_onboarding_event_type': event_type,
+                    'privacy': 'confidential',
+                    'show_as': 'busy',
+                    'alarm_ids': [Command.set(alarm.ids)],
+                    'description': self.env._(
+                        'Lembrete interno do RQ 006. Confirme a data aplicável no contrato e com RH/DP.'
+                    ),
+                }
+                if event:
+                    event.with_context(skip_voigt_onboarding_calendar_sync=True).write(event_values)
+                else:
+                    Event.with_context(skip_voigt_onboarding_calendar_sync=True).create(event_values)
+
+    @api.model
+    def _migrate_followup_calendar_events(self):
+        """Create reminders for legacy RQ 006 records during addon upgrade."""
+        onboardings = self.search([])
+        administrator = self.env.ref('base.user_admin')
+        for onboarding in onboardings:
+            responsible = onboarding.applicant_id.recruiter_id.user_id or onboarding.create_uid
+            if not responsible.active or responsible.share:
+                responsible = onboarding.create_uid
+            if not responsible.active or responsible.share:
+                responsible = administrator
+            if onboarding.followup_user_id != responsible:
+                onboarding.write({'followup_user_id': responsible.id})
+        onboardings._sync_calendar_events()
+
+    def _action_open_followup_event(self, event_type):
+        self.ensure_one()
+        event = self.calendar_event_ids.filtered(
+            lambda item: item.voigt_onboarding_event_type == event_type
+        )[:1]
+        if not event:
+            raise UserError(self.env._('Defina a data para criar o evento no Calendário.'))
+        return {
+            'type': 'ir.actions.act_window', 'name': event.name,
+            'res_model': 'calendar.event', 'res_id': event.id,
+            'view_mode': 'form', 'target': 'current',
+        }
+
+    def action_open_evaluation_event(self):
+        return self._action_open_followup_event('evaluation')
+
+    def action_open_probation_followup_event(self):
+        return self._action_open_followup_event('probation_followup')
 
     _applicant_unique = models.UniqueIndex('(applicant_id)')
 
@@ -91,6 +206,16 @@ class VoigtOnboarding(models.Model):
             expected_area = area_by_profile.get(onboarding.profile)
             if expected_area and onboarding.production_area and onboarding.production_area != expected_area:
                 raise ValidationError(self.env._('The production area must match the position profile.'))
+
+    @api.constrains('followup_user_id')
+    def _check_followup_user(self):
+        for onboarding in self:
+            if onboarding.followup_user_id and (
+                not onboarding.followup_user_id.active or onboarding.followup_user_id.share
+            ):
+                raise ValidationError(self.env._(
+                    'The RQ 006 follow-up responsible must be an active internal user.'
+                ))
 
     def action_approve_practical(self):
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
