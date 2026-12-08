@@ -62,13 +62,19 @@ class TestVoigtRecruitment(BaseCommon):
             })
 
     def test_inline_assessment_without_type_defaults_from_candidate_stage_and_can_open(self):
+        """Verifica a criação inline de avaliações sem tipo informado.
+
+        Ao criar uma avaliação vinculada a uma candidatura, o tipo deve ser
+        inferido a partir da etapa atual do processo seletivo. O teste cobre
+        tanto a etapa de triagem de RH quanto uma etapa de entrevista técnica,
+        além de confirmar que o registro de RH existe e pode ser acessado após
+        a criação.
+        """
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata - avaliação inline', 'job_id': self.job.id,
             'stage_id': self.screening_stage.id,
         })
 
-        # An inline row can be opened before the user has selected its type. The
-        # server infers the stage's evaluation type so the parent save can complete.
         assessment = self.env['voigt.applicant.assessment'].create({
             'applicant_id': applicant.id,
         })
