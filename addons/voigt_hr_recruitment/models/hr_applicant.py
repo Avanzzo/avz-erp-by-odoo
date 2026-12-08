@@ -542,39 +542,12 @@ class HrApplicant(models.Model):
         return action
 
     def _voigt_get_or_create_hired_integration_stage(self):
-        """Return the unique RQ 006 hired stage for this vacancy.
-
-        Existing configured stages are reused. If the vacancy has none, the
-        proposal acceptance flow creates one vacancy-specific stage so the
-        recruiter does not need to leave the decision flow to configure it.
-        Ambiguous configurations remain an explicit error for an administrator
-        to resolve; silently choosing one could send the new employee to the
-        wrong pipeline.
-        """
+        """Return the shared RQ 006 stage for every recruitment vacancy."""
         self.ensure_one()
-        Stage = self.env['hr.recruitment.stage'].sudo()
-        domain = [
-            ('voigt_gate', '=', 'integration'),
-            ('hired_stage', '=', True),
-            '|', ('job_ids', '=', False), ('job_ids', 'in', [self.job_id.id]),
-        ]
-        stages = Stage.search(domain, order='sequence, id')
-        if not stages:
-            proposal_sequence = self.stage_id.sequence or 10
-            stages = Stage.create({
-                'name': self.env._('Integração / acompanhamento (RQ 006) - %(job)s', job=self.job_id.name),
-                'sequence': proposal_sequence + 10,
-                'job_ids': [(6, 0, [self.job_id.id])],
-                'company_id': self.company_id.id,
-                'voigt_gate': 'integration',
-                'hired_stage': True,
-            })
-        if len(stages) != 1:
-            raise UserError(self.env._(
-                'Há mais de uma etapa de integração RQ 006 marcada como Etapa contratada para esta vaga. '
-                'Peça a um administrador para manter apenas uma e tente novamente.'
-            ))
-        return stages
+        sequence = self.stage_id.sequence or 10
+        return self.env['hr.recruitment.stage']._voigt_get_or_create_shared_hired_integration_stage(
+            job=self.job_id, sequence=sequence,
+        )
 
     def action_voigt_accept_offer(self):
         self.ensure_one()

@@ -1,6 +1,6 @@
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.addons.base.tests.common import BaseCommon
-from odoo import fields
+from odoo import fields, models
 from lxml import etree
 from unittest.mock import patch
 
@@ -880,8 +880,9 @@ class TestVoigtRecruitment(BaseCommon):
         hired_stage = applicant.stage_id
         self.assertEqual(hired_stage.voigt_gate, 'integration')
         self.assertTrue(hired_stage.hired_stage)
-        self.assertEqual(hired_stage.job_ids, job)
-        self.assertEqual(hired_stage.company_id, job.company_id)
+        self.assertFalse(hired_stage.job_ids, 'The RQ 006 stage must be shared across vacancies.')
+        self.assertFalse(hired_stage.company_id, 'The shared stage must be available across companies.')
+        self.assertEqual(hired_stage.name, 'Integração / acompanhamento (RQ 006)')
         self.assertEqual(applicant.voigt_offer_decision, 'accepted')
         self.assertEqual(applicant.application_status, 'hired')
         trainer = self.env['hr.employee'].sudo().create({
@@ -917,12 +918,23 @@ class TestVoigtRecruitment(BaseCommon):
         result = applicant._voigt_get_or_create_hired_integration_stage()
 
         self.assertEqual(result, configured_stage)
+        self.assertFalse(configured_stage.job_ids)
+        self.assertFalse(configured_stage.company_id)
+        self.assertEqual(configured_stage.name, 'Integração / acompanhamento (RQ 006)')
+        job_b = self.env['hr.job'].create({
+            'name': 'Outra vaga com etapa RQ 006 compartilhada', 'company_id': self.company.id,
+            'department_id': self.department.id,
+        })
+        another_applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - segunda vaga RQ 006', 'job_id': job_b.id,
+            'stage_id': applicant.stage_id.id,
+        })
+        self.assertEqual(another_applicant._voigt_get_or_create_hired_integration_stage(), configured_stage)
         self.assertEqual(self.env['hr.recruitment.stage'].search_count([
             ('voigt_gate', '=', 'integration'), ('hired_stage', '=', True),
-            ('job_ids', 'in', [self.job.id]),
         ]), 1)
 
-    def test_offer_acceptance_rejects_ambiguous_hired_integration_stages(self):
+    def test_offer_acceptance_consolidates_legacy_hired_integration_stages(self):
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata - etapas RQ 006 duplicadas', 'job_id': self.job.id,
             'stage_id': self.env['hr.recruitment.stage'].create({
@@ -930,16 +942,119 @@ class TestVoigtRecruitment(BaseCommon):
                 'voigt_gate': 'offer_decision',
             }).id,
         })
+        duplicate_stages = self.env['hr.recruitment.stage']
         for index in range(2):
-            self.env['hr.recruitment.stage'].create({
+            duplicate_stages |= self.env['hr.recruitment.stage'].create({
                 'name': 'Integração RQ 006 duplicada %s' % index, 'sequence': 80 + index,
                 'job_ids': [(6, 0, [self.job.id])], 'voigt_gate': 'integration', 'hired_stage': True,
             })
 
-        with self.assertRaisesRegex(UserError, 'mais de uma etapa de integração RQ 006'):
-            applicant._voigt_get_or_create_hired_integration_stage()
-        self.assertFalse(applicant.employee_id)
-        self.assertEqual(applicant.voigt_offer_decision, 'pending')
+        shared_stage = applicant._voigt_get_or_create_hired_integration_stage()
+
+        self.assertEqual(shared_stage, duplicate_stages[0])
+        self.assertFalse((duplicate_stages - shared_stage).exists())
+        self.assertFalse(shared_stage.job_ids)
+        self.assertEqual(self.env['hr.recruitment.stage'].search_count([
+            ('voigt_gate', '=', 'integration'), ('hired_stage', '=', True),
+        ]), 1)
+
+    def test_shared_integration_stage_moves_existing_hired_applicants(self):
+        job_b = self.env['hr.job'].create({
+            'name': 'Vaga B para integração compartilhada', 'company_id': self.company.id,
+            'department_id': self.department.id,
+        })
+        hired_stages = self.env['hr.recruitment.stage'].create([
+            {
+                'name': 'Integração antiga A', 'sequence': 80,
+                'job_ids': [(6, 0, [self.job.id])], 'voigt_gate': 'integration', 'hired_stage': True,
+            },
+            {
+                'name': 'Integração antiga B', 'sequence': 90,
+                'job_ids': [(6, 0, [job_b.id])], 'voigt_gate': 'integration', 'hired_stage': True,
+            },
+        ])
+        applicants = self.env['hr.applicant'].create([
+            {'partner_name': 'Contratada A existente', 'job_id': self.job.id},
+            {'partner_name': 'Contratada B existente', 'job_id': job_b.id},
+        ])
+        employees = self.env['hr.employee'].create([
+            {'name': 'Contratada A existente', 'company_id': self.company.id},
+            {'name': 'Contratada B existente', 'company_id': self.company.id},
+        ])
+        # Constrói o estado histórico diretamente porque a gravação normal
+        # impede contratar sem passar pela decisão da proposta.
+        for index, applicant in enumerate(applicants):
+            models.Model.write(applicant, {
+                'stage_id': hired_stages[index].id,
+                'employee_id': employees[index].id,
+                'voigt_offer_decision': 'accepted',
+            })
+        self.env['voigt.onboarding'].create([
+            {'applicant_id': applicant.id, 'admission_date': fields.Date.today()}
+            for applicant in applicants
+        ])
+
+        shared_stage = self.env['hr.recruitment.stage']._voigt_get_or_create_shared_hired_integration_stage()
+
+        self.assertEqual(applicants.mapped('stage_id'), shared_stage)
+        self.assertEqual(applicants.mapped('employee_id'), employees)
+        self.assertEqual(self.env['voigt.onboarding'].search_count([('applicant_id', 'in', applicants.ids)]), 2)
+        self.assertFalse(shared_stage.job_ids)
+        self.assertEqual(self.env['hr.recruitment.stage'].search_count([
+            ('voigt_gate', '=', 'integration'), ('hired_stage', '=', True),
+        ]), 1)
+
+    def test_shared_integration_stage_keeps_global_stage_when_legacy_duplicates_exist(self):
+        global_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Etapa global RQ 006', 'sequence': 80,
+            'voigt_gate': 'integration', 'hired_stage': True,
+        })
+        legacy_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Etapa antiga por vaga', 'sequence': 90,
+            'job_ids': [(6, 0, [self.job.id])], 'voigt_gate': 'integration', 'hired_stage': True,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Contratada em etapa legada', 'job_id': self.job.id,
+        })
+        employee = self.env['hr.employee'].create({
+            'name': 'Empregada etapa legada', 'company_id': self.company.id,
+        })
+        models.Model.write(applicant, {
+            'stage_id': legacy_stage.id, 'employee_id': employee.id, 'voigt_offer_decision': 'accepted',
+        })
+        onboarding = self.env['voigt.onboarding'].create({
+            'applicant_id': applicant.id, 'admission_date': fields.Date.today(),
+        })
+
+        result = self.env['hr.recruitment.stage']._voigt_get_or_create_shared_hired_integration_stage()
+
+        self.assertEqual(result, global_stage)
+        self.assertEqual(applicant.stage_id, global_stage)
+        self.assertEqual(applicant.employee_id, employee)
+        self.assertEqual(onboarding.applicant_id, applicant)
+        self.assertFalse(legacy_stage.exists())
+
+    def test_shared_integration_stage_refuses_unqualified_legacy_applicant_without_mutation(self):
+        global_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Etapa global RQ 006', 'sequence': 80,
+            'voigt_gate': 'integration', 'hired_stage': True,
+        })
+        legacy_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Etapa antiga por vaga', 'sequence': 90,
+            'job_ids': [(6, 0, [self.job.id])], 'voigt_gate': 'integration', 'hired_stage': True,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidatura legada sem aceite', 'job_id': self.job.id,
+        })
+        models.Model.write(applicant, {'stage_id': legacy_stage.id})
+
+        with self.assertRaises(UserError):
+            self.env['hr.recruitment.stage']._voigt_get_or_create_shared_hired_integration_stage()
+
+        self.assertEqual(applicant.stage_id, legacy_stage)
+        self.assertTrue(global_stage.exists())
+        self.assertTrue(legacy_stage.exists())
+        self.assertEqual(legacy_stage.name, 'Etapa antiga por vaga')
 
     def test_request_requires_two_distinct_approvers_and_reopens_when_changed(self):
         group_ids = [
