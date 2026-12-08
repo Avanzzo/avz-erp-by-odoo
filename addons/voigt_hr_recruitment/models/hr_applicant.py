@@ -53,6 +53,7 @@ class HrApplicant(models.Model):
     voigt_offer_decision = fields.Selection([
         ('pending', 'Aguardando decisão'), ('accepted', 'Proposta aceita'), ('refused', 'Proposta recusada'),
     ], string='Decisão da proposta', default='pending', readonly=True, copy=False, tracking=True)
+    voigt_offer_actions_visible = fields.Boolean(compute='_compute_voigt_offer_actions_visible')
     voigt_matrix_adherence = fields.Selection([
         ('pending', 'Pendente'),
         ('meets', 'Atende aos requisitos avaliados'),
@@ -60,6 +61,16 @@ class HrApplicant(models.Model):
         ('exception', 'Exceção em análise'),
     ], string='Aderência à Matriz de Competências', compute='_compute_voigt_matrix_adherence',
         inverse='_inverse_voigt_matrix_adherence', compute_sudo=True)
+
+    @api.depends('active', 'stage_id.voigt_gate', 'voigt_offer_decision', 'employee_id')
+    def _compute_voigt_offer_actions_visible(self):
+        for applicant in self:
+            applicant.voigt_offer_actions_visible = bool(
+                applicant.active
+                and applicant.stage_id.voigt_gate == 'offer_decision'
+                and applicant.voigt_offer_decision == 'pending'
+                and not applicant.employee_id
+            )
 
     @api.depends(
         'voigt_assessment_ids.assessment_type', 'voigt_assessment_ids.result',

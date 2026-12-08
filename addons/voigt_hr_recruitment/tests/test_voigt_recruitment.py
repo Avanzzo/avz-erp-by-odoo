@@ -1660,10 +1660,12 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(root.xpath("//header/button[@name='action_voigt_refuse_offer']"))
         proposal_title = page.xpath('./separator[@string="Decisão da proposta"]')[0]
         proposal_group = page.xpath('./group[./button[@name="action_voigt_accept_offer"]]')[0]
+        visibility_field = page.xpath('./field[@name="voigt_offer_actions_visible"]')[0]
         accept = proposal_group.xpath('./button[@name="action_voigt_accept_offer"]')[0]
         refuse = proposal_group.xpath('./button[@name="action_voigt_refuse_offer"]')[0]
-        self.assertIn("stage_id.voigt_gate != 'offer_decision'", proposal_title.get('invisible'))
-        self.assertIn("stage_id.voigt_gate != 'offer_decision'", proposal_group.get('invisible'))
+        self.assertEqual(visibility_field.get('invisible'), '1')
+        self.assertEqual(proposal_title.get('invisible'), 'not voigt_offer_actions_visible')
+        self.assertEqual(proposal_group.get('invisible'), 'not voigt_offer_actions_visible')
         checklist = page.xpath('./field[@name="voigt_document_ids"]')[0]
         integration_title = page.xpath('./separator[@string="Integração"]')[0]
         self.assertLess(page.index(checklist), page.index(proposal_title))
@@ -1679,6 +1681,36 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertIn('group_voigt_recruitment_manager', source_refuse.get('groups'))
         create_employee = root.xpath("//header/button[@name='create_employee_from_applicant']")[0]
         self.assertIn("stage_id.voigt_gate == 'offer_decision'", create_employee.get('invisible'))
+
+    def test_offer_action_visibility_tracks_stage_and_candidate_state(self):
+        proposal_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Proposta - visibilidade de ações', 'sequence': 900,
+            'voigt_gate': 'offer_decision',
+        })
+        proposal_applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - ações de proposta visíveis', 'job_id': self.job.id,
+            'stage_id': proposal_stage.id,
+        })
+        other_stage_applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - fora da proposta', 'job_id': self.job.id,
+            'stage_id': self.screening_stage.id,
+        })
+        self.assertTrue(proposal_applicant.voigt_offer_actions_visible)
+        self.assertFalse(other_stage_applicant.voigt_offer_actions_visible)
+
+        archived_applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - proposta arquivada', 'job_id': self.job.id,
+            'stage_id': proposal_stage.id,
+        })
+        archived_applicant.action_archive()
+        self.assertFalse(archived_applicant.voigt_offer_actions_visible)
+
+        employee = self.env['hr.employee'].sudo().create({
+            'name': proposal_applicant.partner_name,
+            'applicant_ids': [(4, proposal_applicant.id)],
+        })
+        self.assertEqual(proposal_applicant.employee_id, employee)
+        self.assertFalse(proposal_applicant.voigt_offer_actions_visible)
 
     def test_rq078_requires_distinct_approvals_and_prefills_native_departure(self):
         applicant = self.env['hr.applicant'].create({
