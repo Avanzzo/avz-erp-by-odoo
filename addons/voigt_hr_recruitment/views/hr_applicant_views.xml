@@ -21,6 +21,10 @@
             </xpath>
             <xpath expr="//header/field[@name='stage_id']" position="attributes">
                 <attribute name="widget">voigt_applicant_stage_statusbar</attribute>
+                <attribute name="readonly">voigt_stage_transition_locked</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='stage_id']" position="before">
+                <field name="voigt_stage_transition_locked" invisible="1" />
             </xpath>
             <xpath expr="//sheet/group[1]/group[2]/field[@name='recruiter_id']" position="attributes">
                 <attribute name="invisible">1</attribute>

@@ -1625,6 +1625,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(applicant.active)
         self.assertEqual(applicant.application_status, 'refused')
         self.assertEqual(applicant.voigt_offer_decision, 'refused')
+        self.assertTrue(applicant.voigt_stage_transition_locked)
         self.assertEqual(applicant.refuse_reason_id, reason)
         self.assertFalse(applicant.employee_id)
         self.assertFalse(applicant.voigt_onboarding_ids)
@@ -1632,6 +1633,67 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertTrue(talent.is_pool_applicant)
         self.assertFalse(talent.job_id)
         self.assertIn(pool, talent.talent_pool_ids)
+        for stage in (self.screening_stage, self.env['hr.recruitment.stage'].create({
+            'name': 'Etapa posterior à recusa - teste', 'sequence': 71,
+        })):
+            with self.assertRaisesRegex(UserError, 'não pode mudar de etapa'):
+                applicant.write({'stage_id': stage.id})
+        with self.assertRaisesRegex(UserError, 'não pode ser reaberta'):
+            applicant.write({'active': True})
+
+    def test_proposal_stage_can_only_be_left_by_acceptance_action(self):
+        proposal_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Proposta - trava de transição', 'sequence': 900, 'voigt_gate': 'offer_decision',
+        })
+        next_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Etapa posterior à proposta - teste', 'sequence': 910,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - trava da proposta', 'job_id': self.job.id,
+            'stage_id': proposal_stage.id,
+        })
+        self.assertTrue(applicant.voigt_stage_transition_locked)
+        with self.assertRaisesRegex(UserError, 'use “Aceitar proposta e contratar”'):
+            applicant.write({'stage_id': self.screening_stage.id})
+        with self.assertRaisesRegex(UserError, 'use “Aceitar proposta e contratar”'):
+            applicant.write({'stage_id': next_stage.id})
+        self.assertEqual(applicant.stage_id, proposal_stage)
+        self.assertEqual(applicant.voigt_offer_decision, 'pending')
+        self.assertFalse(applicant.employee_id)
+
+    def test_proposal_stage_statusbar_is_readonly_until_a_decision(self):
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        stage = root.xpath("//header/field[@name='stage_id']")[0]
+        lock = root.xpath("//header/field[@name='voigt_stage_transition_locked']")[0]
+        self.assertEqual(stage.get('readonly'), 'voigt_stage_transition_locked')
+        self.assertEqual(lock.get('invisible'), '1')
+
+    def test_offer_refusal_wizard_limits_talent_pools_to_active_compatible_companies(self):
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - domínio do banco teste', 'job_id': self.job.id,
+        })
+        reason = self.env['hr.applicant.refuse.reason'].sudo().create({'name': 'Recusa - domínio teste'})
+        pool = self.env['hr.talent.pool'].sudo().create({
+            'name': 'Banco de talentos - domínio teste', 'company_id': applicant.company_id.id,
+        })
+        wizard = self.env['voigt.offer.refusal.wizard'].create({
+            'applicant_id': applicant.id, 'refuse_reason_id': reason.id, 'talent_pool_id': pool.id,
+        })
+        self.assertEqual(wizard.company_id, applicant.company_id)
+        view = self.env['voigt.offer.refusal.wizard'].get_view(
+            view_id=self.env.ref('voigt_hr_recruitment.voigt_offer_refusal_wizard_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        domain = root.xpath("//field[@name='talent_pool_id']")[0].get('domain')
+        self.assertIn("('active', '=', True)", domain)
+        self.assertIn("('company_id', '=', False)", domain)
+        self.assertIn("('company_id', '=', company_id)", domain)
+        self.assertEqual(root.xpath("//field[@name='company_id']/@invisible"), ['1'])
 
     def test_integration_stage_requires_acceptance_and_employee_and_is_hired_stage(self):
         integration_stage = self.env['hr.recruitment.stage'].create({

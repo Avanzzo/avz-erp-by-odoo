@@ -54,6 +54,7 @@ class HrApplicant(models.Model):
         ('pending', 'Aguardando decisão'), ('accepted', 'Proposta aceita'), ('refused', 'Proposta recusada'),
     ], string='Decisão da proposta', default='pending', readonly=True, copy=False, tracking=True)
     voigt_offer_actions_visible = fields.Boolean(compute='_compute_voigt_offer_actions_visible')
+    voigt_stage_transition_locked = fields.Boolean(compute='_compute_voigt_stage_transition_locked')
     voigt_matrix_adherence = fields.Selection([
         ('pending', 'Pendente'),
         ('meets', 'Atende aos requisitos avaliados'),
@@ -70,6 +71,14 @@ class HrApplicant(models.Model):
                 and applicant.stage_id.voigt_gate == 'offer_decision'
                 and applicant.voigt_offer_decision == 'pending'
                 and not applicant.employee_id
+            )
+
+    @api.depends('stage_id.voigt_gate', 'voigt_offer_decision')
+    def _compute_voigt_stage_transition_locked(self):
+        for applicant in self:
+            applicant.voigt_stage_transition_locked = bool(
+                applicant.voigt_offer_decision == 'refused'
+                or applicant.stage_id.voigt_gate == 'offer_decision'
             )
 
     @api.depends(
@@ -365,8 +374,30 @@ class HrApplicant(models.Model):
             raise UserError(self.env._('Occupational fitness is computed from its restricted assessment record.'))
         if 'voigt_offer_decision' in vals:
             raise UserError(self.env._('Registre o aceite ou a recusa usando as ações da proposta.'))
+        if vals.get('active') and any(applicant.voigt_offer_decision == 'refused' for applicant in self):
+            raise UserError(self.env._(
+                'Esta candidatura foi encerrada após a recusa e não pode ser reaberta. '
+                'Para entrevistar novamente, crie uma nova candidatura.'
+            ))
         if 'stage_id' in vals:
             target_stage = self.env['hr.recruitment.stage'].browse(vals['stage_id'])
+            for applicant in self:
+                if applicant.voigt_offer_decision == 'refused' and target_stage != applicant.stage_id:
+                    raise UserError(self.env._(
+                        'Esta candidatura foi encerrada após a recusa e não pode mudar de etapa. '
+                        'Para entrevistar novamente, crie uma nova candidatura.'
+                    ))
+                if applicant.stage_id.voigt_gate == 'offer_decision' and target_stage != applicant.stage_id:
+                    if not (
+                        applicant.voigt_offer_decision == 'accepted'
+                        and applicant.employee_id
+                        and target_stage.voigt_gate == 'integration'
+                        and target_stage.hired_stage
+                    ):
+                        raise UserError(self.env._(
+                            'Na etapa de proposta, use “Aceitar proposta e contratar” ou '
+                            '“Recusar proposta e enviar ao banco de talentos”.'
+                        ))
             if target_stage.voigt_gate == 'integration':
                 for applicant in self:
                     decision = vals.get('voigt_offer_decision', applicant.voigt_offer_decision)

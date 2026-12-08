@@ -6,6 +6,7 @@ class VoigtOfferRefusalWizard(models.TransientModel):
     _description = 'Recusa de proposta Voigt e inclusão no banco de talentos'
 
     applicant_id = fields.Many2one('hr.applicant', required=True, readonly=True)
+    company_id = fields.Many2one(related='applicant_id.company_id')
     refuse_reason_id = fields.Many2one('hr.applicant.refuse.reason', required=True, string='Motivo da recusa')
     talent_pool_id = fields.Many2one('hr.talent.pool', required=True, string='Banco de talentos')
 

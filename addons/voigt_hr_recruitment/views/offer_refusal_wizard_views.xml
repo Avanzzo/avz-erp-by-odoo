@@ -6,8 +6,9 @@
             <form string="Recusar proposta">
                 <group>
                     <field name="applicant_id" />
+                    <field name="company_id" invisible="1" />
                     <field name="refuse_reason_id" />
-                    <field name="talent_pool_id" domain="[('active', '=', True), ('company_id', 'in', [False, applicant_id.company_id])]" />
+                    <field name="talent_pool_id" domain="[('active', '=', True), '|', ('company_id', '=', False), ('company_id', '=', company_id)]" />
                 </group>
                 <div class="alert alert-info" role="status">
                     A candidatura será encerrada com o motivo selecionado. O Odoo criará um perfil de talento sem vínculo com a vaga e o adicionará ao banco escolhido.
