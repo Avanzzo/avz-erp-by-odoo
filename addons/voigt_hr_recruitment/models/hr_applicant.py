@@ -541,6 +541,41 @@ class HrApplicant(models.Model):
         self._create_voigt_onboarding_for_hired()
         return action
 
+    def _voigt_get_or_create_hired_integration_stage(self):
+        """Return the unique RQ 006 hired stage for this vacancy.
+
+        Existing configured stages are reused. If the vacancy has none, the
+        proposal acceptance flow creates one vacancy-specific stage so the
+        recruiter does not need to leave the decision flow to configure it.
+        Ambiguous configurations remain an explicit error for an administrator
+        to resolve; silently choosing one could send the new employee to the
+        wrong pipeline.
+        """
+        self.ensure_one()
+        Stage = self.env['hr.recruitment.stage'].sudo()
+        domain = [
+            ('voigt_gate', '=', 'integration'),
+            ('hired_stage', '=', True),
+            '|', ('job_ids', '=', False), ('job_ids', 'in', [self.job_id.id]),
+        ]
+        stages = Stage.search(domain, order='sequence, id')
+        if not stages:
+            proposal_sequence = self.stage_id.sequence or 10
+            stages = Stage.create({
+                'name': self.env._('Integração / acompanhamento (RQ 006) - %(job)s', job=self.job_id.name),
+                'sequence': proposal_sequence + 10,
+                'job_ids': [(6, 0, [self.job_id.id])],
+                'company_id': self.company_id.id,
+                'voigt_gate': 'integration',
+                'hired_stage': True,
+            })
+        if len(stages) != 1:
+            raise UserError(self.env._(
+                'Há mais de uma etapa de integração RQ 006 marcada como Etapa contratada para esta vaga. '
+                'Peça a um administrador para manter apenas uma e tente novamente.'
+            ))
+        return stages
+
     def action_voigt_accept_offer(self):
         self.ensure_one()
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
@@ -550,20 +585,12 @@ class HrApplicant(models.Model):
         if self.employee_id:
             raise UserError(self.env._('Esta candidatura já possui um empregado vinculado.'))
         self._check_voigt_stage_gate('offer')
-        integration_stages = self.env['hr.recruitment.stage'].search([
-            ('voigt_gate', '=', 'integration'), ('hired_stage', '=', True),
-            '|', ('job_ids', '=', False), ('job_ids', 'in', [self.job_id.id]),
-        ])
-        if len(integration_stages) != 1:
-            raise UserError(self.env._(
-                'Configure exatamente uma etapa de integração RQ 006 marcada como Etapa contratada para esta vaga.'
-            ))
+        integration_stage = self._voigt_get_or_create_hired_integration_stage()
         super(HrApplicant, self).write({'voigt_offer_decision': 'accepted'})
         self.create_employee_from_applicant()
         self.invalidate_recordset(['employee_id'])
         if not self.employee_id:
             raise UserError(self.env._('O Odoo não criou o empregado; a candidatura permanece sem aceite concluído.'))
-        integration_stage = integration_stages
         self._check_voigt_stage_gate('integration')
         self.write({'stage_id': integration_stage.id})
         if not self.voigt_onboarding_ids:
@@ -574,6 +601,7 @@ class HrApplicant(models.Model):
                 'title': self.env._('Proposta aceita'),
                 'message': self.env._('Empregado criado e candidatura movida para a integração RQ 006.'),
                 'type': 'success', 'sticky': False,
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
             },
         }
 

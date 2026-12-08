@@ -846,11 +846,6 @@ class TestVoigtRecruitment(BaseCommon):
             'name': 'Proposta e contrato de experiência - Tutorial', 'sequence': 50,
             'voigt_gate': 'offer_decision',
         })
-        hired_stage = self.env['hr.recruitment.stage'].with_user(administrator).create({
-            'name': 'Integração / acompanhamento (RQ 006) - Tutorial', 'sequence': 60,
-            'hired_stage': True, 'voigt_gate': 'integration',
-        })
-
         applicant.with_user(administrator).write({'stage_id': hr_stage.id})
         hr_assessment = self.env['voigt.applicant.assessment'].with_user(administrator).create({
             'applicant_id': applicant.id, 'assessment_type': 'hr', 'assessor_id': administrator.id,
@@ -875,13 +870,18 @@ class TestVoigtRecruitment(BaseCommon):
             [('applicant_id', '=', applicant.id)], limit=1,
         )
         self.assertFalse(onboarding, 'RQ 006 must wait until Odoo has an employee record.')
-        applicant.with_user(administrator).action_voigt_accept_offer()
+        result = applicant.with_user(administrator).action_voigt_accept_offer()
+        self.assertEqual(result['params']['next']['tag'], 'soft_reload')
         onboarding = self.env['voigt.onboarding'].with_user(administrator).search(
             [('applicant_id', '=', applicant.id)], limit=1,
         )
         self.assertTrue(onboarding)
         self.assertEqual(onboarding.employee_id, applicant.employee_id)
-        self.assertEqual(applicant.stage_id, hired_stage)
+        hired_stage = applicant.stage_id
+        self.assertEqual(hired_stage.voigt_gate, 'integration')
+        self.assertTrue(hired_stage.hired_stage)
+        self.assertEqual(hired_stage.job_ids, job)
+        self.assertEqual(hired_stage.company_id, job.company_id)
         self.assertEqual(applicant.voigt_offer_decision, 'accepted')
         self.assertEqual(applicant.application_status, 'hired')
         trainer = self.env['hr.employee'].sudo().create({
@@ -900,6 +900,46 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertTrue(onboarding.practical_done)
         self.assertEqual(onboarding.final_evaluation, 'confirmed')
         self.assertEqual(applicant.stage_id, hired_stage)
+
+    def test_offer_acceptance_reuses_the_unique_hired_integration_stage(self):
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - etapa RQ 006 reutilizada', 'job_id': self.job.id,
+            'stage_id': self.env['hr.recruitment.stage'].create({
+                'name': 'Proposta - reutilização RQ 006', 'sequence': 70,
+                'voigt_gate': 'offer_decision',
+            }).id,
+        })
+        configured_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Integração RQ 006 - existente', 'sequence': 80,
+            'job_ids': [(6, 0, [self.job.id])], 'voigt_gate': 'integration', 'hired_stage': True,
+        })
+
+        result = applicant._voigt_get_or_create_hired_integration_stage()
+
+        self.assertEqual(result, configured_stage)
+        self.assertEqual(self.env['hr.recruitment.stage'].search_count([
+            ('voigt_gate', '=', 'integration'), ('hired_stage', '=', True),
+            ('job_ids', 'in', [self.job.id]),
+        ]), 1)
+
+    def test_offer_acceptance_rejects_ambiguous_hired_integration_stages(self):
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - etapas RQ 006 duplicadas', 'job_id': self.job.id,
+            'stage_id': self.env['hr.recruitment.stage'].create({
+                'name': 'Proposta - duplicidade RQ 006', 'sequence': 70,
+                'voigt_gate': 'offer_decision',
+            }).id,
+        })
+        for index in range(2):
+            self.env['hr.recruitment.stage'].create({
+                'name': 'Integração RQ 006 duplicada %s' % index, 'sequence': 80 + index,
+                'job_ids': [(6, 0, [self.job.id])], 'voigt_gate': 'integration', 'hired_stage': True,
+            })
+
+        with self.assertRaisesRegex(UserError, 'mais de uma etapa de integração RQ 006'):
+            applicant._voigt_get_or_create_hired_integration_stage()
+        self.assertFalse(applicant.employee_id)
+        self.assertEqual(applicant.voigt_offer_decision, 'pending')
 
     def test_request_requires_two_distinct_approvers_and_reopens_when_changed(self):
         group_ids = [
