@@ -70,6 +70,7 @@ class VoigtApplicantDocument(models.Model):
             super(VoigtApplicantDocument, item).write({
                 'state': 'verified', 'verified_by_id': self.env.user.id, 'verified_at': fields.Datetime.now(),
             })
+        self._voigt_try_advance_applicants_after_completion()
 
     def action_waive(self):
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
@@ -82,6 +83,14 @@ class VoigtApplicantDocument(models.Model):
             super(VoigtApplicantDocument, item).write({
                 'state': 'waived', 'verified_by_id': self.env.user.id, 'verified_at': fields.Datetime.now(),
             })
+        self._voigt_try_advance_applicants_after_completion()
+
+    def _voigt_try_advance_applicants_after_completion(self):
+        applicants = self.mapped('applicant_id').filtered(
+            lambda applicant: applicant.stage_id.voigt_gate == 'offer'
+        )
+        for applicant in applicants:
+            applicant._voigt_advance_after_checklist_completion()
 
     def unlink(self):
         if any(item.state in ('verified', 'waived') for item in self):

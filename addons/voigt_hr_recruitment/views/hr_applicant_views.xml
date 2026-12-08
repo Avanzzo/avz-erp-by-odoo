@@ -9,12 +9,6 @@
                 <button name="action_voigt_open_matrix_outcome_closure" type="object" string="Encerrar e enviar ao banco de talentos"
                     groups="voigt_hr_recruitment.group_voigt_recruitment_manager"
                     invisible="not active or employee_id or voigt_matrix_adherence not in ['pending', 'does_not_meet']" />
-                <button name="action_voigt_accept_offer" type="object" string="Aceitar proposta e contratar" class="btn-primary"
-                    groups="voigt_hr_recruitment.group_voigt_recruitment_manager"
-                    invisible="not active or stage_id.voigt_gate != 'offer_decision' or voigt_offer_decision != 'pending' or employee_id" />
-                <button name="action_voigt_refuse_offer" type="object" string="Recusar proposta e enviar ao banco de talentos"
-                    groups="voigt_hr_recruitment.group_voigt_recruitment_manager"
-                    invisible="not active or stage_id.voigt_gate != 'offer_decision' or voigt_offer_decision != 'pending' or employee_id" />
             </xpath>
             <xpath expr="//header/button[@name='create_employee_from_applicant']" position="attributes">
                 <attribute name="invisible">employee_id or not active or not date_closed or stage_id.voigt_gate == 'offer_decision'</attribute>
@@ -92,6 +86,16 @@
                             <field name="waiver_reason" width="[150px]" class="o_list_text" />
                         </list>
                     </field>
+                    <separator string="Decisão da proposta"
+                        invisible="not active or stage_id.voigt_gate != 'offer_decision' or voigt_offer_decision != 'pending' or employee_id" />
+                    <group col="2"
+                        invisible="not active or stage_id.voigt_gate != 'offer_decision' or voigt_offer_decision != 'pending' or employee_id">
+                        <button name="action_voigt_accept_offer" type="object" string="Aceitar proposta e contratar"
+                            class="btn-primary" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
+                        <button name="action_voigt_refuse_offer" type="object"
+                            string="Recusar proposta e enviar ao banco de talentos"
+                            groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
+                    </group>
                     <separator string="Integração" />
                     <group col="1">
                         <field name="voigt_onboarding_ids" nolabel="1">

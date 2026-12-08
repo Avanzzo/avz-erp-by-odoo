@@ -321,6 +321,12 @@ class HrApplicant(models.Model):
             return False
         return self._voigt_advance_to_next_stage('admission')
 
+    def _voigt_advance_after_checklist_completion(self):
+        self.ensure_one()
+        if not self.voigt_checklist_complete:
+            return False
+        return self._voigt_advance_to_next_stage('offer')
+
     @api.model_create_multi
     def create(self, vals_list):
         if any('voigt_occupational_fitness' in vals for vals in vals_list):

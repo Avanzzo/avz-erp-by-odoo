@@ -1086,6 +1086,50 @@ class TestVoigtRecruitment(BaseCommon):
             applicant.write({'stage_id': offer_stage.id})
         self.assertEqual(applicant.stage_id, conference_stage)
 
+    def test_verifying_last_required_document_advances_from_conference(self):
+        medical_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Exame ocupacional - conferência automática', 'sequence': 330, 'voigt_gate': 'medical',
+        })
+        admission_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Admissão - conferência automática', 'sequence': 331, 'voigt_gate': 'admission',
+        })
+        conference_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Conferência RQ 052 - avanço automático', 'sequence': 332, 'voigt_gate': 'offer',
+        })
+        offer_stage = self.env['hr.recruitment.stage'].create({
+            'name': 'Proposta - após conferência automática', 'sequence': 333, 'voigt_gate': 'offer_decision',
+        })
+        administrator = self.env.ref('base.user_admin')
+        request = self.env['voigt.recruitment.request'].with_user(administrator).create({
+            'company_id': self.company.id, 'department_id': self.department.id,
+            'requested_job_id': self.job.id, 'quantity': 1, 'employment_type': 'permanent',
+            'reason': 'headcount', 'justification': 'Vaga fictícia para teste de avanço após conferência.',
+            'work_schedule': 'Turno de teste', 'salary_reference': 'Referência fictícia',
+        })
+        request.with_user(administrator).action_submit()
+        request.with_user(administrator).action_approve_department()
+        request.with_user(administrator).action_approve_director()
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - conferência automática', 'job_id': self.job.id,
+            'stage_id': medical_stage.id,
+        })
+        applicant.action_request_occupational_fitness()
+        applicant.voigt_occupational_assessment_ids.action_mark_fit()
+        self.assertEqual(applicant.stage_id, admission_stage)
+
+        required_documents = applicant.voigt_document_ids.filtered('required')
+        required_documents.write({'state': 'requested'})
+        self.assertEqual(applicant.stage_id, conference_stage)
+        required_documents.action_mark_received()
+        required_documents[:-1].action_verify()
+        self.assertEqual(applicant.stage_id, conference_stage)
+        self.assertFalse(applicant.voigt_checklist_complete)
+
+        required_documents[-1:].action_verify()
+
+        self.assertTrue(applicant.voigt_checklist_complete)
+        self.assertEqual(applicant.stage_id, offer_stage)
+
     def test_approved_assessment_auto_advances_and_respects_director_gate(self):
         director_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Entrevista diretoria - avanço automático',
@@ -1606,16 +1650,35 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(applicant.voigt_onboarding_ids)
 
     def test_offer_stage_exposes_only_the_audited_decision_actions(self):
-        view = self.env.ref('voigt_hr_recruitment.hr_applicant_view_form_inherit_voigt').sudo()
-        root = etree.fromstring(view.arch_db.encode())
-        accept = root.xpath("//button[@name='action_voigt_accept_offer']")[0]
-        refuse = root.xpath("//button[@name='action_voigt_refuse_offer']")[0]
-        self.assertIn("stage_id.voigt_gate != 'offer_decision'", accept.get('invisible'))
-        self.assertIn("stage_id.voigt_gate != 'offer_decision'", refuse.get('invisible'))
+        view = self.env['hr.applicant'].get_view(
+            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
+            view_type='form',
+        )
+        root = etree.fromstring(view['arch'].encode())
+        page = root.xpath("//page[@name='voigt_recruitment']")[0]
+        self.assertFalse(root.xpath("//header/button[@name='action_voigt_accept_offer']"))
+        self.assertFalse(root.xpath("//header/button[@name='action_voigt_refuse_offer']"))
+        proposal_title = page.xpath('./separator[@string="Decisão da proposta"]')[0]
+        proposal_group = page.xpath('./group[./button[@name="action_voigt_accept_offer"]]')[0]
+        accept = proposal_group.xpath('./button[@name="action_voigt_accept_offer"]')[0]
+        refuse = proposal_group.xpath('./button[@name="action_voigt_refuse_offer"]')[0]
+        self.assertIn("stage_id.voigt_gate != 'offer_decision'", proposal_title.get('invisible'))
+        self.assertIn("stage_id.voigt_gate != 'offer_decision'", proposal_group.get('invisible'))
+        checklist = page.xpath('./field[@name="voigt_document_ids"]')[0]
+        integration_title = page.xpath('./separator[@string="Integração"]')[0]
+        self.assertLess(page.index(checklist), page.index(proposal_title))
+        self.assertLess(page.index(proposal_title), page.index(proposal_group))
+        self.assertLess(page.index(proposal_group), page.index(integration_title))
         self.assertEqual(accept.get('string'), 'Aceitar proposta e contratar')
         self.assertEqual(refuse.get('string'), 'Recusar proposta e enviar ao banco de talentos')
-        create_employee = root.xpath("//xpath[@expr=\"//header/button[@name='create_employee_from_applicant']\"]")[0]
-        self.assertIn("stage_id.voigt_gate == 'offer_decision'", create_employee.xpath('./attribute[@name="invisible"]/text()')[0])
+        source_view = self.env.ref('voigt_hr_recruitment.hr_applicant_view_form_inherit_voigt').sudo()
+        source_root = etree.fromstring(source_view.arch_db.encode())
+        source_accept = source_root.xpath("//button[@name='action_voigt_accept_offer']")[0]
+        source_refuse = source_root.xpath("//button[@name='action_voigt_refuse_offer']")[0]
+        self.assertIn('group_voigt_recruitment_manager', source_accept.get('groups'))
+        self.assertIn('group_voigt_recruitment_manager', source_refuse.get('groups'))
+        create_employee = root.xpath("//header/button[@name='create_employee_from_applicant']")[0]
+        self.assertIn("stage_id.voigt_gate == 'offer_decision'", create_employee.get('invisible'))
 
     def test_rq078_requires_distinct_approvals_and_prefills_native_departure(self):
         applicant = self.env['hr.applicant'].create({
@@ -1823,7 +1886,7 @@ class TestVoigtRecruitment(BaseCommon):
             [section.get('string') for section in page.xpath('./separator')],
             [
                 'Avaliações do processo seletivo', 'Aptidão ocupacional', 'Avaliações ocupacionais',
-                'Checklist de admissão', 'Checklist adicional', 'Integração',
+                'Checklist de admissão', 'Checklist adicional', 'Decisão da proposta', 'Integração',
             ],
         )
         self.assertEqual(
