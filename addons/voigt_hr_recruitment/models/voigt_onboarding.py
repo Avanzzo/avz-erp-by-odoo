@@ -247,9 +247,12 @@ class VoigtOnboarding(models.Model):
     def action_end_probation(self):
         self.ensure_one()
         if not self.employee_id:
-            raise UserError(self.env._('Create the employee record before starting RQ 006 onboarding.'))
-        if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
-            raise UserError(self.env._('Only Voigt recruitment managers can request the end of the experience period.'))
+            raise UserError(self.env._('Crie o registro de funcionário antes de iniciar a integração RQ 006.'))
+        if not (
+            self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager')
+            or self.env.user.has_group('base.group_system')
+        ):
+            raise UserError(self.env._('Somente gestores Voigt ou administradores do sistema podem solicitar o desligamento no período de experiência.'))
         return {
             'type': 'ir.actions.act_window', 'name': self.env._('Solicitação de desligamento RQ 078'),
             'res_model': 'voigt.employee.departure.request', 'view_mode': 'form', 'target': 'new',

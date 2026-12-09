@@ -257,12 +257,12 @@ As datas iniciais servem como lembretes operacionais e devem ser confirmadas por
 Para encerramento por recusa de proposta, use a ação dedicada da seção **Decisão da proposta**. Para desligamento durante a integração, siga este roteiro:
 
 1. Abra a candidatura e, na seção **Integração**, clique em **Abrir** para acessar o registro RQ 006.
-2. Clique em **Solicitar desligamento (RQ 078)**. Na solicitação, confira **Candidato**, **Funcionário** e **Integração RQ 006**; selecione **Tipo de desligamento** e, quando aplicável, **Tipo de aviso prévio** e **Data do aviso prévio**.
-3. Informe a **Justificativa do desligamento**, a **Data do desligamento** e selecione o **Motivo do desligamento** correspondente à configuração nativa do Odoo. Salve e clique em **Enviar para aprovação**.
-4. Uma pessoa autorizada diferente do solicitante abre a solicitação e usa **Aprovar pela diretoria**. Uma segunda pessoa, diferente do solicitante e do aprovador anterior, usa **Aprovar por RH/DP**.
+2. Gestores Voigt e administradores do sistema podem abrir o RQ 006 e iniciar **Solicitar desligamento (RQ 078)**. Confira **Candidato**, **Funcionário** e **Integração RQ 006**; selecione **Tipo de desligamento** e, quando aplicável, **Tipo de aviso prévio** e **Data do aviso prévio**.
+3. Informe a **Justificativa**, a **Data do desligamento** e selecione o **Motivo do desligamento** cadastrado no Odoo. Confira também os campos obrigatórios. Clique em **Enviar para aprovação da diretoria**; o sistema salva o registro e o formulário é atualizado para **Aguardando diretoria**.
+4. Uma pessoa autorizada aprova a solicitação pela diretoria. Depois da aprovação, o estado muda para **Aguardando RH/DP** e o botão **Aprovar por RH/DP** fica disponível. Para usuários operacionais, cada aprovação deve ser feita por uma pessoa diferente do solicitante e das aprovações anteriores. Usuários administradores do sistema podem aprovar a própria solicitação nas duas etapas.
 5. Depois das duas aprovações, clique em **Registrar no Odoo**. Confira os dados na tela nativa de fim da colaboração e aplique ou agende o desligamento conforme a orientação de RH/DP.
 
-A solicitação mostra também os campos de auditoria **Aprovador da diretoria**, **Aprovação da diretoria em**, **Aprovador de RH/DP**, **Aprovação de RH/DP em** e **Registro do desligamento no Odoo**. A integração só fica encerrada depois que o Odoo aplica o registro nativo de desligamento. Não use esses caminhos como substitutos de análises ou obrigações de RH/DP.
+A barra de status e o aviso exibido no formulário indicam a etapa atual e a próxima ação. A solicitação mostra também os campos de auditoria **Aprovador da diretoria**, **Aprovação da diretoria em**, **Aprovador de RH/DP**, **Aprovação de RH/DP em** e **Registro do desligamento no Odoo**. Depois das duas aprovações, o botão **Registrar no Odoo** abre o registro nativo. A integração só fica encerrada depois que o Odoo aplica o desligamento. Não use esses caminhos como substitutos de análises ou obrigações de RH/DP.
 
 Para consultar histórico, abra a candidatura e veja a aba **Processo Voigt**, os registros de avaliação, o checklist e a integração relacionada. A trilha de auditoria informa quem tomou decisões e quando. Mantenha cada nova seleção em uma candidatura própria e preserve o histórico anterior.
 

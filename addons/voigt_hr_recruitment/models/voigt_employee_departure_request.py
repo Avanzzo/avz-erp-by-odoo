@@ -87,31 +87,36 @@ class VoigtEmployeeDepartureRequest(models.Model):
         return super().write(vals)
 
     def action_submit(self):
+        self._check_manager()
         for request in self:
             if request.state != 'draft':
                 raise UserError(self.env._('Somente solicitações RQ 078 em rascunho podem ser enviadas.'))
-            if not request.justification.strip():
+            if not (request.justification or '').strip():
                 raise UserError(self.env._('Informe a justificativa do desligamento.'))
             super(VoigtEmployeeDepartureRequest, request).write({'state': 'to_director'})
+        return {'type': 'ir.actions.client', 'tag': 'soft_reload'}
 
     def action_approve_director(self):
         self._check_manager()
+        is_system_admin = self.env.user.has_group('base.group_system')
         for request in self:
             if request.state != 'to_director':
                 raise UserError(self.env._('A solicitação não está aguardando aprovação da diretoria.'))
-            if request.requester_id == self.env.user:
+            if request.requester_id == self.env.user and not is_system_admin:
                 raise UserError(self.env._('A aprovação da diretoria deve ser feita por outra pessoa.'))
             super(VoigtEmployeeDepartureRequest, request).write({
                 'state': 'to_hr', 'director_approver_id': self.env.user.id,
                 'director_approved_at': fields.Datetime.now(),
             })
+        return {'type': 'ir.actions.client', 'tag': 'soft_reload'}
 
     def action_approve_hr(self):
         self._check_manager()
+        is_system_admin = self.env.user.has_group('base.group_system')
         for request in self:
             if request.state != 'to_hr':
                 raise UserError(self.env._('A solicitação não está aguardando aprovação de RH/DP.'))
-            if self.env.user in (request.requester_id | request.director_approver_id):
+            if not is_system_admin and self.env.user in (request.requester_id | request.director_approver_id):
                 raise UserError(self.env._('A aprovação de RH/DP deve ser feita por pessoa diferente das aprovações anteriores.'))
             if not request.departure_reason_id:
                 raise UserError(self.env._('Selecione o motivo correspondente no Odoo antes de aprovar.'))
@@ -119,6 +124,7 @@ class VoigtEmployeeDepartureRequest(models.Model):
                 'state': 'approved', 'hr_approver_id': self.env.user.id,
                 'hr_approved_at': fields.Datetime.now(),
             })
+        return {'type': 'ir.actions.client', 'tag': 'soft_reload'}
 
     def action_open_odoo_departure(self):
         self.ensure_one()
@@ -139,8 +145,11 @@ class VoigtEmployeeDepartureRequest(models.Model):
         return action
 
     def _check_manager(self):
-        if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
-            raise UserError(self.env._('Somente gestores de recrutamento Voigt podem aprovar ou registrar a RQ 078.'))
+        if not (
+            self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager')
+            or self.env.user.has_group('base.group_system')
+        ):
+            raise UserError(self.env._('Somente gestores Voigt ou administradores do sistema podem operar a RQ 078.'))
 
 
 class HrEmployeeDeparture(models.Model):

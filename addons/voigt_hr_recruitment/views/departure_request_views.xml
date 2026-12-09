@@ -15,13 +15,31 @@
         <field name="arch" type="xml">
             <form string="Solicitação de desligamento RQ 078">
                 <header>
-                    <button name="action_submit" type="object" string="Enviar para aprovação" class="btn-primary" invisible="state != 'draft'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
-                    <button name="action_approve_director" type="object" string="Aprovar pela diretoria" class="btn-primary" invisible="state != 'to_director'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
-                    <button name="action_approve_hr" type="object" string="Aprovar por RH/DP" class="btn-primary" invisible="state != 'to_hr'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
-                    <button name="action_open_odoo_departure" type="object" string="Registrar no Odoo" class="btn-primary" invisible="state != 'approved'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
+                    <button name="action_submit" type="object" string="Enviar para aprovação da diretoria" class="btn-primary" invisible="state != 'draft'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager,base.group_system" />
+                    <button name="action_approve_director" type="object" string="Aprovar pela diretoria" class="btn-primary" invisible="state != 'to_director'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager,base.group_system" />
+                    <button name="action_approve_hr" type="object" string="Aprovar por RH/DP" class="btn-primary" invisible="state != 'to_hr'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager,base.group_system" />
+                    <button name="action_open_odoo_departure" type="object" string="Registrar no Odoo" class="btn-primary" invisible="state != 'approved'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager,base.group_system" />
                     <field name="state" widget="statusbar" statusbar_visible="draft,to_director,to_hr,approved,planned,completed" />
                 </header>
                 <sheet>
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+                        Preencha os dados obrigatórios e clique em Enviar para aprovação da diretoria. A solicitação será salva antes do envio.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'to_director'">
+                        Próxima etapa: aprovação da diretoria. Depois, a solicitação seguirá para aprovação de RH/DP. Administradores do sistema podem aprovar a própria solicitação.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'to_hr'">
+                        Próxima etapa: aprovação de RH/DP. Após a aprovação, registre o desligamento no Odoo. Administradores do sistema podem aprovar a própria solicitação.
+                    </div>
+                    <div class="alert alert-success" role="alert" invisible="state != 'approved'">
+                        Solicitação aprovada. Clique em Registrar no Odoo para conferir e aplicar ou agendar o desligamento.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'planned'">
+                        Desligamento agendado no Odoo. O fluxo será concluído quando a saída for aplicada.
+                    </div>
+                    <div class="alert alert-success" role="alert" invisible="state != 'completed'">
+                        Desligamento aplicado. O processo da RQ 078 está concluído.
+                    </div>
                     <div class="oe_title"><h1><field name="name" string="Solicitação" /></h1></div>
                     <group>
                         <group>
@@ -69,5 +87,5 @@
         <field name="res_model">voigt.employee.departure.request</field>
         <field name="view_mode">list,form</field>
     </record>
-    <menuitem id="voigt_employee_departure_request_menu" name="Desligamentos RQ 078" parent="voigt_recruitment_root_menu" action="voigt_employee_departure_request_action" sequence="25" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
+    <menuitem id="voigt_employee_departure_request_menu" name="Desligamentos RQ 078" parent="voigt_recruitment_root_menu" action="voigt_employee_departure_request_action" sequence="25" groups="voigt_hr_recruitment.group_voigt_recruitment_manager,base.group_system" />
 </odoo>

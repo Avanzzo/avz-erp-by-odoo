@@ -2083,15 +2083,16 @@ class TestVoigtRecruitment(BaseCommon):
             'departure_type': 'experience', 'justification': 'Não atingiu os requisitos do período de experiência.',
             'notice_type': 'not_applicable', 'dismissal_date': '2026-12-15',
         })
-        request.action_submit()
-        request.with_user(director).action_approve_director()
+        self.assertEqual(request.action_submit()['tag'], 'soft_reload')
+        self.assertEqual(request.state, 'to_director')
+        self.assertEqual(request.with_user(director).action_approve_director()['tag'], 'soft_reload')
         self.assertEqual(request.director_approver_id, director)
         with self.assertRaises(UserError):
             request.with_user(director).action_approve_hr()
         with self.assertRaises(UserError):
             request.with_user(hr_approver).action_approve_hr()
         request.write({'departure_reason_id': reason.id})
-        request.with_user(hr_approver).action_approve_hr()
+        self.assertEqual(request.with_user(hr_approver).action_approve_hr()['tag'], 'soft_reload')
         self.assertEqual(request.state, 'approved')
         self.assertEqual(request.hr_approver_id, hr_approver)
         with self.assertRaises(UserError):
@@ -2106,6 +2107,71 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(action['context']['default_departure_reason_id'], reason.id)
         self.assertEqual(action['context']['default_dismissal_date'], fields.Date.from_string('2026-12-15'))
         self.assertEqual(onboarding.final_evaluation, 'pending')
+
+    def test_rq078_system_administrator_can_approve_own_request_at_both_steps(self):
+        administrator = self.env.ref('base.user_admin')
+        self.assertTrue(administrator.has_group('base.group_system'))
+        self.env['voigt.employee.departure.request'].with_user(administrator).check_access('create')
+        applicant = self.env['hr.applicant'].with_user(administrator).create({
+            'partner_name': 'Candidato fictício para aprovação administrativa RQ 078',
+            'job_id': self.job.id,
+        })
+        employee = self.env['hr.employee'].sudo().create({
+            'name': applicant.partner_name,
+            'applicant_ids': [(4, applicant.id)],
+        })
+        onboarding_model = self.env['voigt.onboarding'].with_user(administrator)
+        onboarding_model.check_access('create')
+        onboarding = onboarding_model.create({
+            'applicant_id': applicant.id,
+            'admission_date': '2026-12-01',
+        })
+        self.assertEqual(
+            onboarding.action_end_probation()['res_model'],
+            'voigt.employee.departure.request',
+        )
+        reason = self.env['hr.departure.reason'].sudo().create({
+            'name': 'Término de experiência - aprovação administrativa de teste',
+        })
+        request = self.env['voigt.employee.departure.request'].with_user(administrator).create({
+            'applicant_id': applicant.id,
+            'employee_id': employee.id,
+            'onboarding_id': onboarding.id,
+            'departure_type': 'experience',
+            'justification': 'Registro fictício para validar as permissões administrativas.',
+            'notice_type': 'not_applicable',
+            'departure_reason_id': reason.id,
+        })
+
+        self.assertEqual(request.requester_id, administrator)
+        self.assertEqual(request.action_submit()['tag'], 'soft_reload')
+        self.assertEqual(request.state, 'to_director')
+        self.assertEqual(request.action_approve_director()['tag'], 'soft_reload')
+        self.assertEqual(request.state, 'to_hr')
+        self.assertEqual(request.director_approver_id, administrator)
+        self.assertEqual(request.action_approve_hr()['tag'], 'soft_reload')
+        self.assertEqual(request.state, 'approved')
+        self.assertEqual(request.hr_approver_id, administrator)
+
+    def test_rq078_form_shows_next_step_and_admin_actions(self):
+        form_view = etree.fromstring(self.env.ref(
+            'voigt_hr_recruitment.voigt_employee_departure_request_view_form',
+        ).sudo().arch_db)
+        buttons = {button.get('name'): button for button in form_view.xpath('.//header/button')}
+        self.assertEqual(
+            buttons['action_submit'].get('string'), 'Enviar para aprovação da diretoria',
+        )
+        self.assertIn('base.group_system', buttons['action_submit'].get('groups'))
+        self.assertIn('base.group_system', buttons['action_approve_director'].get('groups'))
+        self.assertIn('base.group_system', buttons['action_approve_hr'].get('groups'))
+        state_guidance = {
+            element.get('invisible'): ''.join(element.itertext()).strip()
+            for element in form_view.xpath('.//div[contains(@class, "alert")]')
+        }
+        self.assertIn("state != 'draft'", state_guidance)
+        self.assertIn('Enviar para aprovação da diretoria', state_guidance["state != 'draft'"])
+        self.assertIn("state != 'to_director'", state_guidance)
+        self.assertIn("state != 'to_hr'", state_guidance)
 
     def test_rq078_form_field_labels_are_translated_to_brazilian_portuguese(self):
         labels = self.env['voigt.employee.departure.request'].with_context(
