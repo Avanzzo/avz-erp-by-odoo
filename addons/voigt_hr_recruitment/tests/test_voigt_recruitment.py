@@ -2107,6 +2107,67 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(action['context']['default_dismissal_date'], fields.Date.from_string('2026-12-15'))
         self.assertEqual(onboarding.final_evaluation, 'pending')
 
+    def test_rq078_form_field_labels_are_translated_to_brazilian_portuguese(self):
+        labels = self.env['voigt.employee.departure.request'].with_context(
+            lang='pt_BR',
+        ).fields_get(attributes=['string'])
+
+        expected_labels = {
+            'name': 'Solicitação',
+            'applicant_id': 'Candidato',
+            'employee_id': 'Funcionário',
+            'onboarding_id': 'Integração RQ 006',
+            'departure_type': 'Tipo de desligamento',
+            'justification': 'Justificativa',
+            'notice_type': 'Tipo de aviso prévio',
+            'notice_date': 'Data do aviso prévio',
+            'dismissal_date': 'Data do desligamento',
+            'departure_reason_id': 'Motivo do desligamento',
+            'requester_id': 'Solicitante',
+            'director_approver_id': 'Aprovador da diretoria',
+            'director_approved_at': 'Aprovação da diretoria em',
+            'hr_approver_id': 'Aprovador de RH/DP',
+            'hr_approved_at': 'Aprovação de RH/DP em',
+            'departure_record_id': 'Registro do desligamento no Odoo',
+            'state': 'Estado',
+        }
+        self.assertEqual(
+            {name: labels[name]['string'] for name in expected_labels},
+            expected_labels,
+        )
+        self.assertEqual(
+            self.env['voigt.employee.departure.request'].with_context(
+                lang='pt_BR',
+            ).default_get(['name'])['name'],
+            'Nova solicitação',
+        )
+        form_view = etree.fromstring(self.env.ref(
+            'voigt_hr_recruitment.voigt_employee_departure_request_view_form',
+        ).sudo().arch_db)
+        form_labels = {
+            field.get('name'): field.get('string')
+            for field in form_view.xpath('.//field[@name]')
+            if field.get('string')
+        }
+        self.assertEqual(form_labels['applicant_id'], 'Candidato')
+        self.assertEqual(form_labels['onboarding_id'], 'Integração RQ 006')
+        self.assertEqual(form_labels['director_approver_id'], 'Aprovador da diretoria')
+
+        list_view = etree.fromstring(self.env.ref(
+            'voigt_hr_recruitment.voigt_employee_departure_request_view_list',
+        ).sudo().arch_db)
+        list_labels = {
+            field.get('name'): field.get('string')
+            for field in list_view.xpath('.//field[@name]')
+        }
+        self.assertEqual(list_labels, {
+            'name': 'Solicitação',
+            'employee_id': 'Funcionário',
+            'departure_type': 'Tipo de desligamento',
+            'dismissal_date': 'Data do desligamento',
+            'state': 'Estado',
+        })
+
     def test_stage_gates_include_each_recruitment_approval_checkpoint(self):
         gate_labels = dict(self.env['hr.recruitment.stage']._fields['voigt_gate'].selection)
         self.assertIn('director', gate_labels)

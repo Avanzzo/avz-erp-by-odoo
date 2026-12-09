@@ -13,7 +13,7 @@
         <field name="name">voigt.employee.departure.request.form</field>
         <field name="model">voigt.employee.departure.request</field>
         <field name="arch" type="xml">
-            <form>
+            <form string="Solicitação de desligamento RQ 078">
                 <header>
                     <button name="action_submit" type="object" string="Enviar para aprovação" class="btn-primary" invisible="state != 'draft'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
                     <button name="action_approve_director" type="object" string="Aprovar pela diretoria" class="btn-primary" invisible="state != 'to_director'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
@@ -22,29 +22,29 @@
                     <field name="state" widget="statusbar" statusbar_visible="draft,to_director,to_hr,approved,planned,completed" />
                 </header>
                 <sheet>
-                    <div class="oe_title"><h1><field name="name" /></h1></div>
+                    <div class="oe_title"><h1><field name="name" string="Solicitação" /></h1></div>
                     <group>
                         <group>
-                            <field name="applicant_id" />
-                            <field name="employee_id" />
-                            <field name="onboarding_id" />
-                            <field name="departure_type" />
-                            <field name="justification" />
+                            <field name="applicant_id" string="Candidato" />
+                            <field name="employee_id" string="Funcionário" />
+                            <field name="onboarding_id" string="Integração RQ 006" />
+                            <field name="departure_type" string="Tipo de desligamento" />
+                            <field name="justification" string="Justificativa" />
                         </group>
                         <group>
-                            <field name="notice_type" />
-                            <field name="notice_date" />
-                            <field name="dismissal_date" />
-                            <field name="departure_reason_id" options="{'no_create': True}" />
-                            <field name="requester_id" />
+                            <field name="notice_type" string="Tipo de aviso prévio" />
+                            <field name="notice_date" string="Data do aviso prévio" />
+                            <field name="dismissal_date" string="Data do desligamento" />
+                            <field name="departure_reason_id" string="Motivo do desligamento" options="{'no_create': True}" />
+                            <field name="requester_id" string="Solicitante" />
                         </group>
                     </group>
                     <group string="Aprovações e registro do desligamento">
-                        <field name="director_approver_id" />
-                        <field name="director_approved_at" />
-                        <field name="hr_approver_id" />
-                        <field name="hr_approved_at" />
-                        <field name="departure_record_id" />
+                        <field name="director_approver_id" string="Aprovador da diretoria" />
+                        <field name="director_approved_at" string="Aprovação da diretoria em" />
+                        <field name="hr_approver_id" string="Aprovador de RH/DP" />
+                        <field name="hr_approved_at" string="Aprovação de RH/DP em" />
+                        <field name="departure_record_id" string="Registro do desligamento no Odoo" />
                     </group>
                 </sheet>
                 <chatter />
@@ -56,11 +56,11 @@
         <field name="model">voigt.employee.departure.request</field>
         <field name="arch" type="xml">
             <list>
-                <field name="name" />
-                <field name="employee_id" />
-                <field name="departure_type" />
-                <field name="dismissal_date" />
-                <field name="state" />
+                <field name="name" string="Solicitação" />
+                <field name="employee_id" string="Funcionário" />
+                <field name="departure_type" string="Tipo de desligamento" />
+                <field name="dismissal_date" string="Data do desligamento" />
+                <field name="state" string="Estado" />
             </list>
         </field>
     </record>

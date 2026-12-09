@@ -8,32 +8,59 @@ class VoigtEmployeeDepartureRequest(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'id desc'
 
-    name = fields.Char(default='New', readonly=True, copy=False, tracking=True)
-    onboarding_id = fields.Many2one('voigt.onboarding', ondelete='restrict', tracking=True)
-    applicant_id = fields.Many2one('hr.applicant', required=True, ondelete='restrict', tracking=True)
-    employee_id = fields.Many2one('hr.employee', required=True, ondelete='restrict', tracking=True)
+    name = fields.Char(
+        string='Solicitação', default='Nova solicitação', readonly=True, copy=False, tracking=True,
+    )
+    onboarding_id = fields.Many2one(
+        'voigt.onboarding', string='Integração RQ 006', ondelete='restrict', tracking=True,
+    )
+    applicant_id = fields.Many2one(
+        'hr.applicant', string='Candidato', required=True, ondelete='restrict', tracking=True,
+    )
+    employee_id = fields.Many2one(
+        'hr.employee', string='Funcionário', required=True, ondelete='restrict', tracking=True,
+    )
     departure_type = fields.Selection([
         ('resignation', 'Pedido de demissão'), ('dismissal_cause', 'Dispensa por justa causa'),
         ('dismissal_no_cause', 'Dispensa sem justa causa'), ('experience', 'Término/dispensa no contrato de experiência'),
-    ], required=True, tracking=True)
-    justification = fields.Text(required=True, tracking=True)
+    ], string='Tipo de desligamento', required=True, tracking=True)
+    justification = fields.Text(string='Justificativa', required=True, tracking=True)
     notice_type = fields.Selection([
         ('worked', 'Aviso trabalhado'), ('indemnified', 'Aviso indenizado'), ('not_applicable', 'Não aplicável'),
-    ], tracking=True)
-    notice_date = fields.Date(tracking=True)
-    dismissal_date = fields.Date(required=True, default=fields.Date.context_today, tracking=True)
-    departure_reason_id = fields.Many2one('hr.departure.reason', tracking=True)
-    requester_id = fields.Many2one('res.users', required=True, default=lambda self: self.env.user, readonly=True, tracking=True)
-    director_approver_id = fields.Many2one('res.users', readonly=True, tracking=True)
-    director_approved_at = fields.Datetime(readonly=True, tracking=True)
-    hr_approver_id = fields.Many2one('res.users', readonly=True, tracking=True)
-    hr_approved_at = fields.Datetime(readonly=True, tracking=True)
-    departure_record_id = fields.Many2one('hr.employee.departure', readonly=True, tracking=True)
+    ], string='Tipo de aviso prévio', tracking=True)
+    notice_date = fields.Date(string='Data do aviso prévio', tracking=True)
+    dismissal_date = fields.Date(
+        string='Data do desligamento', required=True,
+        default=fields.Date.context_today, tracking=True,
+    )
+    departure_reason_id = fields.Many2one(
+        'hr.departure.reason', string='Motivo do desligamento', tracking=True,
+    )
+    requester_id = fields.Many2one(
+        'res.users', string='Solicitante', required=True,
+        default=lambda self: self.env.user, readonly=True, tracking=True,
+    )
+    director_approver_id = fields.Many2one(
+        'res.users', string='Aprovador da diretoria', readonly=True, tracking=True,
+    )
+    director_approved_at = fields.Datetime(
+        string='Aprovação da diretoria em', readonly=True, tracking=True,
+    )
+    hr_approver_id = fields.Many2one(
+        'res.users', string='Aprovador de RH/DP', readonly=True, tracking=True,
+    )
+    hr_approved_at = fields.Datetime(
+        string='Aprovação de RH/DP em', readonly=True, tracking=True,
+    )
+    departure_record_id = fields.Many2one(
+        'hr.employee.departure', string='Registro do desligamento no Odoo',
+        readonly=True, tracking=True,
+    )
     state = fields.Selection([
         ('draft', 'Rascunho'), ('to_director', 'Aguardando diretoria'),
         ('to_hr', 'Aguardando RH/DP'), ('approved', 'Aprovada'),
         ('planned', 'Desligamento agendado'), ('completed', 'Desligamento aplicado'),
-    ], default='draft', required=True, tracking=True)
+    ], string='Estado', default='draft', required=True, tracking=True)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -43,8 +70,11 @@ class VoigtEmployeeDepartureRequest(models.Model):
                 'departure_record_id',
             )):
                 raise ValidationError(self.env._('A solicitação RQ 078 deve iniciar em rascunho e sem aprovações.'))
-            if vals.get('name', 'New') == 'New':
-                vals['name'] = self.env['ir.sequence'].next_by_code('voigt.employee.departure.request') or 'New'
+            if vals.get('name', 'Nova solicitação') in ('New', 'Nova solicitação'):
+                vals['name'] = (
+                    self.env['ir.sequence'].next_by_code('voigt.employee.departure.request')
+                    or 'Nova solicitação'
+                )
             onboarding = self.env['voigt.onboarding'].browse(vals.get('onboarding_id'))
             if onboarding and (onboarding.employee_id.id != vals.get('employee_id') or onboarding.applicant_id.id != vals.get('applicant_id')):
                 raise ValidationError(self.env._('Empregado e candidatura devem corresponder à integração RQ 006.'))

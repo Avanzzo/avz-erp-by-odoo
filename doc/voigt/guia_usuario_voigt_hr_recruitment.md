@@ -254,7 +254,15 @@ As datas iniciais servem como lembretes operacionais e devem ser confirmadas por
 
 ## 10. Encerramento e consulta
 
-Para encerramento por recusa de proposta, use a ação dedicada da seção **Decisão da proposta**. Para desligamento durante a integração, use **Solicitar desligamento (RQ 078)** na integração e siga as aprovações distintas de diretoria e RH/DP; a integração só fica encerrada após aplicar o fluxo nativo de fim de colaboração no Odoo. Não use esses caminhos como substitutos de análises ou obrigações de RH/DP.
+Para encerramento por recusa de proposta, use a ação dedicada da seção **Decisão da proposta**. Para desligamento durante a integração, siga este roteiro:
+
+1. Abra a candidatura e, na seção **Integração**, clique em **Abrir** para acessar o registro RQ 006.
+2. Clique em **Solicitar desligamento (RQ 078)**. Na solicitação, confira **Candidato**, **Funcionário** e **Integração RQ 006**; selecione **Tipo de desligamento** e, quando aplicável, **Tipo de aviso prévio** e **Data do aviso prévio**.
+3. Informe a **Justificativa do desligamento**, a **Data do desligamento** e selecione o **Motivo do desligamento** correspondente à configuração nativa do Odoo. Salve e clique em **Enviar para aprovação**.
+4. Uma pessoa autorizada diferente do solicitante abre a solicitação e usa **Aprovar pela diretoria**. Uma segunda pessoa, diferente do solicitante e do aprovador anterior, usa **Aprovar por RH/DP**.
+5. Depois das duas aprovações, clique em **Registrar no Odoo**. Confira os dados na tela nativa de fim da colaboração e aplique ou agende o desligamento conforme a orientação de RH/DP.
+
+A solicitação mostra também os campos de auditoria **Aprovador da diretoria**, **Aprovação da diretoria em**, **Aprovador de RH/DP**, **Aprovação de RH/DP em** e **Registro do desligamento no Odoo**. A integração só fica encerrada depois que o Odoo aplica o registro nativo de desligamento. Não use esses caminhos como substitutos de análises ou obrigações de RH/DP.
 
 Para consultar histórico, abra a candidatura e veja a aba **Processo Voigt**, os registros de avaliação, o checklist e a integração relacionada. A trilha de auditoria informa quem tomou decisões e quando. Mantenha cada nova seleção em uma candidatura própria e preserve o histórico anterior.
 
