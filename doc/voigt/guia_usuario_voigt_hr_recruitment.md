@@ -16,6 +16,53 @@ O guia tem duas partes independentes:
 - O ícone de nuvem ou o atalho `Ctrl+S` salva o formulário. Na troca de etapa da candidatura, a validação e o salvamento acontecem no mesmo clique.
 - Quando uma regra bloquear uma ação, leia a mensagem, corrija o requisito indicado e repita a ação. Não tente contornar o gate alterando dados técnicos.
 
+## Exemplo fictício usado no tutorial
+
+As telas ilustrativas mostram a candidata fictícia **Camila Andrade - Candidata Fictícia Voigt**. Use os mesmos dados para acompanhar a sequência em um banco de treinamento. O domínio `.invalid` é intencional e não entrega e-mails. Não substitua estes exemplos por dados reais de candidatos em ambientes de teste.
+
+| Campo | Dado para o exercício |
+|---|---|
+| Candidata | Camila Andrade - Candidata Fictícia Voigt |
+| E-mail | `camila.andrade.treinamento@example.invalid` |
+| Telefone e LinkedIn | Deixe em branco neste exercício. |
+| Empresa | METALURGICA VOIGT LTDA (se existir no banco de treinamento). |
+| Departamento | MACHARIA (conforme as telas usadas como exemplo). |
+| Vaga/cargo | AUX. DE PRODUÇÃO - Rebarbação. |
+| Perfil do processo Voigt | Auxiliar de Produção - Rebarbação. |
+
+### Solicitação RQ 077 demonstrativa
+
+Use estes valores ao praticar a configuração da vaga. O Odoo gera o número da solicitação; não digite nem reutilize um número de RQ manualmente.
+
+| Campo | Dado de demonstração |
+|---|---|
+| Empresa e departamento | METALURGICA VOIGT LTDA / MACHARIA. |
+| Cargo solicitado | AUX. DE PRODUÇÃO - Rebarbação. |
+| Tipo de contratação / motivo / quantidade | Efetivo / Aumento do quadro / 1. |
+| Justificativa | `Exercício de treinamento para demonstrar o fluxo Voigt; não representa uma solicitação real de contratação.` |
+| Jornada / referência salarial | `Demonstração: confirmar jornada aprovada com RH antes de qualquer uso real. / Demonstração sem valor salarial real; não usar em produção.` |
+| Aprovações | Uma conta autorizada do setor e outra conta autorizada da diretoria. |
+
+Salve a solicitação, envie para aprovação e aguarde os dois aprovadores. Para usuários regulares, use pessoas diferentes para as aprovações. Depois da aprovação, use a vaga vinculada para criar a candidatura de Camila.
+
+### Resultados simulados da candidatura
+
+Este roteiro serve para entender o que cada gate espera. Lance apenas os resultados permitidos e aplicáveis ao processo aprovado. **QAE 01/02 é opcional neste exemplo** e só deve ser usado quando for necessário para a escolaridade da pessoa.
+
+| Momento do fluxo | Resultado de demonstração | Próxima ação |
+|---|---|---|
+| Triagem | Aderência à Matriz: **Atende aos requisitos avaliados**. | Siga para a avaliação RH. |
+| Entrevista RH | **Apto**. | O sistema tenta avançar, respeitando os gates. |
+| Entrevista técnica/liderança | **Apto**. | O sistema tenta avançar, respeitando os gates. |
+| Entrevistas da diretoria | Duas avaliações **Apto** feitas por avaliadores distintos. | Usuários regulares precisam das duas aprovações. |
+| Avaliação organizacional | **Apto**. | Conclua a avaliação prevista na etapa configurada. |
+| Aptidão ocupacional | **Apto**, registrado pelo grupo autorizado. | O sistema pode avançar da etapa de exame. Não registre dados clínicos. |
+| Checklist RQ 052 | Para o exercício, marque os itens obrigatórios como solicitados, recebidos e verificados. Não anexe documentos pessoais reais. | A candidatura tenta avançar após o último item obrigatório ser concluído, desde que os outros gates também estejam atendidos. |
+| Decisão da proposta | Clique **Aceitar proposta e contratar**. | A ação cria o empregado e a integração RQ 006. A recusa encerraria esta candidatura; um novo processo exige nova candidatura. |
+| Integração RQ 006 | Use uma data de admissão de teste e atribua um responsável. | O sistema sugere avaliação em D+15 e acompanhamento em D+30. Ajuste as datas conforme a orientação aprovada de RH/DP. |
+
+`D` representa a data de admissão usada no exercício. As datas são lembretes operacionais, não prazos legais. As etapas e os resultados acima não substituem as revisões vigentes da Voigt.
+
 # Parte 1 — Configuração do módulo
 
 ## 1. Instalar pelo Odoo
@@ -92,6 +139,8 @@ Revise os registros em **Recrutamento > Processo Voigt > Modelos do checklist**,
 
 ### 4.2 Solicitação RQ 077 e vínculo com vaga
 
+Para praticar, use os dados da **Solicitação RQ 077 demonstrativa** acima. Eles são fictícios, inclusive a justificativa, a jornada e a referência salarial.
+
 1. Abra **Recrutamento > Processo Voigt > Solicitações RQ 077** e clique **Novo**.
 2. Preencha primeiro **Empresa** e **Departamento**. Em **Cargo solicitado**, escolha uma vaga ativa compatível com ambos. O campo filtra vagas da empresa/departamento e não permite vincular uma vaga já associada a outra RQ.
 3. Se a posição ainda não existir, preencha os dados da RQ e salve como **Rascunho**. No campo **Cargo solicitado**, abra a lista e escolha **Criar e editar…**. No formulário da vaga, confira nome, empresa e departamento, selecione **Perfil do processo Voigt** e salve. A posição não é publicada automaticamente.
@@ -113,6 +162,8 @@ Uma RQ aprovada que tenha empresa, departamento ou cargo alterados volta para ra
 # Parte 2 — Rotina diária de recrutamento
 
 ## 5. Criar ou localizar uma candidatura
+
+Para seguir o exemplo ilustrado, use a candidata Camila e a vaga de Rebarbação da seção **Exemplo fictício usado no tutorial**.
 
 Antes de criar, pesquise a pessoa em **Recrutamento > Candidaturas**. Se já existir candidatura ativa para a mesma vaga e processo, continue nela. Uma candidatura antiga de outra vaga é histórico independente: não a mova nem reaproveite suas avaliações. Para um novo processo, crie outra candidatura.
 
