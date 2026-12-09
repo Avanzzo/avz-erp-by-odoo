@@ -86,6 +86,19 @@ class VoigtEmployeeDepartureRequest(models.Model):
             raise UserError(self.env._('Use as ações da solicitação para registrar aprovações e desligamento.'))
         return super().write(vals)
 
+    def action_open_form(self):
+        self.ensure_one()
+        self._check_manager()
+        self.check_access('read')
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Solicitação de desligamento RQ 078'),
+            'res_model': self._name,
+            'res_id': self.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
+
     def action_submit(self):
         self._check_manager()
         for request in self:

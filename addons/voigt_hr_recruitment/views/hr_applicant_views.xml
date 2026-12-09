@@ -100,14 +100,11 @@
                             groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
                     </group>
                     <separator string="Integração" />
+                    <field name="voigt_onboarding_ids" invisible="1" />
                     <group col="1">
-                        <field name="voigt_onboarding_ids" nolabel="1">
-                            <list create="0">
-                                <field name="admission_date" width="[150px]" />
-                                <field name="practical_done" width="[150px]" />
-                                <field name="final_evaluation" width="[150px]" class="o_list_text" />
-                            </list>
-                        </field>
+                        <button name="action_open_voigt_onboarding" type="object" string="Abrir integração RQ 006"
+                            class="btn-secondary" invisible="not voigt_onboarding_ids"
+                            groups="voigt_hr_recruitment.group_voigt_recruitment_manager,base.group_system" />
                     </group>
                 </page>
                 <page string="Matriz de Competências" name="voigt_competency_matrix" groups="hr_recruitment.group_hr_recruitment_user">

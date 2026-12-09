@@ -2397,7 +2397,7 @@ class TestVoigtRecruitment(BaseCommon):
         )
         self.assertEqual(page.xpath('./separator[last()]/@string'), ['Integração'])
 
-    def test_onboarding_table_uses_full_width_and_preserves_add_line(self):
+    def test_candidate_onboarding_shortcut_is_opened_in_fullscreen(self):
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
@@ -2405,45 +2405,86 @@ class TestVoigtRecruitment(BaseCommon):
         root = etree.fromstring(view['arch'].encode())
         page = root.xpath("//page[@name='voigt_recruitment']")[0]
         title = page.xpath('./separator[@string="Integração"]')[0]
-        table_group = page.xpath('./group[./field[@name="voigt_onboarding_ids"]]')[0]
-        self.assertLess(page.index(title), page.index(table_group))
-        self.assertEqual(table_group.get('col'), '1')
-        onboarding_field = table_group.xpath('./field[@name="voigt_onboarding_ids"]')[0]
-        self.assertEqual(onboarding_field.get('nolabel'), '1')
-        onboarding_list = onboarding_field.xpath('./list')[0]
-        # The unconfigured create control keeps Odoo's existing "Adicionar uma linha" behavior.
-        self.assertEqual(onboarding_list.get('create'), '0')
-        self.assertIsNone(onboarding_list.get('editable'))
-        for field_name in ('admission_date', 'practical_done', 'final_evaluation'):
-            self.assertEqual(
-                onboarding_list.xpath(f'./field[@name="{field_name}"]/@width'), ['[150px]'],
-            )
-        final_evaluation = onboarding_list.xpath('./field[@name="final_evaluation"]')[0]
-        self.assertIn('o_list_text', final_evaluation.get('class').split())
+        shortcut_group = page.xpath('./group[./button[@name="action_open_voigt_onboarding"]]')[0]
+        self.assertLess(page.index(title), page.index(shortcut_group))
+        integration_id_field = page.xpath('./field[@name="voigt_onboarding_ids"]')[0]
+        self.assertEqual(integration_id_field.get('invisible'), '1')
+        integration_button = page.xpath('./group/button[@name="action_open_voigt_onboarding"]')[0]
+        self.assertEqual(integration_button.get('string'), 'Abrir integração RQ 006')
+        self.assertEqual(integration_button.get('invisible'), 'not voigt_onboarding_ids')
+        source_view = self.env.ref(
+            'voigt_hr_recruitment.hr_applicant_view_form_inherit_voigt',
+        ).sudo()
+        source_root = etree.fromstring(source_view.arch_db.encode())
+        source_button = source_root.xpath('//button[@name="action_open_voigt_onboarding"]')[0]
+        self.assertIn('base.group_system', source_button.get('groups'))
+        self.assertIn('group_voigt_recruitment_manager', source_button.get('groups'))
 
-    def test_onboarding_table_uses_full_width_and_keeps_inline_creation(self):
-        view = self.env['hr.applicant'].get_view(
-            view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
-            view_type='form',
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidato integração em tela cheia', 'job_id': self.job.id,
+        })
+        employee = self.env['hr.employee'].sudo().create({
+            'name': applicant.partner_name, 'applicant_ids': [(4, applicant.id)],
+        })
+        onboarding = self.env['voigt.onboarding'].create({
+            'applicant_id': applicant.id, 'admission_date': '2026-12-01',
+        })
+        self.assertEqual(onboarding.employee_id, employee)
+        action = applicant.action_open_voigt_onboarding()
+        self.assertEqual(action['res_model'], 'voigt.onboarding')
+        self.assertEqual(action['res_id'], onboarding.id)
+        self.assertEqual(action['view_mode'], 'form')
+        self.assertEqual(action['target'], 'fullscreen')
+
+    def test_onboarding_form_lists_related_rq078_below_rq006_skills(self):
+        view = self.env.ref('voigt_hr_recruitment.voigt_onboarding_view_form').sudo()
+        root = etree.fromstring(view.arch_db.encode())
+        sheet = root.xpath('./sheet')[0]
+        skills_group = sheet.xpath('./group[@string="Habilidades e atitudes RQ 006"]')[0]
+        departure_group = sheet.xpath('./group[@string="Solicitações de desligamento RQ 078"]')[0]
+        self.assertLess(sheet.index(skills_group), sheet.index(departure_group))
+        self.assertEqual(departure_group.get('colspan'), '2')
+        self.assertEqual(departure_group.get('col'), '1')
+        departure_field = departure_group.xpath('./field[@name="departure_request_ids"]')[0]
+        self.assertEqual(departure_field.get('readonly'), '1')
+        self.assertEqual(departure_field.get('colspan'), '2')
+        request_list = departure_field.xpath('./list')[0]
+        self.assertEqual(request_list.get('create'), '0')
+        self.assertEqual(request_list.get('delete'), '0')
+        self.assertEqual(request_list.get('open_form_view'), '1')
+        open_request_button = request_list.xpath('./button[@name="action_open_form"]')[0]
+        self.assertEqual(open_request_button.get('string'), 'Abrir solicitação')
+        self.assertEqual(
+            request_list.xpath('./field/@name'),
+            ['name', 'departure_type', 'dismissal_date', 'state', 'departure_reason_id'],
         )
-        root = etree.fromstring(view['arch'].encode())
-        page = root.xpath("//page[@name='voigt_recruitment']")[0]
-        title = page.xpath('./separator[@string="Integração"]')[0]
-        table_group = page.xpath('./group[./field[@name="voigt_onboarding_ids"]]')[0]
-        self.assertLess(page.index(title), page.index(table_group))
-        self.assertEqual(table_group.get('col'), '1')
-        onboarding_field = table_group.xpath('./field[@name="voigt_onboarding_ids"]')[0]
-        self.assertEqual(onboarding_field.get('nolabel'), '1')
-        onboarding_list = onboarding_field.xpath('./list')[0]
-        # Keep the existing inline "Adicionar uma linha" creation behavior.
-        self.assertEqual(onboarding_list.get('create'), '0')
-        self.assertIsNone(onboarding_list.get('editable'))
-        for field_name in ('admission_date', 'practical_done', 'final_evaluation'):
-            self.assertEqual(
-                onboarding_list.xpath(f'./field[@name="{field_name}"]/@width'), ['[150px]'],
-            )
-        final_evaluation = onboarding_list.xpath('./field[@name="final_evaluation"]')[0]
-        self.assertIn('o_list_text', final_evaluation.get('class').split())
+        onboarding_action = self.env.ref('voigt_hr_recruitment.voigt_onboarding_action').sudo()
+        self.assertEqual(onboarding_action.target, 'fullscreen')
+
+    def test_onboarding_related_rq078_action_opens_request_form(self):
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata fictícia - atalho RQ 078', 'job_id': self.job.id,
+        })
+        employee = self.env['hr.employee'].sudo().create({
+            'name': applicant.partner_name, 'applicant_ids': [(4, applicant.id)],
+        })
+        onboarding = self.env['voigt.onboarding'].create({
+            'applicant_id': applicant.id, 'admission_date': '2026-12-01',
+        })
+        request = self.env['voigt.employee.departure.request'].create({
+            'onboarding_id': onboarding.id,
+            'applicant_id': applicant.id,
+            'employee_id': employee.id,
+            'departure_type': 'experience',
+            'justification': 'Registro fictício para validar navegação.',
+        })
+
+        action = request.action_open_form()
+
+        self.assertEqual(action['res_model'], 'voigt.employee.departure.request')
+        self.assertEqual(action['res_id'], request.id)
+        self.assertEqual(action['view_mode'], 'form')
+        self.assertEqual(action['target'], 'current')
 
     def test_occupational_assessment_table_uses_full_width_and_preserves_request_action(self):
         view = self.env['hr.applicant'].get_view(

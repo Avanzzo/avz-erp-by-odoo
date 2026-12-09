@@ -237,7 +237,7 @@ Não use a ação nativa **Criar empregado** nem mova manualmente a etapa. A eta
 
 ## 9. Acompanhar integração RQ 006 e Calendário
 
-Após o aceite, abra **Recrutamento > Processo Voigt > Integração RQ 006** e selecione o registro pelo nome do candidato. O cabeçalho mostra **Integração RQ 006 - nome do candidato**; `voigt.onboarding, número` é identificador interno e não faz parte do fluxo do usuário.
+Após o aceite, abra a candidatura e, na seção **Integração**, clique **Abrir integração RQ 006**. O formulário ocupa a tela inteira para facilitar a leitura e edição. Também é possível abrir a integração em **Recrutamento > Processo Voigt > Integração RQ 006**. O cabeçalho mostra **Integração RQ 006 - nome do candidato**; `voigt.onboarding, número` é identificador interno e não faz parte do fluxo do usuário.
 
 1. Confira o empregado, a data de admissão e o perfil da vaga.
 2. Registre os treinamentos de RH, Qualidade, Segurança e operação, além dos requisitos específicos do posto.
@@ -245,6 +245,8 @@ Após o aceite, abra **Recrutamento > Processo Voigt > Integração RQ 006** e s
 4. Confira **Data da avaliação** e **Data de acompanhamento da experiência**. Cada data mantém um evento de dia inteiro no Calendário, atribuído ao responsável, com lembrete interno um dia antes.
 5. Use **Abrir no Calendário** para consultar ou reagendar. Salvar uma alteração no evento sincroniza a data da integração; limpar a data na integração remove o evento vinculado.
 6. Quando as condições do perfil forem cumpridas, use **Aprovar liberação PRÁTICO**. Preencha as 9 habilidades e 10 atitudes do RQ 006 e registre cada resultado conforme a escala configurada. Use **Efetivar** ou **Acompanhar / adequar** para registrar a conclusão e auditoria.
+
+Logo abaixo de **Habilidades e atitudes RQ 006**, a seção **Solicitações de desligamento RQ 078** lista os pedidos relacionados à integração em uma tabela que ocupa toda a largura do formulário, facilitando a leitura das colunas. Clique em **Abrir solicitação** na linha desejada para consultar ou atualizar o registro sem voltar ao menu geral. A lista é somente para consulta e abertura: para criar um pedido, use **Solicitar desligamento (RQ 078)** no cabeçalho da integração. A seção aparece vazia até que um pedido RQ 078 seja criado.
 
 ![Integração RQ 006](../../output/playwright/voigt-10-integracao-form.png)
 
@@ -256,7 +258,7 @@ As datas iniciais servem como lembretes operacionais e devem ser confirmadas por
 
 Para encerramento por recusa de proposta, use a ação dedicada da seção **Decisão da proposta**. Para desligamento durante a integração, siga este roteiro:
 
-1. Abra a candidatura e, na seção **Integração**, clique em **Abrir** para acessar o registro RQ 006.
+1. Abra a candidatura e, na seção **Integração**, clique em **Abrir integração RQ 006** para acessar o registro em tela cheia.
 2. Gestores Voigt e administradores do sistema podem abrir o RQ 006 e iniciar **Solicitar desligamento (RQ 078)**. Confira **Candidato**, **Funcionário** e **Integração RQ 006**; selecione **Tipo de desligamento** e, quando aplicável, **Tipo de aviso prévio** e **Data do aviso prévio**.
 3. Informe a **Justificativa**, a **Data do desligamento** e selecione o **Motivo do desligamento** cadastrado no Odoo. Confira também os campos obrigatórios. Clique em **Enviar para aprovação da diretoria**; o sistema salva o registro e o formulário é atualizado para **Aguardando diretoria**.
 4. Uma pessoa autorizada aprova a solicitação pela diretoria. Depois da aprovação, o estado muda para **Aguardando RH/DP** e o botão **Aprovar por RH/DP** fica disponível. Para usuários operacionais, cada aprovação deve ser feita por uma pessoa diferente do solicitante e das aprovações anteriores. Usuários administradores do sistema podem aprovar a própria solicitação nas duas etapas.

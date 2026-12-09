@@ -533,6 +533,26 @@ class HrApplicant(models.Model):
                 for applicant in applicants_to_initialize
             ])
 
+    def action_open_voigt_onboarding(self):
+        self.ensure_one()
+        self.check_access('read')
+        if not (
+            self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager')
+            or self.env.user.has_group('base.group_system')
+        ):
+            raise UserError(self.env._('Somente gestores Voigt ou administradores do sistema podem abrir a integração RQ 006.'))
+        onboarding = self.voigt_onboarding_ids[:1]
+        if not onboarding:
+            raise UserError(self.env._('Esta candidatura ainda não possui uma integração RQ 006.'))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Integração RQ 006'),
+            'res_model': 'voigt.onboarding',
+            'res_id': onboarding.id,
+            'view_mode': 'form',
+            'target': 'fullscreen',
+        }
+
     def create_employee_from_applicant(self):
         self.ensure_one()
         if self.stage_id.voigt_gate == 'offer_decision' and self.voigt_offer_decision != 'accepted':

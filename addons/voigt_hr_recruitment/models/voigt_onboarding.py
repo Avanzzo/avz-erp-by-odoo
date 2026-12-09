@@ -55,6 +55,10 @@ class VoigtOnboarding(models.Model):
     ], default='pending', required=True, tracking=True)
     evaluation_notes = fields.Text(tracking=True)
     skill_ids = fields.One2many('voigt.onboarding.skill', 'onboarding_id', string='Avaliação RQ 006')
+    departure_request_ids = fields.One2many(
+        'voigt.employee.departure.request', 'onboarding_id',
+        string='Solicitações de desligamento RQ 078', readonly=True,
+    )
     final_evaluation_by_id = fields.Many2one('res.users', readonly=True, tracking=True)
     final_evaluation_at = fields.Datetime(readonly=True, tracking=True)
 
