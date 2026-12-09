@@ -64,7 +64,7 @@
                             </list>
                         </field>
                     </group>
-                    <group string="Solicitações de desligamento RQ 078" colspan="2" col="1">
+                    <group string="Solicitação de desligamento RQ 078" colspan="2" col="1">
                         <field name="departure_request_ids" nolabel="1" readonly="1" colspan="2">
                             <list create="0" delete="0" open_form_view="1">
                                 <field name="name" string="Solicitação" />

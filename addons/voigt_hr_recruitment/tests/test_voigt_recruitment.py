@@ -1754,6 +1754,40 @@ class TestVoigtRecruitment(BaseCommon):
         with self.assertRaises(UserError):
             request.action_open_odoo_departure()
 
+    def test_rq078_is_unique_per_onboarding_and_reuses_existing_request(self):
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidata - solicitação RQ 078 única', 'job_id': self.job.id,
+        })
+        employee = self.env['hr.employee'].sudo().create({
+            'name': applicant.partner_name, 'applicant_ids': [(4, applicant.id)],
+        })
+        onboarding = self.env['voigt.onboarding'].create({
+            'applicant_id': applicant.id, 'admission_date': '2026-12-01',
+        })
+        request = self.env['voigt.employee.departure.request'].create({
+            'applicant_id': applicant.id,
+            'employee_id': employee.id,
+            'onboarding_id': onboarding.id,
+            'departure_type': 'experience',
+            'justification': 'Registro fictício para validar a solicitação única.',
+            'dismissal_date': '2026-12-15',
+        })
+
+        self.assertEqual(onboarding.departure_request_ids, request)
+        action = onboarding.action_end_probation()
+        self.assertEqual(action['res_id'], request.id)
+        self.assertEqual(action['target'], 'current')
+        with self.assertRaises(ValidationError):
+            self.env['voigt.employee.departure.request'].create({
+                'applicant_id': applicant.id,
+                'employee_id': employee.id,
+                'onboarding_id': onboarding.id,
+                'departure_type': 'experience',
+                'justification': 'Uma segunda solicitação não deve ser criada.',
+                'dismissal_date': '2026-12-16',
+            })
+        self.assertEqual(onboarding.departure_request_ids, request)
+
     def test_rq006_followup_dates_create_calendar_events_and_sync_both_ways(self):
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata com agenda RQ 006', 'job_id': self.job.id,
@@ -2441,7 +2475,7 @@ class TestVoigtRecruitment(BaseCommon):
         root = etree.fromstring(view.arch_db.encode())
         sheet = root.xpath('./sheet')[0]
         skills_group = sheet.xpath('./group[@string="Habilidades e atitudes RQ 006"]')[0]
-        departure_group = sheet.xpath('./group[@string="Solicitações de desligamento RQ 078"]')[0]
+        departure_group = sheet.xpath('./group[@string="Solicitação de desligamento RQ 078"]')[0]
         self.assertLess(sheet.index(skills_group), sheet.index(departure_group))
         self.assertEqual(departure_group.get('colspan'), '2')
         self.assertEqual(departure_group.get('col'), '1')

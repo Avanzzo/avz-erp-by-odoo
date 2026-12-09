@@ -57,7 +57,8 @@ class VoigtOnboarding(models.Model):
     skill_ids = fields.One2many('voigt.onboarding.skill', 'onboarding_id', string='Avaliação RQ 006')
     departure_request_ids = fields.One2many(
         'voigt.employee.departure.request', 'onboarding_id',
-        string='Solicitações de desligamento RQ 078', readonly=True,
+        string='Solicitação de desligamento RQ 078', compute='_compute_departure_request_ids',
+        readonly=True,
     )
     final_evaluation_by_id = fields.Many2one('res.users', readonly=True, tracking=True)
     final_evaluation_at = fields.Datetime(readonly=True, tracking=True)
@@ -68,6 +69,21 @@ class VoigtOnboarding(models.Model):
             candidate_name = onboarding.applicant_id.display_name or ''
             onboarding.name = self.env._(
                 'Integração RQ 006 - %(candidate)s', candidate=candidate_name,
+            )
+
+    @api.depends('applicant_id')
+    def _compute_departure_request_ids(self):
+        for onboarding in self:
+            onboarding.departure_request_ids = self.env['voigt.employee.departure.request']
+        requests = self.env['voigt.employee.departure.request'].search(
+            [('onboarding_id', 'in', self.ids)], order='id desc',
+        )
+        latest_by_onboarding = {}
+        for request in requests:
+            latest_by_onboarding.setdefault(request.onboarding_id.id, request)
+        for onboarding in self:
+            onboarding.departure_request_ids = latest_by_onboarding.get(
+                onboarding.id, self.env['voigt.employee.departure.request'],
             )
 
     @api.model_create_multi
@@ -257,6 +273,11 @@ class VoigtOnboarding(models.Model):
             or self.env.user.has_group('base.group_system')
         ):
             raise UserError(self.env._('Somente gestores Voigt ou administradores do sistema podem solicitar o desligamento no período de experiência.'))
+        existing_request = self.env['voigt.employee.departure.request'].search(
+            [('onboarding_id', '=', self.id)], order='id desc', limit=1,
+        )
+        if existing_request:
+            return existing_request.action_open_form()
         return {
             'type': 'ir.actions.act_window', 'name': self.env._('Solicitação de desligamento RQ 078'),
             'res_model': 'voigt.employee.departure.request', 'view_mode': 'form', 'target': 'new',

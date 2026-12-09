@@ -64,6 +64,23 @@ class VoigtEmployeeDepartureRequest(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        default_onboarding_id = self.default_get(['onboarding_id']).get('onboarding_id')
+        onboarding_ids = {
+            vals.get('onboarding_id', default_onboarding_id)
+            for vals in vals_list
+        } - {False}
+        if onboarding_ids:
+            existing_requests = self.search([('onboarding_id', 'in', list(onboarding_ids))])
+            used_onboarding_ids = set(existing_requests.mapped('onboarding_id').ids)
+            for vals in vals_list:
+                onboarding_id = vals.get('onboarding_id', default_onboarding_id)
+                if onboarding_id and onboarding_id in used_onboarding_ids:
+                    raise ValidationError(self.env._(
+                        'Já existe uma solicitação RQ 078 para esta integração RQ 006. '
+                        'Abra a solicitação existente pela seção da integração.'
+                    ))
+                if onboarding_id:
+                    used_onboarding_ids.add(onboarding_id)
         for vals in vals_list:
             if vals.get('state', 'draft') != 'draft' or any(vals.get(key) for key in (
                 'director_approver_id', 'director_approved_at', 'hr_approver_id', 'hr_approved_at',
@@ -78,7 +95,11 @@ class VoigtEmployeeDepartureRequest(models.Model):
             onboarding = self.env['voigt.onboarding'].browse(vals.get('onboarding_id'))
             if onboarding and (onboarding.employee_id.id != vals.get('employee_id') or onboarding.applicant_id.id != vals.get('applicant_id')):
                 raise ValidationError(self.env._('Empregado e candidatura devem corresponder à integração RQ 006.'))
-        return super().create(vals_list)
+        requests = super().create(vals_list)
+        self.env['voigt.onboarding'].browse(list(onboarding_ids)).invalidate_recordset(
+            ['departure_request_ids'],
+        )
+        return requests
 
     def write(self, vals):
         protected = {'state', 'director_approver_id', 'director_approved_at', 'hr_approver_id', 'hr_approved_at', 'departure_record_id'}
