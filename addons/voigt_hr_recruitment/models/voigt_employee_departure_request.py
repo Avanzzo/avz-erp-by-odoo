@@ -167,6 +167,21 @@ class VoigtEmployeeDepartureRequest(models.Model):
             raise UserError(self.env._('A RQ 078 precisa das aprovações da diretoria e de RH/DP antes do desligamento.'))
         if not self.env.user.has_group('hr.group_hr_user'):
             raise UserError(self.env._('Para registrar o fim da colaboração, o usuário também precisa do grupo Funcionários / Usuário.'))
+        if not self.employee_id.is_in_contract:
+            self._action_archive_employee_without_contract()
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'title': self.env._('Colaborador arquivado'),
+                    'message': self.env._(
+                        'O colaborador não possui contrato ativo. O registro foi arquivado e a RQ 078 foi concluída.'
+                    ),
+                    'type': 'success',
+                    'sticky': False,
+                    'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
+                },
+            }
         action = self.employee_id.action_new_departure()
         if action.get('res_model') != 'hr.employee.departure':
             return action
@@ -177,6 +192,17 @@ class VoigtEmployeeDepartureRequest(models.Model):
             'default_departure_description': self.justification,
         }
         return action
+
+    def _action_archive_employee_without_contract(self):
+        self.ensure_one()
+        employee = self.employee_id
+        employee.action_archive()
+        super(VoigtEmployeeDepartureRequest, self).write({'state': 'completed'})
+        self.message_post(body=self.env._(
+            'Colaborador sem contrato ativo. Registro do funcionário arquivado no Odoo e RQ 078 concluída.'
+        ))
+        if self.onboarding_id:
+            self.onboarding_id.action_mark_ended_after_departure()
 
     def _check_manager(self):
         if not (

@@ -2129,9 +2129,12 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(request.with_user(hr_approver).action_approve_hr()['tag'], 'soft_reload')
         self.assertEqual(request.state, 'approved')
         self.assertEqual(request.hr_approver_id, hr_approver)
-        with self.assertRaises(UserError):
-            request.action_open_odoo_departure()
         self.env.user.write({'group_ids': [(4, self.env.ref('hr.group_hr_user').id)]})
+        today = fields.Date.context_today(self)
+        employee.version_id.sudo().write({
+            'contract_date_start': today,
+            'contract_date_end': fields.Date.add(today, days=30),
+        })
         with patch.object(type(employee), 'action_new_departure', return_value={
             'type': 'ir.actions.act_window', 'res_model': 'hr.employee.departure', 'context': {},
         }):
@@ -2141,6 +2144,83 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(action['context']['default_departure_reason_id'], reason.id)
         self.assertEqual(action['context']['default_dismissal_date'], fields.Date.from_string('2026-12-15'))
         self.assertEqual(onboarding.final_evaluation, 'pending')
+
+    def _create_approved_rq078(self, with_contract=False):
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Candidato - conclusão RQ 078', 'job_id': self.job.id,
+        })
+        employee = self.env['hr.employee'].sudo().create({
+            'name': applicant.partner_name, 'applicant_ids': [(4, applicant.id)],
+        })
+        if with_contract:
+            today = fields.Date.context_today(self)
+            employee.version_id.sudo().write({
+                'contract_date_start': fields.Date.add(today, days=-30),
+                'contract_date_end': fields.Date.add(today, days=30),
+            })
+        onboarding = self.env['voigt.onboarding'].create({
+            'applicant_id': applicant.id, 'admission_date': fields.Date.context_today(self),
+        })
+        reason = self.env['hr.departure.reason'].sudo().create({
+            'name': 'Encerramento de colaboração - teste',
+        })
+        request = self.env['voigt.employee.departure.request'].create({
+            'applicant_id': applicant.id,
+            'employee_id': employee.id,
+            'onboarding_id': onboarding.id,
+            'departure_type': 'experience',
+            'justification': 'Encerramento de experiência para teste automatizado.',
+            'dismissal_date': fields.Date.context_today(self),
+            'departure_reason_id': reason.id,
+        })
+        request.action_submit()
+        administrator = self.env.ref('base.user_admin')
+        request.with_user(administrator).action_approve_director()
+        request.with_user(administrator).action_approve_hr()
+        return applicant, employee, onboarding, request, reason, administrator
+
+    def test_rq078_archives_employee_without_contract_and_completes_request(self):
+        applicant, employee, onboarding, request, _reason, administrator = self._create_approved_rq078()
+        administrator.sudo().write({'group_ids': [(4, self.env.ref('hr.group_hr_user').id)]})
+        self.assertFalse(employee.with_user(administrator).is_in_contract)
+        result = request.with_user(administrator).action_open_odoo_departure()
+
+        self.assertEqual(result['tag'], 'display_notification')
+        self.assertFalse(employee.active)
+        self.assertFalse(request.departure_record_id)
+        self.assertEqual(request.state, 'completed')
+        self.assertEqual(onboarding.final_evaluation, 'ended')
+        self.assertEqual(onboarding.final_evaluation_by_id, administrator)
+        self.assertTrue(any(
+            'Colaborador sem contrato ativo' in (message.body or '')
+            for message in request.message_ids
+        ))
+        self.assertTrue(applicant.active)
+
+    def test_rq078_native_departure_completes_request_after_application(self):
+        _applicant, employee, onboarding, request, reason, administrator = self._create_approved_rq078(
+            with_contract=True,
+        )
+        administrator.sudo().write({'group_ids': [(4, self.env.ref('hr.group_hr_user').id)]})
+        self.assertTrue(employee.with_user(administrator).is_in_contract)
+        action = request.with_user(administrator).action_open_odoo_departure()
+        self.assertEqual(action['res_model'], 'hr.employee.departure')
+
+        departure = self.env['hr.employee.departure'].with_user(administrator).with_context(
+            default_voigt_request_id=request.id,
+        ).create({
+            'employee_id': employee.id,
+            'departure_reason_id': reason.id,
+            'dismissal_date': fields.Date.add(fields.Date.context_today(self), days=-1),
+        })
+        self.assertEqual(request.state, 'planned')
+        self.assertEqual(request.departure_record_id, departure)
+
+        departure.with_user(administrator).action_register()
+
+        self.assertFalse(employee.active)
+        self.assertEqual(request.state, 'completed')
+        self.assertEqual(onboarding.final_evaluation, 'ended')
 
     def test_rq078_system_administrator_can_approve_own_request_at_both_steps(self):
         administrator = self.env.ref('base.user_admin')
