@@ -678,7 +678,11 @@ function orderByField(model, orderBy, records) {
         orderBy = model._order;
     }
     const orderBys = safeSplit(orderBy);
-    const [fieldNameSpec, direction = "ASC"] = safeSplit(orderBys.pop(), " ");
+    const [fieldNameSpec, direction = "ASC", ...nullsSpec] = safeSplit(orderBys.pop(), " ");
+    // As in PostgreSQL, null values come first in descending order by default.
+    const nullsFirst = nullsSpec.length
+        ? nullsSpec.join(" ") === "NULLS FIRST"
+        : direction === "DESC";
     const field = getOrderByField(model.env[model._name], fieldNameSpec);
 
     // Prepares a values map if needed to easily retrieve the ordering
@@ -763,9 +767,9 @@ function orderByField(model, orderBy, records) {
         if (v1 === v2) {
             result = 0;
         } else if (v1 === false) {
-            result = 1;
+            return nullsFirst ? -1 : 1;
         } else if (v2 === false) {
-            result = -1;
+            return nullsFirst ? 1 : -1;
         } else {
             if (!["boolean", "number", "string"].includes(typeof v1) || typeof v1 !== typeof v2) {
                 throw new MockServerError(
@@ -3070,6 +3074,49 @@ export class Model extends Array {
             ids = nextId;
         }
         return this.web_read(ids, specification);
+    }
+
+    /**
+     * @param {MaybeIterable<number>} idOrIds
+     * @param {Partial<ModelRecord>} values
+     */
+    web_save_offline(idOrIds, values) {
+        const kwargs = getKwArgs(
+            arguments,
+            "ids",
+            "vals",
+            "onchange_fields",
+            "vals_w_readonly",
+            "onchange_spec",
+            "changed_fields",
+            "fields_to_save"
+        );
+        ({ ids: idOrIds, vals: values } = kwargs);
+        const ids = ensureArray(idOrIds);
+        if (kwargs.onchange_fields?.length) {
+            const { value } = this.onchange(
+                ids,
+                { ...kwargs.vals_w_readonly },
+                kwargs.onchange_fields,
+                kwargs.onchange_spec
+            );
+            for (const [fieldName, fieldValue] of Object.entries(value)) {
+                const isFilledX2many =
+                    ["one2many", "many2many"].includes(this._fields[fieldName].type) &&
+                    values[fieldName]?.length;
+                if (
+                    kwargs.fields_to_save?.includes(fieldName) &&
+                    !kwargs.changed_fields?.includes(fieldName) &&
+                    !isFilledX2many
+                ) {
+                    values[fieldName] =
+                        this._fields[fieldName].type === "many2one" && fieldValue
+                            ? fieldValue.id
+                            : fieldValue;
+                }
+            }
+        }
+        return this.web_save(ids, values, {}, undefined, makeKwArgs({ context: kwargs.context }));
     }
 
     /**

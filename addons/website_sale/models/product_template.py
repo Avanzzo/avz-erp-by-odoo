@@ -1074,6 +1074,14 @@ class ProductTemplate(models.Model):
                 uom_price = pricelist._get_product_price(  # unit price in packaging UOM
                     product=product_or_template, quantity=quantity, uom=product_uom
                 )
+                if product_taxes:
+                    uom_price = product_or_template._apply_taxes_to_price(
+                        uom_price,
+                        currency,
+                        product_taxes=product_taxes,
+                        taxes=taxes,
+                        website=website,
+                    )
                 base_uom_price = product_uom._compute_price(  # convert packaging prices to base UOM
                     price=uom_price, to_unit=product_or_template.uom_id
                 )
@@ -1087,13 +1095,7 @@ class ProductTemplate(models.Model):
             product_sudo = product_or_template.sudo()
             minimum_quantity = request.cart._get_remaining_minimum_qty(product_sudo, uom=uom)
             if minimum_quantity > 1:
-                combination_info.update({
-                    "minimum_qty": minimum_quantity,
-                    "minimum_qty_reached_message": self.env._(
-                        "The minimum quantity to purchase this product is %(min_qty)s.",
-                        min_qty=minimum_quantity,
-                    ),
-                })
+                combination_info["minimum_qty"] = minimum_quantity
 
         if product_or_template.type == "combo":
             # The max quantity of a combo product is the max quantity of its combo with the lowest
@@ -2013,7 +2015,7 @@ class ProductTemplate(models.Model):
         :return: A dict containing additional data about the specified product.
         """
         data = super()._get_additional_configurator_data(
-            product_or_template, date, currency, pricelist, **kwargs
+            product_or_template, date, currency, pricelist, uom=uom, **kwargs
         )
 
         if (website := self.env.website) and product_or_template.is_product_variant:
@@ -2031,8 +2033,11 @@ class ProductTemplate(models.Model):
             website = self.env.website or self.env["website"].browse(
                 self.env.context.get("host_id")
             )
-            if not website.with_context(website_id=website.id).is_view_active(
-                "website_sale.product_comment"
+            if (
+                self.env.user._is_public()
+                or not website.with_context(website_id=website.id).is_view_active(
+                    "website_sale.product_comment"
+                )
             ):
                 return [(Domain.TRUE, "write")]
         return super()._mail_get_operation_for_mail_message_operation(message_operation)

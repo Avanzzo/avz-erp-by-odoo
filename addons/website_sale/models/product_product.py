@@ -537,7 +537,7 @@ class ProductProduct(models.Model):
             product = notification.product_id
             product_taxes = product.sudo().taxes_id._filter_taxes_by_company(self.env.company)
             product_price = product._apply_taxes_to_price(
-                product.list_price,
+                product.lst_price,
                 product.currency_id,
                 product_taxes=product_taxes,
                 taxes=product_taxes,
@@ -582,7 +582,10 @@ class ProductProduct(models.Model):
         if (
             message_operation == "create"
             and not self.env.user._is_internal()
-            and not self.env["website"].is_view_active("website_sale.product_comment")
+            and (
+                self.env.user._is_public()
+                or not self.env["website"].is_view_active("website_sale.product_comment")
+            )
         ):
             return [(Domain.TRUE, "write")]
         return super()._mail_get_operation_for_mail_message_operation(message_operation)

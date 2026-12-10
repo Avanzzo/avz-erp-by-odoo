@@ -583,6 +583,7 @@ class PosSession(models.Model):
         cash_payments = payments.filtered_domain([
             ('payment_method_id', '=', cash_pm.id),
             ('pos_order_id.is_singly_invoiced', '=', False),
+            ('pos_order_id.is_globally_invoiced', '=', False),
         ])
         cash_payments_summary = sum(cash_payments.mapped('amount'))
         non_cash_payment_method_ids = self.payment_method_ids - cash_pm
@@ -782,7 +783,7 @@ class PosSession(models.Model):
         signed_amount = amount * sign
         # partner_id is the cashier, not the counterpart of the cash move
         cash_pm._create_payment_line(
-            self,
+            self._get_cash_move_session(),
             signed_amount,
             cash_pm.journal_id.suspense_account_id,
             message,
@@ -812,6 +813,16 @@ class PosSession(models.Model):
             invoice_list.append(invoice)
 
         return invoice_list
+
+    def _get_cash_move_session(self):
+        self.ensure_one()
+        if self.state not in ('closing_control', 'closed'):
+            return self
+        open_session = self.search([
+            ('state', '=', 'opened'),
+            ('config_id', '=', self.config_id.id),
+        ], limit=1)
+        return open_session or self
 
     def _get_total_invoice(self):
         amount = 0
@@ -1061,7 +1072,10 @@ class PosSession(models.Model):
         lines = orders.with_context(hide_combo_title=True)._prepare_account_move_line_data()
         lines_commands = [Command.create(line['account.move.line']) for line in lines]
 
-        payments = orders._prepare_account_move_line_data_for_payments()
+        payments = [
+            pm for pm in orders._prepare_account_move_line_data_for_payments()
+            if not self.currency_id.is_zero(pm['metadata']['amount'])
+        ]
         line_data = [pm['account.move.line'] for pm in payments]
         payment_commands = [Command.create(pm_data) for pm_data in line_data]
         extra_commands = self._prepare_session_closing_extra_line_commands(
@@ -1069,6 +1083,9 @@ class PosSession(models.Model):
             refund,
             payments,
         )
+        # Zero-amount product lines are dropped by the aggregation, e.g. fully discounted orders
+        if not lines_commands and not payment_commands and not extra_commands:
+            return self.env['account.move']
 
         # Ensure rounding method record is set on the invoice if needed
         rounding_method = self.config_id._get_rounding_method_for_invoice(orders)

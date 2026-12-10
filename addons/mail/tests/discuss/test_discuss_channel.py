@@ -15,7 +15,7 @@ from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.mail.models.discuss.discuss_channel import group_avatar
 from odoo.addons.mail.tests.common import MailCommon, mail_new_test_user
 from odoo.addons.mail.tools.discuss import Store
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, ConcurrencyError, UserError, ValidationError
 from odoo.tests import HttpCase, users
 from odoo.tools import BinaryBytes, convert_file, html_escape, mute_logger
 
@@ -1508,6 +1508,31 @@ class TestChannelInternals(MailCommon, HttpCase):
         self.assertFalse(meeting.default_display_mode)
 
     @users("employee")
+    def test_convert_meeting_to_group_chat(self):
+        meeting = self.env["discuss.channel"]._create_group(
+            users_to=self.user_employee,
+            default_display_mode="video_full_screen",
+        )
+        self.authenticate(self.env.user.login, self.env.user.login)
+        with self.assertNoLogs("odoo.http", "WARNING"):  # no read-only retry
+            self.make_jsonrpc_request(
+                "/mail/store",
+                {
+                    "fetch_params": [
+                        [
+                            "/discuss/channel/meeting_to_group_chat",
+                            {"channel_id": meeting.id},
+                        ],
+                    ],
+                },
+            )
+        self.assertFalse(meeting.default_display_mode)
+        self.assertIn(
+            'data-oe-type="meeting_to_group_chat"',
+            meeting.message_ids[0].body,
+        )
+
+    @users("employee")
     def test_chat_is_kept_when_its_correspondent_is_deleted(self):
         partner = self.env["res.partner"].sudo().create({"name": "Gone Correspondent"})
         chat = self.env["discuss.channel"]._get_or_create_chat(partner.ids)
@@ -1555,12 +1580,24 @@ class TestChannelInternals(MailCommon, HttpCase):
             return search_fetch(records, *args, **kwargs)
 
         self.patch(Channel, "search_fetch", search_fetch_missing_the_chat)
+        with self.assertRaises(ConcurrencyError), self.env.cr.savepoint():
+            self.env["discuss.channel"]._get_or_create_chat(self.test_partner.ids)
+        # the request is retried: the chat is now found and joined
         same_chat = self.env["discuss.channel"]._get_or_create_chat(self.test_partner.ids)
         self.assertEqual(same_chat, chat)
         self.assertEqual(
             same_chat.channel_member_ids.partner_id,
             self.partner_employee | self.test_partner,
         )
+
+    @users("employee")
+    def test_join_archived_chat(self):
+        chat = self.env["discuss.channel"]._get_or_create_chat(self.test_partner.ids)
+        chat.sudo().action_archive()
+        self.assertFalse(chat.active)
+        chat_bis = self.env["discuss.channel"]._get_or_create_chat(self.test_partner.ids)
+        self.assertTrue(chat_bis.active)
+        self.assertEqual(chat_bis, chat)
 
     @mute_logger("odoo.sql_db")
     def test_chat_cannot_be_duplicated_with_same_partners(self):
