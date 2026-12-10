@@ -61,6 +61,68 @@ class TestVoigtRecruitment(BaseCommon):
                 'salary_reference': 'Faixa vigente', 'replacement_for': False,
             })
 
+    def test_applicant_job_company_mismatch_is_rejected(self):
+        other_company = self.env['res.company'].sudo().create({'name': 'Empresa de vaga - teste'})
+        other_job = self.env['hr.job'].sudo().with_context(allowed_company_ids=[self.company.id, other_company.id]).create({
+            'name': 'Vaga de outra empresa - teste', 'company_id': other_company.id,
+        })
+
+        with self.assertRaisesRegex(ValidationError, 'candidatura e a vaga devem pertencer à mesma empresa'):
+            self.env['hr.applicant'].with_context(
+                allowed_company_ids=[self.company.id, other_company.id],
+            ).create({
+                'partner_name': 'Candidatura com empresa divergente',
+                'company_id': self.company.id,
+                'job_id': other_job.id,
+            })
+
+    def test_legacy_applicant_with_inactive_job_company_is_filtered_from_search(self):
+        other_company = self.env['res.company'].sudo().create({'name': 'Empresa da vaga legada - teste'})
+        other_job = self.env['hr.job'].sudo().with_context(allowed_company_ids=[self.company.id, other_company.id]).create({
+            'name': 'Vaga legada de outra empresa - teste', 'company_id': other_company.id,
+        })
+        applicant = self.env['hr.applicant'].with_context(
+            allowed_company_ids=[self.company.id, other_company.id],
+        ).create({
+            'partner_name': 'Candidatura legada divergente', 'job_id': other_job.id,
+        })
+        self.assertEqual(applicant.company_id, other_company)
+
+        # Simula dado anterior à validação: a candidatura pertence à empresa
+        # atual, mas aponta para uma vaga de outra empresa.
+        applicant.flush_recordset(['company_id'])
+        self.env.cr.execute(
+            'UPDATE hr_applicant SET company_id = %s WHERE id = %s',
+            [self.company.id, applicant.id],
+        )
+        applicant.invalidate_recordset(['company_id'])
+
+        recruiter = self.env['res.users'].sudo().create({
+            'name': 'Recrutador empresa única', 'login': 'voigt-company-single-recruiter',
+            'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
+            'group_ids': [(6, 0, [self.env.ref('hr_recruitment.group_hr_recruitment_user').id])],
+        })
+        restricted_applicant_model = self.env['hr.applicant'].with_user(recruiter).with_context(
+            allowed_company_ids=[self.company.id],
+        )
+        self.assertFalse(restricted_applicant_model.search([('id', '=', applicant.id)]))
+        self.assertFalse(restricted_applicant_model.search_read(
+            [('id', '=', applicant.id)], ['partner_name', 'job_id'],
+        ))
+        with self.assertRaises(AccessError):
+            other_job.with_user(recruiter).read(['name'])
+
+        multi_company_recruiter = self.env['res.users'].sudo().create({
+            'name': 'Recrutador duas empresas', 'login': 'voigt-company-multi-recruiter',
+            'company_id': self.company.id,
+            'company_ids': [(6, 0, [self.company.id, other_company.id])],
+            'group_ids': [(6, 0, [self.env.ref('hr_recruitment.group_hr_recruitment_user').id])],
+        })
+        readable_applicant_model = self.env['hr.applicant'].with_user(multi_company_recruiter).with_context(
+            allowed_company_ids=[self.company.id, other_company.id],
+        )
+        self.assertTrue(readable_applicant_model.search([('id', '=', applicant.id)]))
+
     def test_inline_assessment_without_type_defaults_from_candidate_stage_and_can_open(self):
         """Verifica a criação inline de avaliações sem tipo informado.
 

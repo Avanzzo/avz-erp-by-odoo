@@ -63,6 +63,17 @@ class HrApplicant(models.Model):
     ], string='Aderência à Matriz de Competências', compute='_compute_voigt_matrix_adherence',
         inverse='_inverse_voigt_matrix_adherence', compute_sudo=True)
 
+    @api.constrains('company_id', 'job_id')
+    def _check_voigt_applicant_job_company(self):
+        for applicant in self:
+            if (
+                applicant.job_id.company_id
+                and applicant.company_id != applicant.job_id.company_id
+            ):
+                raise ValidationError(self.env._(
+                    'A candidatura e a vaga devem pertencer à mesma empresa.'
+                ))
+
     @api.depends('active', 'stage_id.voigt_gate', 'voigt_offer_decision', 'employee_id')
     def _compute_voigt_offer_actions_visible(self):
         for applicant in self:

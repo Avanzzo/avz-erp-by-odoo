@@ -1,4 +1,5 @@
 id,name,model_id/id,group_id/id,operation,domain
+access_voigt_applicant_job_company,Applicant job company active,hr_recruitment.model_hr_applicant,,r,"['|', ('job_id', '=', False), '|', ('job_id.company_id', '=', False), ('job_id.company_id', 'in', company_ids)]"
 access_voigt_request_user,voigt.recruitment.request.user,voigt_hr_recruitment.model_voigt_recruitment_request,hr_recruitment.group_hr_recruitment_user,cru,"[('company_id', 'in', company_ids)]"
 access_voigt_request_manager,voigt.recruitment.request.manager,voigt_hr_recruitment.model_voigt_recruitment_request,voigt_hr_recruitment.group_voigt_recruitment_manager,crud,"[('company_id', 'in', company_ids)]"
 access_voigt_assessment_user,voigt.applicant.assessment.user,voigt_hr_recruitment.model_voigt_applicant_assessment,hr_recruitment.group_hr_recruitment_user,cru,"['|', ('applicant_id.company_id', '=', False), ('applicant_id.company_id', 'in', company_ids)]"

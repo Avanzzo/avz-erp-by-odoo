@@ -82,7 +82,7 @@ Inclua o addon em um repositório/branch conectado ao projeto Odoo.sh. Publique 
 
 Faça backup/snapshot antes de atualizar qualquer base com dados. Com o código já presente no `addons_path`, atualize a base de teste com:
 
-A versão `20.0.1.1.53` inclui a migração dos lembretes das integrações RQ 006 existentes. Ela preserva as datas, cria os eventos correspondentes e escolhe como responsável o usuário interno do recrutador, o criador da integração ou o administrador, nessa ordem. A versão `20.0.1.1.54` apresenta cada formulário com o título **Integração RQ 006 - nome do candidato**, substituindo a referência técnica automática pelo nome que ajuda a pessoa usuária a reconhecer o registro.
+A versão `20.0.1.1.53` inclui a migração dos lembretes das integrações RQ 006 existentes. Ela preserva as datas, cria os eventos correspondentes e escolhe como responsável o usuário interno do recrutador, o criador da integração ou o administrador, nessa ordem. A versão `20.0.1.1.54` apresenta cada formulário com o título **Integração RQ 006 - nome do candidato**, substituindo a referência técnica automática pelo nome que ajuda a pessoa usuária a reconhecer o registro. A versão `20.0.1.1.55` bloqueia a gravação de candidatura vinculada a vaga de outra empresa e impede que uma candidatura legada com empresa divergente faça a lista geral tentar ler uma vaga fora das empresas ativas.
 
 ```bash
 ./odoo-bin -c /etc/odoo.conf -d voigt_recruitment_test \

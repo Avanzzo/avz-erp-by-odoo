@@ -1,6 +1,6 @@
 # Guia do usuário — Recrutamento Voigt no Odoo
 
-Este guia ensina a configurar e operar o módulo **Voigt Recruitment Process** na versão estável atual do projeto (`20.0.1.1.54`, Odoo 20). Ele foi escrito para pessoas que estão começando a usar o Odoo. Os caminhos usam os nomes observados na interface em português do Brasil; permissões podem ocultar menus e botões.
+Este guia ensina a configurar e operar o módulo **Voigt Recruitment Process** na versão estável atual do projeto (`20.0.1.1.55`, Odoo 20). Ele foi escrito para pessoas que estão começando a usar o Odoo. Os caminhos usam os nomes observados na interface em português do Brasil; permissões podem ocultar menus e botões.
 
 O guia tem duas partes independentes:
 
@@ -171,6 +171,10 @@ Antes de criar, pesquise a pessoa em **Recrutamento > Candidaturas**. Se já exi
 2. Informe o nome e os dados recebidos do candidato, selecione a vaga aprovada e confira **Departamento** acima de **Cargo**. Use **Entrevistadores** para indicar as pessoas envolvidas. Os campos nativos **Recrutador**, **Avaliação** e **Marcadores** permanecem no Odoo, mas são ocultados no formulário Voigt para evitar informações redundantes.
 3. Salve a candidatura. Abra-a e confira a posição, departamento, empresa e etapa inicial. A candidatura deve estar associada a uma vaga vinculada à RQ 077 aprovada.
 4. Na aba **Processo Voigt**, confirme os itens iniciais do checklist. Os templates ativos aplicáveis ao perfil são criados automaticamente.
+
+**Empresas no seletor:** a lista **Todas as candidaturas** considera as empresas ativas no seletor da barra superior. Se estiver procurando uma vaga da GIMETAL, confirme que GIMETAL está selecionada e que o usuário tem acesso a essa empresa. A lista não combina automaticamente empresas que estão autorizadas, mas desmarcadas.
+
+O aplicativo também valida que uma candidatura e sua vaga específica pertençam à mesma empresa. Se encontrar uma candidatura antiga vinculada a uma vaga de outra empresa, ela não será exibida quando a empresa da vaga não estiver ativa, para evitar erro na lista e preservar o isolamento dos dados. Peça ao administrador de RH para corrigir a empresa da candidatura ou da vaga conforme o processo aprovado; não amplie permissões para contornar a divergência.
 
 ![Formulário da candidatura](../../output/playwright/voigt-07-candidatura-processo.png)
 
