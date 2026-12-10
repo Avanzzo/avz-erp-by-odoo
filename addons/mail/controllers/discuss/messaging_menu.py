@@ -37,7 +37,8 @@ class DiscussMessagingMenuController(WebclientController):
                     [("is_self", "=", True), ("is_pinned", "=", True)],
                 ).channel_id.ids
                 if self.env.user._is_internal():
-                    groups = self.env["mail.message"]._read_group(
+                    # sudo: mail.message - only the user's own unread notifications (needaction = True)
+                    groups = self.env["mail.message"].sudo()._read_group(
                         [
                             ("model", "=", "discuss.channel"),
                             ("message_type", "!=", "user_notification"),
@@ -115,7 +116,8 @@ class DiscussMessagingMenuController(WebclientController):
         ).channel_id.ids
         important_domain = Domain("id", "in", unread_channel_ids)
         if self.env.user._is_internal():
-            groups = self.env["mail.message"]._read_group(
+            # sudo: mail.message - only the user's own unread notifications (needaction = True)
+            groups = self.env["mail.message"].sudo()._read_group(
                 [
                     ("model", "=", "discuss.channel"),
                     ("message_type", "!=", "user_notification"),
@@ -150,14 +152,14 @@ class DiscussMessagingMenuController(WebclientController):
         channels = self.env["discuss.channel"].search_fetch(
             domain & priority_domain,
             limit=limit,
-            order="last_interest_dt DESC, id DESC",
+            order="last_interest_dt DESC NULLS LAST, id DESC",
         )
         remaining = limit - len(channels)
         if remaining > 0:
             channels |= self.env["discuss.channel"].search_fetch(
                 domain & Domain("id", "not in", channels.ids),
                 limit=remaining,
-                order="last_interest_dt DESC, id DESC",
+                order="last_interest_dt DESC NULLS LAST, id DESC",
             )
         request.update_context(
             channels=self.env.context["channels"] | channels,

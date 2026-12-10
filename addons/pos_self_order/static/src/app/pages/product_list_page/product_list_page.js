@@ -169,7 +169,7 @@ export class ProductListPage extends Component {
             return [];
         }
         const parentCategory = currentCategory.parent_id || currentCategory;
-        return (parentCategory.child_ids || []).filter((c) =>
+        return (parentCategory.children || []).filter((c) =>
             this.selfOrder.isCategoryAvailable(c.id)
         );
     }
@@ -186,13 +186,17 @@ export class ProductListPage extends Component {
     }
 
     getProducts(category) {
-        return (
-            category.associatedProducts ||
-            this.selfOrder.productByCategIds[category.id] ||
-            []
-        ).filter(
-            (product) => product.self_order_available && this.selfOrder.isProductAvailable(product)
-        );
+        return (category.associatedProducts || this.selfOrder.productByCategIds[category.id] || [])
+            .filter(
+                (product) =>
+                    product.self_order_available && this.selfOrder.isProductAvailable(product)
+            )
+            .toSorted(
+                (a, b) =>
+                    b.is_favorite - a.is_favorite ||
+                    a.pos_sequence - b.pos_sequence ||
+                    a.name.localeCompare(b.name)
+            );
     }
 
     toggleSubCategoryPanel() {

@@ -20,8 +20,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-11-16 07:33+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-01 07:39+0000\n"
 "Last-Translator: Burkay Yıldızhan <seyil@odoo.com>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-20/"
 "hr_work_entry/tr/>\n"
@@ -30,7 +30,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_work_entry
 #. odoo-python
@@ -317,11 +317,6 @@ msgid "Absence during notice"
 msgstr "Bildirim süresince devamsızlık"
 
 #. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_foster_care
-msgid "Absence equated foster care (Days 1 - 6 / NES)"
-msgstr "Koruyucu aile bakımına eşdeğer devamsızlık (1 - 6. Günler / NES)"
-
-#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_work_accident_unpaid
 msgid "Accident de travail-après jour 30"
 msgstr "İş Kazası - 30. günden sonra"
@@ -503,7 +498,6 @@ msgstr "Ek Sayısı"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.za_work_entry_type_attendance
-#: model_terms:ir.ui.view,arch_db:hr_work_entry.view_resource_calendar_multi_create_form
 msgid "Attendance"
 msgstr "Katılım"
 
@@ -550,7 +544,7 @@ msgstr "Ağustos"
 #. module: hr_work_entry
 #: model:ir.actions.act_window,name:hr_work_entry.hr_time_rule_action
 msgid "Automatic Rules"
-msgstr ""
+msgstr "Otomatik kurallar"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_available_not_working
@@ -572,7 +566,7 @@ msgstr "BFB"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_lb_work_entry_type_bereavement_leave
 msgid "BL"
-msgstr ""
+msgstr "BL"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_us_work_entry_type_bereavement
@@ -591,6 +585,16 @@ msgstr "Yas İzni"
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_death_close_family
 msgid "Bereavement leave-Spouse/Child"
 msgstr "Vefat izni - Eş/Çocuk"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_paternity_company
+msgid "Birth Leave (days 1-3)"
+msgstr ""
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_paternity_legal
+msgid "Birth Leave (days 4-20)"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_breast_feeding
@@ -655,7 +659,7 @@ msgstr "COM"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.lb_work_entry_type_compensatory
 msgid "CR"
-msgstr ""
+msgstr "CR"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_paid_compensatory_rest
@@ -971,9 +975,10 @@ msgid "December"
 msgstr "Aralık"
 
 #. module: hr_work_entry
+#: model_terms:ir.ui.view,arch_db:hr_work_entry.resource_calendar_attendance_view_form
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.resource_calendar_attendance_view_tree
-msgid "Default: Attendance"
-msgstr "Varsayılan: Devam"
+msgid "Default: Work"
+msgstr "Varsayılan: İş"
 
 #. module: hr_work_entry
 #: model:ir.model.fields,help:hr_work_entry.field_hr_time_rule__working_hours_mode
@@ -1123,8 +1128,8 @@ msgstr "Ekonomik işsizlik"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_training_time_off
-msgid "Educational leave (unlimited)"
-msgstr "Eğitim izni (sınırsız)"
+msgid "Educational leave"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_training_time_off_with_meal_voucher
@@ -1194,8 +1199,8 @@ msgstr "İşveren Toleransı"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_european
-msgid "European Time Off"
-msgstr "Avrupa İzni"
+msgid "European Leave"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_hk_work_entry_type_examination_leave
@@ -1331,8 +1336,8 @@ msgstr "Şantiyede kötü hava koşulları nedeniyle ilk devamsızlık günü"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_flemish_training_time_off
-msgid "Flemish Training Leave (unlimited)"
-msgstr "Flaman Eğitim İzni (sınırsız)"
+msgid "Flemish Training Leave"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_flemish_training_time_off_with_meal_voucher
@@ -1348,6 +1353,11 @@ msgstr "Takipçiler"
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_work_entry_type__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Takipçiler (İş ortakları)"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_foster_care
+msgid "Foster Care Leave"
+msgstr ""
 
 #. module: hr_work_entry
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.hr_time_rule_view_form
@@ -1457,7 +1467,6 @@ msgstr ""
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.au_work_entry_type_sick_leave
 #: model:hr.work.entry.type,name:hr_work_entry.bd_work_entry_type_sick_leave
-#: model:hr.work.entry.type,name:hr_work_entry.be_work_entry_type_sick_leave
 #: model:hr.work.entry.type,name:hr_work_entry.ch_work_entry_type_sick_leave
 #: model:hr.work.entry.type,name:hr_work_entry.fr_work_entry_type_sick_leave
 #: model:hr.work.entry.type,name:hr_work_entry.generic_work_entry_type_sick_leave
@@ -1767,8 +1776,8 @@ msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_work_accident_unassimilated
-msgid "Industrial accident 31st day - 6 month"
-msgstr "İş kazası 31. gün - 6. ay"
+msgid "Industrial accident (31d-6m)"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_work_accident_second_week
@@ -1880,16 +1889,6 @@ msgid "Leave as it is"
 msgstr "Olduğu gibi bırak"
 
 #. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_paternity_company
-msgid "Leave for Birth (days 1-3)"
-msgstr "Doğum izni (1-3. günler)"
-
-#. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_paternity_legal
-msgid "Leave for birth (days 4-20)"
-msgstr "Doğum izni (4-20. günler)"
-
-#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_leave_palliative_care
 msgid "Leave palliative care"
 msgstr "Palyatif bakım izni"
@@ -1897,7 +1896,6 @@ msgstr "Palyatif bakım izni"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.au_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,name:hr_work_entry.bd_work_entry_type_unpaid_leave
-#: model:hr.work.entry.type,name:hr_work_entry.be_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,name:hr_work_entry.ch_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,name:hr_work_entry.eg_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,name:hr_work_entry.fr_work_entry_type_unpaid_leave
@@ -2405,7 +2403,7 @@ msgstr "OT5"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_lb_work_entry_type_overtime_public_holiday
 msgid "OTH"
-msgstr ""
+msgstr "OTH"
 
 #. module: hr_work_entry
 #: model:ir.model.fields.selection,name:hr_work_entry.selection__hr_export_work_entries__reference_month__10
@@ -2766,7 +2764,7 @@ msgstr "PHC"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_public_holiday_variable_schedule
 msgid "PHV"
-msgstr ""
+msgstr "PHV"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_public_holiday_working_with_recovery
@@ -3083,14 +3081,14 @@ msgid "Public holiday"
 msgstr "Resmi tatil"
 
 #. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment
-msgid "Public holiday & temp.unemployment (act of God)"
-msgstr "Resmi tatil ve geçici işsizlik (mübil sebep)"
-
-#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_upcomming_public_holiday
 msgid "Public holiday after termination"
 msgstr "Fesih sonrası resmi tatil"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment
+msgid "Public holiday during temp. unemployment"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment_no_onss
@@ -3156,11 +3154,6 @@ msgstr "Yeniden entegrasyon süreci > 12 ay"
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_prophylactic_time_off_maternity_protection
 msgid "Removal maternity protection"
 msgstr "Analık korumasının kaldırılması"
-
-#. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_sectoral_compensatory_rest
-msgid "Repos comp. (RTT) payé par tiers"
-msgstr "Repos comp. (RTT) üçüncü taraflarca ödenen"
 
 #. module: hr_work_entry
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_work_entry_type__resource_calendar_attendance_ids
@@ -3231,7 +3224,7 @@ msgstr "SEA"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_lb_work_entry_type_sick_leave_half
 msgid "SH"
-msgstr ""
+msgstr "SH"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.ge_work_entry_type_sick_leave
@@ -3317,7 +3310,7 @@ msgstr "STU"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_lb_work_entry_type_sick_leave_unpaid
 msgid "SU"
-msgstr ""
+msgstr "SU"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_small_unemployment
@@ -3441,6 +3434,7 @@ msgid "Seventh Day"
 msgstr "Yedinci Gün"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.be_work_entry_type_sick_leave
 #: model:hr.work.entry.type,name:hr_work_entry.ge_work_entry_type_sick_leave
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_kw_work_entry_type_sick_leave
 msgid "Sick Leave"
@@ -3499,12 +3493,18 @@ msgid "Sick Time Off"
 msgstr "Hastalık İzni"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_50
+msgid "Sick Time Off (50% Paid)"
+msgstr ""
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_pl_work_entry_type_sick_leave
 msgid "Sick Time Off (Paid at 80%)"
 msgstr "Hastalık İzni (80% üzerinden ödenir)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_sa_work_entry_type_sick_leave_0
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_unpaid
 msgid "Sick Time Off (Unpaid)"
 msgstr "Hastalık İzni (Ücretsiz)"
 
@@ -3590,8 +3590,8 @@ msgstr "Yasal Tatil"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_strike
-msgid "Strike recognized by trade union Or Lock-out"
-msgstr "Sendika tarafından tanınan grev Veya Lokavt"
+msgid "Strike Absence"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_jo_work_entry_type_study
@@ -3834,6 +3834,11 @@ msgid "Thursday"
 msgstr "Perşembe"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_credit_time
+msgid "Time Credit"
+msgstr "Zaman kredisi"
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.ge_work_entry_type_compensatory
 msgid "Time Off in Lieu of Overtime"
 msgstr "Fazla Mesai Karşılığı İzin"
@@ -3865,11 +3870,6 @@ msgstr "Zaman Tipi"
 #: model:ir.ui.menu,name:hr_work_entry.menu_hr_work_entry_type_view_employee
 msgid "Time Types"
 msgstr "Zaman Türleri"
-
-#. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_credit_time
-msgid "Time credit (with/no motif)"
-msgstr "Zaman alacağı (gerekçeli/gerekçesiz)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_time_credit_not_equated
@@ -4030,6 +4030,16 @@ msgstr "Sendikal yükümlülükler (ücretsiz)"
 #: model:hr.work.entry.type,name:hr_work_entry.za_work_entry_type_unpaid_leave
 msgid "Unpaid"
 msgstr "Ödenmemiş"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_sectoral_compensatory_rest
+msgid "Unpaid Compensatory Rest"
+msgstr ""
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.be_work_entry_type_unpaid_leave
+msgid "Unpaid Leave"
+msgstr "Ücretsiz izin"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_ch_swissdec_unpaid_wt
@@ -4249,6 +4259,7 @@ msgstr ""
 #: model:hr.work.entry.type,name:hr_work_entry.us_work_entry_type_attendance
 #: model:hr.work.entry.type,name:hr_work_entry.uz_work_entry_type_attendance
 #: model:hr.work.entry.type,name:hr_work_entry.vn_work_entry_type_attendance
+#: model_terms:ir.ui.view,arch_db:hr_work_entry.view_resource_calendar_multi_create_form
 msgid "Work"
 msgstr "İş"
 
@@ -4490,6 +4501,42 @@ msgstr "workentries_"
 #: code:addons/hr_work_entry/models/hr_time_rule_source_mixin.py:0
 msgid "… and %d more"
 msgstr "… ve %d daha fazla"
+
+#~ msgid "Public holiday & temp.unemployment (act of God)"
+#~ msgstr "Resmi tatil ve geçici işsizlik (mübil sebep)"
+
+#~ msgid "Absence equated foster care (Days 1 - 6 / NES)"
+#~ msgstr "Koruyucu aile bakımına eşdeğer devamsızlık (1 - 6. Günler / NES)"
+
+#~ msgid "Default: Attendance"
+#~ msgstr "Varsayılan: Devam"
+
+#~ msgid "Educational leave (unlimited)"
+#~ msgstr "Eğitim izni (sınırsız)"
+
+#~ msgid "European Time Off"
+#~ msgstr "Avrupa İzni"
+
+#~ msgid "Flemish Training Leave (unlimited)"
+#~ msgstr "Flaman Eğitim İzni (sınırsız)"
+
+#~ msgid "Industrial accident 31st day - 6 month"
+#~ msgstr "İş kazası 31. gün - 6. ay"
+
+#~ msgid "Leave for Birth (days 1-3)"
+#~ msgstr "Doğum izni (1-3. günler)"
+
+#~ msgid "Leave for birth (days 4-20)"
+#~ msgstr "Doğum izni (4-20. günler)"
+
+#~ msgid "Repos comp. (RTT) payé par tiers"
+#~ msgstr "Repos comp. (RTT) üçüncü taraflarca ödenen"
+
+#~ msgid "Strike recognized by trade union Or Lock-out"
+#~ msgstr "Sendika tarafından tanınan grev Veya Lokavt"
+
+#~ msgid "Time credit (with/no motif)"
+#~ msgstr "Zaman alacağı (gerekçeli/gerekçesiz)"
 
 #~ msgid "<span class=\"fw-bold\">Availability</span>"
 #~ msgstr "<span class=\"fw-bold\">Kullanılabilirlik</span>"

@@ -217,6 +217,24 @@ class TestExpenses(TestExpenseCommon):
         # Only possible if no expense linked to the account
         self.analytic_account_1.unlink()
 
+    def test_expense_no_cost_product_zero_quantity(self):
+        """ A zero quantity on a product without cost must not zero the receipt line """
+        expense = self.create_expenses({
+            'product_id': self.product_c.id,
+            'quantity': 0,
+            'total_amount_currency': 100.0,
+            'tax_ids': [Command.clear()],
+        })
+        self.assertEqual(expense.price_unit, 100.0)
+
+        expense.action_submit()
+        expense.action_approve()
+        self.post_expenses(expense)
+        self.assertRecordValues(expense.account_move_id.invoice_line_ids, [
+            {'quantity': 1.0, 'price_unit': 100.0, 'price_total': 100.0},
+        ])
+        self.assertEqual(expense.account_move_id.amount_total, 100.0)
+
     def test_expense_split_flow(self):
         """ Check Split Expense flow. """
         # Grant Analytic Accounting rights, to be able to modify analytic_distribution from the wizard
@@ -399,6 +417,26 @@ class TestExpenses(TestExpenseCommon):
             {'amount': 1000.00, 'payment_type': 'outbound', 'currency_id': foreign_currency_1.id},
             {'amount': 1000.00, 'payment_type': 'outbound', 'currency_id': foreign_currency_2.id},
             {'amount': 1000.00, 'payment_type': 'outbound', 'currency_id': foreign_currency_2.id},
+        ])
+
+    def test_expense_multi_currencies_remove_taxes(self):
+        """
+        Check that removing the taxes of a saved expense in foreign currency keeps its total in company currency.
+        """
+        expense = self.create_expenses({
+            'currency_id': self.other_currency.id,  # rate is 1:2
+            'total_amount_currency': 1000.00,
+            'date': self.frozen_today,
+            'tax_ids': [Command.set(self.tax_purchase_a.ids)],
+        })
+        self.assertRecordValues(expense, [
+            {'total_amount': 500.00, 'total_amount_currency': 1000.00, 'currency_rate': 0.50},
+        ])
+
+        with Form(expense) as expense_form:
+            expense_form.tax_ids.clear()
+        self.assertRecordValues(expense, [
+            {'total_amount': 500.00, 'total_amount_currency': 1000.00, 'currency_rate': 0.50, 'tax_amount': 0.00},
         ])
 
     #############################################
@@ -712,13 +750,13 @@ class TestExpenses(TestExpenseCommon):
 
         self.assertEqual(expense.state, 'approved')
         expense_data = self.env['hr.expense'].with_user(self.expense_user_employee).get_expense_dashboard()
-        self.assertEqual(expense_data['approved']['amount'], 1000.00)
+        self.assertEqual(expense_data['to_pay']['amount'], 1000.00)
 
         self.get_new_payment(expense, 1000.00)
 
         self.assertIn(expense.state, ('in_payment', 'paid'))
         expense_data = self.env['hr.expense'].with_user(self.expense_user_employee).get_expense_dashboard()
-        self.assertEqual(expense_data['approved']['amount'], 0.00)
+        self.assertEqual(expense_data['to_pay']['amount'], 0.00)
 
     def test_update_expense_price_on_product_standard_price(self):
         """
@@ -1246,6 +1284,35 @@ class TestExpenses(TestExpenseCommon):
         self.assertFalse(expense.exists())
         self.assertFalse(attachment.exists())
 
+    def test_expense_paid_by_employee_with_linked_bill_other_company(self):
+        """ The payment entry of an expense paid by the employee whose bill is sent separately must use a bank journal
+        of the expense company, not of the current company
+        """
+        other_company = self.company_data_2['company']
+        other_company_employee = self.env['hr.employee'].sudo().create({
+            'name': 'other_company_employee',
+            'user_id': self.expense_user_employee.id,
+            'company_id': other_company.id,
+        })
+        vendor = self.env['res.partner'].create({'name': 'test partner'})
+        expense = self.create_expenses({
+            'name': 'Expense matched to bill',
+            'employee_id': other_company_employee.id,
+            'company_id': other_company.id,
+            'payment_mode': 'own_account',
+            'total_amount_currency': 100.0,
+            'has_existing_bill': True,
+            'vendor_id': vendor.id,
+        })
+
+        # The current company is the main one, the expense is approved at submission as the employee has no approver
+        expense.with_context(allowed_company_ids=(self.company_data['company'] + other_company).ids).action_submit()
+        self.assertEqual(expense.state, 'approved')
+        self.assertRecordValues(expense.account_move_id, [{
+            'company_id': other_company.id,
+            'journal_id': self.company_data_2['default_journal_bank'].id,
+        }])
+
     def test_expense_paid_by_employee_with_linked_bill(self):
         """
         Test the flow of an expense paid by the employee with a bill sent separately
@@ -1362,6 +1429,60 @@ class TestExpenses(TestExpenseCommon):
         (bank_line_to_reconcile + payment_line_to_reconcile).reconcile()
         self.assertEqual(expense.state, 'paid')
 
+    def test_expense_paid_by_employee_with_linked_bill_reset_and_refuse(self):
+        """ Resetting or refusing an approved expense paid by the employee whose bill is sent separately must reverse its
+        debt transfer entry, else the vendor and the employee keep an open balance and approving it again doubles it
+        """
+        vendor = self.env['res.partner'].create({'name': 'test partner'})
+        employee_partner = self.expense_employee.user_id.partner_id
+        expense_to_reset, expense_to_refuse = [self.create_expenses({
+            'name': name,
+            'payment_mode': 'own_account',
+            'total_amount_currency': amount,
+            'has_existing_bill': True,
+            'vendor_id': vendor.id,
+        }) for name, amount in (('Expense to reset', 100.0), ('Expense to refuse', 200.0))]
+        expenses = expense_to_reset + expense_to_refuse
+        expenses.action_submit()
+        # The approver is not an accountant
+        expenses.with_user(self.expense_user_manager).action_approve()
+        self.assertRecordValues(expenses, [{'state': 'approved'}] * 2)
+        payment_moves = expenses.account_move_id
+        debt_transfer_moves = payment_moves.line_ids.reconciled_lines_excluding_exchange_diff_ids.move_id - payment_moves
+        self.assertEqual(len(debt_transfer_moves), 2)
+
+        expense_to_reset.with_user(self.expense_user_manager).action_reset()
+        expense_to_refuse.with_user(self.expense_user_manager)._do_refuse('Wrong expense')
+        self.assertRecordValues(expenses, [{'state': 'draft'}, {'state': 'refused'}])
+        self.assertFalse(payment_moves.exists(), "The draft payment entries should be deleted")
+        self.assertEqual(
+            debt_transfer_moves.reversal_move_ids.reversed_entry_id, debt_transfer_moves,
+            "The posted debt transfer entries should be reversed",
+        )
+
+        def get_payable_balance_and_residual(partner):
+            lines = self.env['account.move.line'].search([
+                ('partner_id', '=', partner.id),
+                ('account_id.account_type', '=', 'liability_payable'),
+                ('parent_state', '=', 'posted'),
+            ])
+            return sum(lines.mapped('balance')), sum(lines.mapped('amount_residual'))
+
+        self.assertEqual(get_payable_balance_and_residual(vendor), (0.0, 0.0), "The vendor should have no outstanding debit left")
+        self.assertEqual(get_payable_balance_and_residual(employee_partner), (0.0, 0.0), "Nothing should be owed to the employee anymore")
+
+        # Approving the expense again only transfers its debt once
+        expense_to_reset.action_submit()
+        expense_to_reset.with_user(self.expense_user_manager).action_approve()
+        self.assertEqual(get_payable_balance_and_residual(vendor), (100.0, 100.0), "The vendor debit waits for the bill")
+        self.assertEqual(
+            get_payable_balance_and_residual(employee_partner), (-100.0, 0.0),
+            "The debt towards the employee is already matched with the draft payment entry",
+        )
+
+        self.post_expenses(expense_to_reset)
+        self.assertEqual(get_payable_balance_and_residual(employee_partner), (0.0, 0.0), "The payment settles the debt towards the employee")
+
     def test_expense_team_approver_refuse_mixed_selection(self):
         """
         - Set up a team approver and a subordinate, creating one submitted expense for each.
@@ -1401,3 +1522,45 @@ class TestExpenses(TestExpenseCommon):
 
         action = subordinate_expense_as_approver.action_refuse()
         self.assertEqual(action['res_model'], 'hr.expense.refuse.wizard')
+
+    def test_expense_split_preserves_manager_and_department(self):
+        """ Test that when an expense is split, the resulting expenses inherit the manager and department of the original expense."""
+
+        department = self.env['hr.department'].sudo().create({'name': 'R&D Department'})
+        custom_manager = self.expense_user_manager_2
+
+        expense = self.create_expenses({'total_amount_currency': 100.0})
+        expense.write({
+            'department_id': department.id,
+            'manager_id': custom_manager.id,
+            'state': 'approved',
+        })
+
+        if 'approval_state' in expense:
+            expense.write({'approval_state': 'approved'})
+
+        self.assertNotEqual(expense.state, 'draft', "La dépense ne doit plus être en draft.")
+
+        line_vals = {
+            'expense_id': expense.id,
+            'product_id': self.product_c.id,
+            'employee_id': self.expense_employee.id,
+        }
+        if 'approval_state' in self.env['hr.expense.split']._fields:
+            line_vals['approval_state'] = 'approved'
+
+        wizard = self.env['hr.expense.split.wizard'].with_context(active_ids=expense.ids, active_model='hr.expense').create({
+            'expense_id': expense.id,
+            'expense_split_line_ids': [
+                Command.create(dict(line_vals, name='Split 1', total_amount_currency=40.0)),
+                Command.create(dict(line_vals, name='Split 2', total_amount_currency=60.0)),
+            ]
+        })
+
+        wizard.action_split_expense()
+        split_expenses = self.env['hr.expense'].search([('employee_id', '=', self.expense_employee.id)])
+
+        self.assertTrue(len(split_expenses) >= 2)
+        for split_expense in split_expenses:
+            self.assertEqual(split_expense.department_id, department)
+            self.assertEqual(split_expense.manager_id, custom_manager)

@@ -545,6 +545,16 @@ describe("Simple html span", () => {
             });
         });
 
+        test("should paste a text with whitespace textNode in a p", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]cd</p>",
+                stepFunction: async (editor) => {
+                    pasteHtml(editor, `<span>x</span> <span>y</span>`);
+                },
+                contentAfter: "<p>abx y[]cd</p>",
+            });
+        });
+
         test("should paste a text in a span", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[]c</span>d</p>',
@@ -1206,6 +1216,17 @@ describe("Unwrapping html element", () => {
                 '<h1>abc</h1><h1>def</h1><h1><font style="background-color: rgb(255, 0, 0);">ghi[]mn</font></h1>',
         });
     });
+
+    test("should unwrap a node when pasting at start of same node (4)", async () => {
+        await testEditor({
+            contentBefore: "<p>[]<br>mn</p>",
+            stepFunction: async (editor) => {
+                pasteHtml(editor, "<p>abc</p><p>def</p><p>ghi</p>");
+            },
+            contentAfter: "<p>abc</p><p>def</p><p>ghi[]<br>mn</p>",
+        });
+    });
+
     test("should not unwrap a node when pasting at end of different node (1)", async () => {
         await testEditor({
             contentBefore: "<p>mn[]</p>",
@@ -3018,6 +3039,17 @@ describe("link", () => {
             });
         });
 
+        test("should paste and transform an URL around the strikethrough (collapsed)", async () => {
+            await testEditor({
+                contentBefore: "<p><s>ab[]cd</s></p>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "http://www.xyz.com");
+                },
+                contentAfter:
+                    '<p><s>ab</s><a href="http://www.xyz.com"><s>http://www.xyz.com</s></a>[]<s>cd</s></p>',
+            });
+        });
+
         test("should paste and not transform an URL in a existing link (collapsed) (1)", async () => {
             await testEditor({
                 contentBefore: '<p>a<a href="http://existing.com">b[]c</a>d</p>',
@@ -3711,6 +3743,20 @@ describe("images", () => {
             await press("Enter");
             expect(cleanLinkArtifacts(getContent(el))).toBe(
                 `<p><a href="${imgUrl}">${imgUrl}</a>[]</p>`
+            );
+        });
+
+        test("should paste an image URL as a link around the strikethrough", async () => {
+            const { el, editor } = await setupEditor("<p><s>ab[]cd</s></p>");
+
+            pasteText(editor, imgUrl);
+            await animationFrame();
+            await expectElementCount(".o-we-powerbox", 1);
+            // Pick the second command (Paste as URL)
+            await press("ArrowDown");
+            await press("Enter");
+            expect(cleanLinkArtifacts(getContent(el))).toBe(
+                `<p><s>ab</s><a href="${imgUrl}"><s>${imgUrl}</s></a>[]<s>cd</s></p>`
             );
         });
 
