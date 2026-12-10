@@ -1,0 +1,75 @@
+<odoo noupdate="1">
+    <!-- Fontes e descrições resumidas: docs listados em doc/voigt/relatorio_implementacao_voigt_hr_recruitment.md. -->
+    <record id="competency_moldagem_atividade" model="voigt.job.competency.template">
+        <field name="name">Apoiar operações de moldagem e retirada de peças</field><field name="sequence">10</field><field name="profile">production_moldagem</field><field name="category">technical</field>
+        <field name="description">Apoiar retirada de produtos fundidos do checkout, travamento de caixas com ganchos, liberação de carrinho e apoio ao jato.</field><field name="expected_level">Conhecimento inicial; treinamento no posto</field><field name="source_reference">Vaga auxiliar de produção REV 07-2026 - Moldagem</field>
+    </record>
+    <record id="competency_moldagem_ferramentas" model="voigt.job.competency.template">
+        <field name="name">Familiaridade com ferramentas manuais do posto</field><field name="sequence">20</field><field name="profile">production_moldagem</field><field name="category">technical</field>
+        <field name="description">Uso ou disposição para aprender o manuseio seguro de marreta e marretinha.</field><field name="expected_level">Desejável; verificar experiência prática</field><field name="source_reference">Vaga auxiliar de produção REV 07-2026 - Moldagem</field>
+    </record>
+    <record id="competency_moldagem_experiencia" model="voigt.job.competency.template">
+        <field name="name">Vivência em atividade de natureza braçal</field><field name="sequence">30</field><field name="profile">production_moldagem</field><field name="category">experience</field>
+        <field name="description">Investigar experiências anteriores relevantes sem exigir experiência específica não prevista no documento.</field><field name="expected_level">Vivência prévia desejável</field><field name="source_reference">Vaga auxiliar de produção REV 07-2026 - Moldagem</field>
+    </record>
+    <record id="competency_moldagem_safety" model="voigt.job.competency.template">
+        <field name="name">Senso e prática de segurança</field><field name="sequence">40</field><field name="profile">production_moldagem</field><field name="category">safety</field>
+        <field name="description">Compreender e cumprir orientações de segurança e uso obrigatório de EPI, com treinamento e avaliação de Segurança do Trabalho.</field><field name="expected_level">Disposição para cumprir os procedimentos</field><field name="source_reference">Vaga auxiliar de produção REV 07-2026 - Moldagem</field>
+    </record>
+    <record id="competency_moldagem_reading" model="voigt.job.competency.template">
+        <field name="name">Leitura e compreensão de instruções</field><field name="sequence">50</field><field name="profile">production_moldagem</field><field name="category">education</field>
+        <field name="description">A escolaridade não é exigida; o documento considera importante saber ler e escrever para documentos e procedimentos internos.</field><field name="expected_level">Importante; não eliminatório conforme fonte</field><field name="source_reference">Vaga auxiliar de produção REV 07-2026 - Moldagem</field>
+    </record>
+    <record id="competency_aux_rebarbacao" model="voigt.job.competency.template">
+        <field name="name">Noções de rebarbação e acabamento de peças</field><field name="sequence">10</field><field name="profile">production_rebarbacao</field><field name="category">technical</field>
+        <field name="description">Retirada de rebarbas em peças de ferro fundido com esmerilhadeira manual ou moto-esmeril; lixadeira é ferramenta principal.</field><field name="expected_level">Experiência com lixadeira é diferencial; validar treinamento</field><field name="source_reference">08-01-26 Vaga auxiliar de produção - atualizado</field>
+    </record>
+    <record id="competency_aux_safety" model="voigt.job.competency.template">
+        <field name="name">Senso e prática de segurança</field><field name="sequence">20</field><field name="profile">production_rebarbacao</field><field name="category">safety</field>
+        <field name="description">Conhecer a necessidade de seguir procedimentos, utilizar EPI e participar da orientação de Segurança do Trabalho; adequação de EPI deve ser avaliada pela área competente.</field><field name="expected_level">Disposição para cumprir os procedimentos</field><field name="source_reference">08-01-26 Vaga auxiliar de produção - atualizado</field>
+    </record>
+    <record id="competency_aux_concentration" model="voigt.job.competency.template">
+        <field name="name">Concentração e destreza</field><field name="sequence">30</field><field name="profile">production_rebarbacao</field><field name="category">behavioral</field>
+        <field name="description">Avaliar atenção, destreza e execução cuidadosa em atividade fabril por entrevista estruturada e demonstração segura, quando autorizada.</field><field name="expected_level">Avaliação qualitativa</field><field name="source_reference">Cargo aux. de prod. Habilidades e Atitudes.pdf (2023)</field>
+    </record>
+    <record id="competency_aux_teamwork" model="voigt.job.competency.template">
+        <field name="name">Trabalho em equipe e relacionamento interpessoal</field><field name="sequence">40</field><field name="profile">production_rebarbacao</field><field name="category">behavioral</field>
+        <field name="description">Cooperação, comunicação respeitosa e contribuição para objetivos comuns.</field><field name="expected_level">Avaliação qualitativa</field><field name="source_reference">Cargo aux. de prod. Habilidades e Atitudes.pdf (2023)</field>
+    </record>
+    <record id="competency_aux_attitudes" model="voigt.job.competency.template">
+        <field name="name">Pontualidade, atenção, comprometimento e organização</field><field name="sequence">50</field><field name="profile">production_rebarbacao</field><field name="category">behavioral</field>
+        <field name="description">Investigar situações concretas relacionadas às atitudes previstas na matriz de habilidades e atitudes.</field><field name="expected_level">Avaliação qualitativa</field><field name="source_reference">Cargo aux. de prod. Habilidades e Atitudes.pdf (2023)</field>
+    </record>
+    <record id="competency_mech_diagnosis" model="voigt.job.competency.template">
+        <field name="name">Diagnóstico e manutenção mecânica industrial</field><field name="sequence">10</field><field name="profile">mechanic</field><field name="category">technical</field>
+        <field name="description">Diagnosticar falhas e executar manutenção preventiva/corretiva em máquinas e equipamentos industriais.</field><field name="expected_level">Nível 0 a 3: nenhum, teórico, prática com orientação, autonomia</field><field name="source_reference">Vaga mecânico de manutenção 10-2026 (revisão 10/2026)</field>
+    </record>
+    <record id="competency_mech_hydraulics" model="voigt.job.competency.template">
+        <field name="name">Sistemas hidráulicos e pneumáticos</field><field name="sequence">20</field><field name="profile">mechanic</field><field name="category">technical</field>
+        <field name="description">Conhecimento e experiência prática em cilindros, bombas, válvulas, mangueiras, vedações e sistemas pneumáticos.</field><field name="expected_level">Registrar nível 0 a 3 e evidência prática</field><field name="source_reference">Vaga mecânico de manutenção 10-2026 (revisão 10/2026)</field>
+    </record>
+    <record id="competency_mech_components" model="voigt.job.competency.template">
+        <field name="name">Elementos de máquinas, rolamentos e redutores</field><field name="sequence">30</field><field name="profile">mechanic</field><field name="category">technical</field>
+        <field name="description">Montagem, desmontagem, inspeção e substituição de rolamentos, buchas, eixos, engrenagens, correntes e redutores.</field><field name="expected_level">Registrar nível 0 a 3 e evidência prática</field><field name="source_reference">Vaga mecânico de manutenção 10-2026 (revisão 10/2026)</field>
+    </record>
+    <record id="competency_mech_conveyors" model="voigt.job.competency.template">
+        <field name="name">Transportadores, elevadores e equipamentos de fundição</field><field name="sequence">40</field><field name="profile">mechanic</field><field name="category">technical</field>
+        <field name="description">Manutenção em correias transportadoras, elevadores de canecas, máquinas de moldagem e equipamentos relacionados.</field><field name="expected_level">Registrar nível 0 a 3; experiência em fundição é diferencial</field><field name="source_reference">Vaga mecânico de manutenção 10-2026 (revisão 10/2026)</field>
+    </record>
+    <record id="competency_mech_drawing" model="voigt.job.competency.template">
+        <field name="name">Desenho técnico e instrumentos de medição</field><field name="sequence">50</field><field name="profile">mechanic</field><field name="category">technical</field>
+        <field name="description">Interpretar desenhos mecânicos e usar instrumentos dimensionais, inclusive paquímetro.</field><field name="expected_level">Registrar nível 0 a 3 e evidência prática</field><field name="source_reference">Vaga mecânico de manutenção 10-2026 (revisão 10/2026)</field>
+    </record>
+    <record id="competency_mech_welding" model="voigt.job.competency.template">
+        <field name="name">Soldagem, corte e caldeiraria</field><field name="sequence">60</field><field name="profile">mechanic</field><field name="category">technical</field>
+        <field name="description">Eletrodo revestido, MIG/MAG, maçarico, plasma, caldeiraria, lixadeira e furadeira são requisitos desejáveis listados na vaga.</field><field name="expected_level">Desejável; registrar nível 0 a 3 por atividade</field><field name="source_reference">Vaga mecânico de manutenção 10-2026 (revisão 10/2026)</field>
+    </record>
+    <record id="competency_mech_safety" model="voigt.job.competency.template">
+        <field name="name">Segurança, bloqueio e organização do posto</field><field name="sequence">70</field><field name="profile">mechanic</field><field name="category">safety</field>
+        <field name="description">Cumprir procedimentos de segurança e bloqueio de equipamentos e manter ferramentas e área organizadas.</field><field name="expected_level">Conhecimento demonstrável; confirmar em entrevista</field><field name="source_reference">Vaga mecânico de manutenção 10-2026 (revisão 10/2026)</field>
+    </record>
+    <record id="competency_mech_behavior" model="voigt.job.competency.template">
+        <field name="name">Iniciativa, comunicação, cooperação e solução de problemas</field><field name="sequence">80</field><field name="profile">mechanic</field><field name="category">behavioral</field>
+        <field name="description">Investigar prevenção de falhas, comunicação clara, trabalho em equipe, iniciativa, versatilidade e foco em resultados.</field><field name="expected_level">Avaliação qualitativa baseada em exemplos</field><field name="source_reference">Vaga mecânico de manutenção 10-2026 (revisão 10/2026)</field>
+    </record>
+</odoo>

@@ -1,0 +1,91 @@
+<odoo>
+    <record id="hr_employee_departure_view_form_voigt_request" model="ir.ui.view">
+        <field name="name">hr.employee.departure.view.form.voigt.request</field>
+        <field name="model">hr.employee.departure</field>
+        <field name="inherit_id" ref="hr.hr_employee_departure_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='employee_id']" position="after">
+                <field name="voigt_request_id" invisible="1" />
+            </xpath>
+        </field>
+    </record>
+    <record id="voigt_employee_departure_request_view_form" model="ir.ui.view">
+        <field name="name">voigt.employee.departure.request.form</field>
+        <field name="model">voigt.employee.departure.request</field>
+        <field name="arch" type="xml">
+            <form string="Solicitação de desligamento RQ 078">
+                <header>
+                    <button name="action_submit" type="object" string="Enviar para aprovação da diretoria" class="btn-primary" invisible="state != 'draft'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager,base.group_system" />
+                    <button name="action_approve_director" type="object" string="Aprovar pela diretoria" class="btn-primary" invisible="state != 'to_director'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager,base.group_system" />
+                    <button name="action_approve_hr" type="object" string="Aprovar por RH/DP" class="btn-primary" invisible="state != 'to_hr'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager,base.group_system" />
+                    <button name="action_open_odoo_departure" type="object" string="Registrar no Odoo" class="btn-primary" invisible="state != 'approved'" groups="voigt_hr_recruitment.group_voigt_recruitment_manager,base.group_system" />
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_director,to_hr,approved,planned,completed" />
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+                        Preencha os dados obrigatórios e clique em Enviar para aprovação da diretoria. A solicitação será salva antes do envio.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'to_director'">
+                        Próxima etapa: aprovação da diretoria. Depois, a solicitação seguirá para aprovação de RH/DP. Administradores do sistema podem aprovar a própria solicitação.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'to_hr'">
+                        Próxima etapa: aprovação de RH/DP. Após a aprovação, registre o desligamento no Odoo. Administradores do sistema podem aprovar a própria solicitação.
+                    </div>
+                    <div class="alert alert-success" role="alert" invisible="state != 'approved'">
+                        Solicitação aprovada. Clique em Registrar no Odoo para conferir e aplicar ou agendar o desligamento.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'planned'">
+                        Desligamento agendado no Odoo. O fluxo será concluído quando a saída for aplicada.
+                    </div>
+                    <div class="alert alert-success" role="alert" invisible="state != 'completed'">
+                        Desligamento aplicado. O processo da RQ 078 está concluído.
+                    </div>
+                    <div class="oe_title"><h1><field name="name" string="Solicitação" /></h1></div>
+                    <group>
+                        <group>
+                            <field name="applicant_id" string="Candidato" />
+                            <field name="employee_id" string="Funcionário" />
+                            <field name="onboarding_id" string="Integração RQ 006" />
+                            <field name="departure_type" string="Tipo de desligamento" />
+                            <field name="justification" string="Justificativa" />
+                        </group>
+                        <group>
+                            <field name="notice_type" string="Tipo de aviso prévio" />
+                            <field name="notice_date" string="Data do aviso prévio" />
+                            <field name="dismissal_date" string="Data do desligamento" />
+                            <field name="departure_reason_id" string="Motivo do desligamento" options="{'no_create': True}" />
+                            <field name="requester_id" string="Solicitante" />
+                        </group>
+                    </group>
+                    <group string="Aprovações e registro do desligamento">
+                        <field name="director_approver_id" string="Aprovador da diretoria" />
+                        <field name="director_approved_at" string="Aprovação da diretoria em" />
+                        <field name="hr_approver_id" string="Aprovador de RH/DP" />
+                        <field name="hr_approved_at" string="Aprovação de RH/DP em" />
+                        <field name="departure_record_id" string="Registro do desligamento no Odoo" />
+                    </group>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="voigt_employee_departure_request_view_list" model="ir.ui.view">
+        <field name="name">voigt.employee.departure.request.list</field>
+        <field name="model">voigt.employee.departure.request</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" string="Solicitação" />
+                <field name="employee_id" string="Funcionário" />
+                <field name="departure_type" string="Tipo de desligamento" />
+                <field name="dismissal_date" string="Data do desligamento" />
+                <field name="state" string="Estado" />
+            </list>
+        </field>
+    </record>
+    <record id="voigt_employee_departure_request_action" model="ir.actions.act_window">
+        <field name="name">Solicitações de desligamento RQ 078</field>
+        <field name="res_model">voigt.employee.departure.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="voigt_employee_departure_request_menu" name="Desligamentos RQ 078" parent="voigt_recruitment_root_menu" action="voigt_employee_departure_request_action" sequence="25" groups="voigt_hr_recruitment.group_voigt_recruitment_manager,base.group_system" />
+</odoo>

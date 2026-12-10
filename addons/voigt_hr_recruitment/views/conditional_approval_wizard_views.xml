@@ -1,0 +1,20 @@
+<odoo>
+    <record id="voigt_assessment_conditional_approval_wizard_form" model="ir.ui.view">
+        <field name="name">voigt.assessment.conditional.approval.wizard.form</field>
+        <field name="model">voigt.assessment.conditional.approval.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Conditional Approval">
+                <group>
+                    <field name="assessment_id" invisible="1" />
+                    <field name="applicant_id" />
+                    <field name="assessment_type" />
+                    <field name="reason" placeholder="Explain the exception and any required follow-up." />
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Approve Conditionally" class="btn-primary" />
+                    <button string="Cancel" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

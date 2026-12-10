@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="voigt_hr_recruitment.MatrixAdherenceField">
+        <t t-if="this.props.readonly">
+            <span t-out="this.string" t-att-raw-value="this.value" />
+        </t>
+        <t t-else="">
+            <SelectMenu
+                autoSort="false"
+                class="'border-0'"
+                menuClass="'o_field_selection_menu'"
+                value="this.value"
+                choices="this.choices"
+                onSelect.bind="this.onChange"
+                placeholder="'Selecione uma decisão'"
+                id="this.props.id"
+                searchable="false"
+                required="this.props.required">
+                <t t-if="this.string" t-out="this.string" />
+                <span t-else="" class="text-muted">Selecione uma decisão</span>
+            </SelectMenu>
+        </t>
+    </t>
+</templates>

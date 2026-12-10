@@ -1,0 +1,19 @@
+<odoo>
+    <record id="voigt_matrix_outcome_closure_wizard_view_form" model="ir.ui.view">
+        <field name="name">voigt.matrix.outcome.closure.wizard.form</field>
+        <field name="model">voigt.matrix.outcome.closure.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Encerrar candidatura e enviar ao banco de talentos">
+                <group>
+                    <field name="applicant_id" />
+                    <field name="refuse_reason_id" />
+                    <field name="talent_pool_id" domain="['|', ('company_id', '=', False), ('company_id', '=', applicant_id.company_id)]" />
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Encerrar e enviar ao banco de talentos" class="btn-primary" />
+                    <button string="Cancelar" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
