@@ -174,6 +174,12 @@ Antes de criar, pesquise a pessoa em **Recrutamento > Candidaturas**. Se já exi
 
 **Empresas no seletor:** a lista **Todas as candidaturas** considera as empresas ativas no seletor da barra superior. Se estiver procurando uma vaga da GIMETAL, confirme que GIMETAL está selecionada e que o usuário tem acesso a essa empresa. A lista não combina automaticamente empresas que estão autorizadas, mas desmarcadas.
 
+Para conferir a seleção, clique no nome da empresa no canto superior direito. Marque cada empresa autorizada que precisa aparecer na pesquisa e depois abra novamente **Candidaturas > Todas as candidaturas**. Na imagem, somente **METALURGICA VOIGT LTDA** está ativa; a GIMETAL aparece desmarcada.
+
+![Seletor de empresas ativas na lista de candidaturas](../../output/playwright/voigt-11-seletor-empresas.png)
+
+*Figura 10 — Seletor multempresa. As empresas marcadas definem o contexto da lista; uma empresa autorizada, mas desmarcada, não entra na pesquisa.*
+
 O aplicativo também valida que uma candidatura e sua vaga específica pertençam à mesma empresa. Se encontrar uma candidatura antiga vinculada a uma vaga de outra empresa, ela não será exibida quando a empresa da vaga não estiver ativa, para evitar erro na lista e preservar o isolamento dos dados. Peça ao administrador de RH para corrigir a empresa da candidatura ou da vaga conforme o processo aprovado; não amplie permissões para contornar a divergência.
 
 ![Formulário da candidatura](../../output/playwright/voigt-07-candidatura-processo.png)
