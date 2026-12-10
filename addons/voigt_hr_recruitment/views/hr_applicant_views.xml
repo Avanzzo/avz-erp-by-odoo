@@ -1,0 +1,152 @@
+<odoo>
+    <record id="hr_applicant_view_form_inherit_voigt" model="ir.ui.view">
+        <field name="name">hr.applicant.form.inherit.voigt.recruitment</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='archive_applicant']" position="before">
+                <field name="voigt_offer_decision" invisible="1" />
+                <button name="action_voigt_open_matrix_outcome_closure" type="object" string="Encerrar e enviar ao banco de talentos"
+                    groups="voigt_hr_recruitment.group_voigt_recruitment_manager"
+                    invisible="not active or employee_id or voigt_matrix_adherence not in ['pending', 'does_not_meet']" />
+            </xpath>
+            <xpath expr="//header/button[@name='create_employee_from_applicant']" position="attributes">
+                <attribute name="invisible">employee_id or not active or not date_closed or stage_id.voigt_gate == 'offer_decision'</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='archive_applicant']" position="attributes">
+                <attribute name="invisible">not active or is_pool_applicant or stage_id.voigt_gate == 'offer_decision'</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_talent_pool_add_applicants']" position="attributes">
+                <attribute name="invisible">not active or is_pool_applicant or is_applicant_in_pool or stage_id.voigt_gate == 'offer_decision'</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='stage_id']" position="attributes">
+                <attribute name="widget">voigt_applicant_stage_statusbar</attribute>
+                <attribute name="readonly">voigt_stage_transition_locked</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='stage_id']" position="before">
+                <field name="voigt_stage_transition_locked" invisible="1" />
+            </xpath>
+            <xpath expr="//sheet/group[1]/group[2]/field[@name='recruiter_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//sheet/group[1]/group[2]/field[@name='priority']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//sheet/group[1]/group[2]/field[@name='categ_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//sheet/group[1]/group[2]/field[@name='job_id']" position="before">
+                <field name="department_id" string="Departamento" readonly="1" />
+            </xpath>
+            <xpath expr="//notebook/page[1]" position="before">
+                <page string="Processo Voigt" name="voigt_recruitment" groups="voigt_hr_recruitment.group_voigt_recruitment_manager">
+                    <div class="alert alert-info" role="alert">
+                        Antes de avançar, selecione “Aderência à Matriz de Competências” no cabeçalho. Em “Exceção em análise”, registre a justificativa na aba Nota. Para “Pendente” ou “Não atende aos requisitos avaliados”, use “Encerrar e enviar ao banco de talentos”.
+                    </div>
+                    <separator string="Avaliações do processo seletivo" />
+                    <field name="voigt_assessment_ids" nolabel="1"
+                        context="{'default_assessment_type': stage_id.voigt_gate == 'technical' and 'technical' or stage_id.voigt_gate == 'director' and 'director' or stage_id.voigt_gate == 'psychological' and 'psychological' or 'hr'}">
+                        <list editable="bottom" open_form_view="1" class="o_voigt_assessment_list">
+                            <field name="assessment_type" width="[150px]" class="o_list_text" />
+                            <field name="assessor_id" width="[150px]" class="o_list_text" />
+                            <field name="assessment_datetime" width="[150px]" />
+                            <field name="revision" width="[150px]" class="o_list_text" />
+                            <field name="score" width="[150px]" />
+                            <field name="result" width="[150px]" class="o_list_text" />
+                        </list>
+                    </field>
+                    <separator string="Aptidão ocupacional" />
+                    <group col="2">
+                        <field name="voigt_occupational_fitness" />
+                        <button name="action_request_occupational_fitness" type="object" string="Solicitar avaliação" invisible="voigt_occupational_fitness == 'pending'" />
+                    </group>
+                    <separator string="Avaliações ocupacionais" />
+                    <group col="1">
+                        <field name="voigt_occupational_assessment_ids" nolabel="1">
+                            <list>
+                                <field name="requested_at" width="[150px]" />
+                                <field name="status" width="[150px]" class="o_list_text" />
+                                <field name="result_by_id" width="[150px]" class="o_list_text" />
+                                <field name="result_at" width="[150px]" />
+                            </list>
+                        </field>
+                    </group>
+                    <separator string="Checklist de admissão" />
+                    <group col="2">
+                        <field name="voigt_checklist_complete" />
+                    </group>
+                    <separator string="Checklist adicional" />
+                    <field name="voigt_document_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle" />
+                            <field name="name" width="[150px]" class="o_list_text" />
+                            <field name="required" width="[150px]" />
+                            <field name="state" width="[150px]" class="o_list_text" />
+                            <button name="action_mark_received" type="object" string="Registrar recebimento" width="150px" invisible="state != 'requested'" />
+                            <button name="action_verify" type="object" string="Verificar" width="100px" invisible="state != 'received'" />
+                            <button name="action_waive" type="object" string="Dispensar" width="100px" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" invisible="state == 'waived'" />
+                            <field name="verified_by_id" width="[150px]" class="o_list_text" />
+                            <field name="verified_at" width="[150px]" />
+                            <field name="waiver_reason" width="[150px]" class="o_list_text" />
+                        </list>
+                    </field>
+                    <field name="voigt_offer_actions_visible" invisible="1" />
+                    <separator string="Decisão da proposta" invisible="not voigt_offer_actions_visible" />
+                    <group col="2" invisible="not voigt_offer_actions_visible">
+                        <button name="action_voigt_accept_offer" type="object" string="Aceitar proposta e contratar"
+                            class="btn-primary" groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
+                        <button name="action_voigt_refuse_offer" type="object"
+                            string="Recusar proposta e enviar ao banco de talentos"
+                            groups="voigt_hr_recruitment.group_voigt_recruitment_manager" />
+                    </group>
+                    <separator string="Integração" />
+                    <field name="voigt_onboarding_ids" invisible="1" />
+                    <group col="1">
+                        <button name="action_open_voigt_onboarding" type="object" string="Abrir integração RQ 006"
+                            class="btn-secondary" invisible="not voigt_onboarding_ids"
+                            groups="voigt_hr_recruitment.group_voigt_recruitment_manager,base.group_system" />
+                    </group>
+                </page>
+                <page string="Matriz de Competências" name="voigt_competency_matrix" groups="hr_recruitment.group_hr_recruitment_user">
+                    <div class="alert alert-info" role="status">
+                        Matriz associada à vaga desta candidatura. Os níveis e critérios são referências para entrevista e devem ser registrados na avaliação correspondente.
+                    </div>
+                    <group>
+                        <field name="job_id" string="Vaga desta candidatura" readonly="1" />
+                    </group>
+                    <field name="voigt_competency_ids" readonly="1">
+                        <list>
+                            <field name="category" />
+                            <field name="name" />
+                            <field name="expected_level" />
+                            <field name="source_reference" optional="show" />
+                        </list>
+                        <form>
+                            <sheet>
+                                <group>
+                                    <field name="category" />
+                                    <field name="name" />
+                                    <field name="expected_level" />
+                                    <field name="source_reference" />
+                                    <field name="description" />
+                                </group>
+                            </sheet>
+                        </form>
+                    </field>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='applicant_properties']" position="before">
+                <group string="Resultados das entrevistas" name="voigt_interview_results" col="2">
+                    <field name="voigt_matrix_adherence" widget="voigt_matrix_adherence" />
+                    <field name="voigt_hr_interview_result" readonly="1" />
+                    <field name="voigt_technical_interview_result" readonly="1" />
+                    <field name="voigt_document_result" readonly="1" />
+                    <field name="voigt_qae_result" readonly="1" />
+                </group>
+            </xpath>
+            <xpath expr="//notebook/page[@name='application_note']" position="before">
+                <xpath expr="//notebook/page[@name='application_details']" position="move" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

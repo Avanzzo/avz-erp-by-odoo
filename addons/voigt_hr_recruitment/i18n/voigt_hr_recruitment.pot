@@ -1,0 +1,2204 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* voigt_hr_recruitment
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 15:21+0000\n"
+"PO-Revision-Date: 2026-12-01 15:21+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding_skill__rating__0
+msgid "0 - Ruim"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding_skill__rating__1
+msgid "1 - Regular"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding_skill__rating__3
+msgid "3 - Bom"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding_skill__rating__5
+msgid "5 - Ótimo"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "A reason is required for conditional approval."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_document.py:0
+msgid "A reason is required to waive a checklist item."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_document.py:0
+msgid "A reason is required to waive a required checklist item."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding__production_area__rebarbacao
+msgid "Acabamento / Rebarbação"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_onboarding_view_form
+msgid "Acompanhamento"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_onboarding_view_form
+msgid "Acompanhar / adequar"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__message_needaction
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__message_needaction
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__message_needaction
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__message_needaction
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document_template__active
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_criterion_template__active
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill_template__active
+msgid "Active"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__activity_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__activity_exception_decoration
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__activity_plans_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__activity_plans_ids
+msgid "Activity Plans"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__activity_state
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__activity_type_icon
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding__final_evaluation__extended
+msgid "Adequação / acompanhamento"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_production_moldagem
+msgid "Aderência às tarefas de moldagem e movimentação segura de peças"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_production_rebarbacao
+msgid ""
+"Aderência às tarefas de rebarbação e experiência com lixadeira (diferencial,"
+" não eliminatório)"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_job__voigt_profile__administrative
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_document_template__profile__administrative
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_assessment_criterion_template__profile__administrative
+msgid "Administrativo"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__admission_date
+msgid "Admission Date"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__state__to_approve
+msgid "Aguardando aprovação do setor"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__state__to_director
+msgid "Aguardando diretoria"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_hr_applicant
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__applicant_id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__applicant_id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__applicant_id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__applicant_id
+msgid "Applicant"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__candidate_name
+msgid "Applicant's Name"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__approval_comment
+msgid "Approval Comment"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__state__approved
+msgid "Aprovada"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_applicant_assessment_view_form
+msgid "Aprovar condicionalmente"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_recruitment_request_view_form
+msgid "Aprovar diretoria"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_onboarding_view_form
+msgid "Aprovar liberação PRÁTICO"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_recruitment_request_view_form
+msgid "Aprovar setor"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_recruitment_request_view_form
+msgid "Aprovações"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_applicant_view_form_inherit_voigt
+msgid "Aptidão ocupacional"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_applicant__voigt_occupational_fitness__fit
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment__result__approved
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_occupational_assessment__status__fit
+msgid "Apto"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment_criterion__assessment_id
+msgid "Assessment"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__assessment_date
+msgid "Assessment Date"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__assessment_type
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_criterion_template__assessment_type
+msgid "Assessment Type"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "Assessment score must be between zero and the maximum score."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid ""
+"Assessments must start as pending. Use an assessment action to record a "
+"decision."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__assessor_id
+msgid "Assessor"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
+msgid "Assign a leader or Guardian Angel before practical release."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment_criterion__result__meets
+msgid "Atende"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment_criterion__result__partial
+msgid "Atende parcialmente"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.attitude_attention
+msgid "Atenção"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding_skill__kind__attitude
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding_skill_template__kind__attitude
+msgid "Atitude"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__message_attachment_count
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__message_attachment_count
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__message_attachment_count
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__message_attachment_count
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__reason__headcount
+msgid "Aumento do quadro"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_job__voigt_profile__production_moldagem
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_document_template__profile__production_moldagem
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_assessment_criterion_template__profile__production_moldagem
+msgid "Auxiliar de Produção - Moldagem"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_job__voigt_profile__production_rebarbacao
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_document_template__profile__production_rebarbacao
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_assessment_criterion_template__profile__production_rebarbacao
+msgid "Auxiliar de Produção - Rebarbação"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__skill_ids
+msgid "Avaliação RQ 006"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment__assessment_type__probation
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_assessment_criterion_template__assessment_type__probation
+msgid "Avaliação de experiência"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__evaluation_date
+msgid "Avaliação de habilidades e atitudes, prevista entre 15 e 30 dias."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__probation_followup_date
+msgid "Avaliação intermediária de 30 ou 45 dias, quando necessária."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment__assessment_type__psychological
+msgid "Avaliação organizacional"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_applicant_view_form_inherit_voigt
+msgid "Avaliações"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_applicant__voigt_assessment_ids
+msgid "Avaliações Voigt"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.actions.act_window,name:voigt_hr_recruitment.voigt_occupational_assessment_action
+#: model:ir.ui.menu,name:voigt_hr_recruitment.voigt_occupational_assessment_menu
+msgid "Avaliações de aptidão"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_applicant__voigt_occupational_assessment_ids
+msgid "Avaliações ocupacionais"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.skill_communication
+msgid "Boa comunicação"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.applicant.document.template,name:voigt_hr_recruitment.document_template_cpf
+msgid "CPF"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_applicant_assessment_view_form
+msgid "Calcular resultado"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_mechanic_fabrication
+msgid "Caldeiraria e leitura de desenhos técnicos"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__state__cancelled
+msgid "Cancelada"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.skill_analysis
+msgid "Capacidade analítica"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_recruitment_request_view_form
+msgid "Cargo da solicitação anterior"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__requested_job_id
+msgid "Cargo solicitado"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Cargo solicitado removido"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_applicant__voigt_document_ids
+msgid "Checklist admissional"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_applicant_view_form_inherit_voigt
+msgid "Checklist de admissão"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_document.py:0
+msgid ""
+"Checklist items must start unverified. Use the checklist actions to record "
+"verification."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__comments
+msgid "Comments"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__company_id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__company_id
+msgid "Company"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
+msgid ""
+"Complete RH, Quality and Safety training before approving practical release."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Complete and pass the RH screening assessment before this stage."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Complete and pass the technical assessment before this stage."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
+msgid "Complete maintenance equipment training before practical release."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
+msgid ""
+"Complete operational training and document handover before practical "
+"release."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
+msgid ""
+"Complete position-specific task training and PPE verification before "
+"practical release."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Complete the required admission checklist before making an offer."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.attitude_commitment
+msgid "Comprometimento"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.applicant.document.template,name:voigt_hr_recruitment.document_template_address
+msgid "Comprovante de endereço"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.applicant.document.template,name:voigt_hr_recruitment.document_template_education
+msgid "Comprovante de escolaridade, se exigido no perfil aprovado"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.skill_concentration
+msgid "Concentração"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__conditional_approved_at
+msgid "Conditional Approved At"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__conditional_approver_id
+msgid "Conditional Approver"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__conditional_reason
+msgid "Conditional Reason"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_recruitment_stage__voigt_gate
+msgid "Controle de passagem Voigt"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_mechanic_conveyors
+msgid "Correias transportadoras e elevadores de caneca"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_assessment__cutoff_score
+msgid "Corte da revisão aplicada; QAE 01 Rev. B usa 60/100."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__create_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment_criterion__create_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__create_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document_template__create_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_criterion_template__create_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__create_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__create_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill__create_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill_template__create_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__create_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment_criterion__create_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__create_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document_template__create_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_criterion_template__create_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__create_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__create_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill__create_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill_template__create_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.skill_creativity
+msgid "Criatividade"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__criterion_ids
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_applicant_assessment_view_form
+msgid "Critérios da vaga"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.actions.act_window,name:voigt_hr_recruitment.voigt_assessment_criterion_template_action
+#: model:ir.ui.menu,name:voigt_hr_recruitment.voigt_assessment_criterion_template_menu
+msgid "Critérios por perfil"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__cutoff_score
+msgid "Cutoff Score"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__department_id
+msgid "Department"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__department_approved_at
+msgid "Department Approved At"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__department_approver_id
+msgid "Department Approver"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Department approval must be performed by the department manager."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.skill_dexterity
+msgid "Destreza"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__director_approved_at
+msgid "Director Approved At"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__director_approver_id
+msgid "Director Approver"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Director approval must be performed by a different user."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_document__state__waived
+msgid "Dispensado"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_applicant_view_form_inherit_voigt
+msgid "Dispensar"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_applicant__display_name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__display_name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_recruitment_stage__display_name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__display_name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment_criterion__display_name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__display_name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document_template__display_name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_criterion_template__display_name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__display_name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__display_name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill__display_name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill_template__display_name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.applicant.document.template,name:voigt_hr_recruitment.document_template_identity
+msgid "Documento oficial de identificação"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__ppe_issue_verified
+msgid "EPIs do posto e treinamento de uso conferidos."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.attitude_education
+msgid "Educação"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding__final_evaluation__confirmed
+msgid "Efetivado"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_onboarding_view_form
+msgid "Efetivar"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__employment_type__permanent
+msgid "Efetivo"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__employee_id
+msgid "Employee"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__employee_id
+msgid "Employee linked to the applicant."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__employment_type
+msgid "Employment Type"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding__final_evaluation__ended
+msgid "Encerrado"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_onboarding_view_form
+msgid "Encerrar"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Enter a reason for rejecting the request."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment__assessment_type__hr
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_assessment_criterion_template__assessment_type__hr
+msgid "Entrevista RH"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment__assessment_type__director
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_assessment_criterion_template__assessment_type__director
+msgid "Entrevista diretoria"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment__assessment_type__technical
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_assessment_criterion_template__assessment_type__technical
+msgid "Entrevista técnica"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_recruitment_request_view_form
+msgid "Enviar para aprovação"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__mechanic_equipment_training
+msgid "Equipamentos e rotinas de manutenção aplicáveis repassados."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__employment_type__intern
+msgid "Estagiário"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_onboarding_view_form
+msgid "Etapas específicas da função"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__evaluation_date
+msgid "Evaluation Date"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__evaluation_notes
+msgid "Evaluation Notes"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__attachment_id
+msgid "Evidência"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.skill_accuracy
+msgid "Exatidão"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_recruitment_stage__voigt_gate__offer
+msgid "Exige aprovação RQ 077, documentos e aptidão ocupacional"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_recruitment_stage__voigt_gate__screening
+msgid "Exige avaliação RH aprovada"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_recruitment_stage__voigt_gate__admission
+msgid "Exige documentos e aptidão ocupacional"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_recruitment_stage__voigt_gate__technical
+msgid "Exige entrevista técnica aprovada"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_mechanic_generalist
+msgid "Experiência generalista, planejamento e interação com equipe"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.skill_learning
+msgid "Facilidade de aprendizado"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__technical_documents_done
+msgid "Fichas técnicas e especificações repassadas ao colaborador."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__final_evaluation
+msgid "Final Evaluation"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__final_evaluation_at
+msgid "Final Evaluation At"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__final_evaluation_by_id
+msgid "Final Evaluation By"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.attitude_flexibility
+msgid "Flexibilidade"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__message_follower_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__message_follower_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__message_follower_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__message_follower_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__message_partner_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__message_partner_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__message_partner_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__message_partner_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.skill_strength
+msgid "Força"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding_skill__kind__skill
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding_skill_template__kind__skill
+msgid "Habilidade"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.actions.act_window,name:voigt_hr_recruitment.voigt_onboarding_skill_template_action
+#: model:ir.ui.menu,name:voigt_hr_recruitment.voigt_onboarding_skill_template_menu
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_onboarding_view_form
+msgid "Habilidades e atitudes RQ 006"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__has_message
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__has_message
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__has_message
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__has_message
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__hr_training_done
+msgid "Hr Training Done"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_applicant__id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_recruitment_stage__id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment_criterion__id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document_template__id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_criterion_template__id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill__id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill_template__id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__id
+msgid "ID"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__activity_exception_icon
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__activity_exception_icon
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_recruitment_request__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_assessment__message_needaction
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_document__message_needaction
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_occupational_assessment__message_needaction
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__message_needaction
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_recruitment_request__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_assessment__message_has_error
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_assessment__message_has_sms_error
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_document__message_has_error
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_document__message_has_sms_error
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_occupational_assessment__message_has_error
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_occupational_assessment__message_has_sms_error
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__message_has_error
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__message_has_sms_error
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_recruitment_request__message_has_error
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_recruitment_request__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_applicant__voigt_occupational_fitness__unfit
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment__result__rejected
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_occupational_assessment__status__unfit
+msgid "Inapto"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.attitude_initiative
+msgid "Iniciativa"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_applicant__voigt_onboarding_ids
+msgid "Integração"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.actions.act_window,name:voigt_hr_recruitment.voigt_onboarding_action
+#: model:ir.ui.menu,name:voigt_hr_recruitment.voigt_onboarding_menu
+msgid "Integração RQ 006"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__message_is_follower
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__message_is_follower
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__message_is_follower
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__message_is_follower
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__practical_done
+msgid "Item PRÁTICO do RQ 006 concluído."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_hr_job
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__job_title
+msgid "Job Position"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__job_title
+msgid "Job Title"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_work_schedule
+msgid "Jornada da RQ 077"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__justification
+msgid "Justification"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_justification
+msgid "Justificativa da RQ 077"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill__kind
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill_template__kind
+msgid "Kind"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__write_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment_criterion__write_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__write_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document_template__write_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_criterion_template__write_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__write_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__write_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill__write_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill_template__write_uid
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__write_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment_criterion__write_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__write_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document_template__write_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_criterion_template__write_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__write_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__write_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill__write_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill_template__write_date
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment__result__conditional
+msgid "Liberado condicional"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_onboarding_view_form
+msgid "Liberação PRÁTICO"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.attitude_leadership
+msgid "Liderança"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__operational_trainer_id
+msgid "Líder ou Anjo da Guarda responsável pelo treinamento no posto."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_mechanic_building
+msgid "Manutenção predial, organização e documentação técnica"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_applicant_assessment_view_form
+msgid "Marcar apto"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_applicant_assessment_view_form
+msgid "Marcar inapto"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__activity_type_icon
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_recruitment_request__activity_type_icon
+msgid "Material Symbols icon e.g. checklist"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__maximum_score
+msgid "Maximum Score"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__mechanic_equipment_training
+msgid "Mechanic Equipment Training"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_job__voigt_profile__mechanic
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_document_template__profile__mechanic
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_assessment_criterion_template__profile__mechanic
+msgid "Mecânico de Manutenção"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__message_has_error
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__message_has_error
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__message_has_error
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__message_has_error
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__message_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__message_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__message_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__message_ids
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.actions.act_window,name:voigt_hr_recruitment.voigt_document_template_action
+#: model:ir.ui.menu,name:voigt_hr_recruitment.voigt_document_template_menu
+msgid "Modelos do checklist"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding__production_area__moldagem
+msgid "Moldagem"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_reason
+msgid "Motivo da abertura"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__my_activity_date_deadline
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment_criterion__name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document_template__name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_criterion_template__name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill__name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill_template__name
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__name
+msgid "Name"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_occupational_assessment.py:0
+msgid "New occupational assessments must start pending."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
+msgid ""
+"New onboarding records must start without practical or final approvals."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "New requests must start in draft without approval records."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__activity_calendar_event_id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__activity_date_deadline
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__activity_summary
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__activity_type_id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment_criterion__notes
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill__notes
+msgid "Notes"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__message_needaction_counter
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__message_needaction_counter
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__message_needaction_counter
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__message_needaction_counter
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__message_has_error_counter
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__message_has_error_counter
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__message_has_error_counter
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__message_has_error_counter
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_assessment__message_needaction_counter
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_document__message_needaction_counter
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_occupational_assessment__message_needaction_counter
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__message_needaction_counter
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_recruitment_request__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_assessment__message_has_error_counter
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_document__message_has_error_counter
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_occupational_assessment__message_has_error_counter
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__message_has_error_counter
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_recruitment_request__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment_criterion__result__not_meets
+msgid "Não atende"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_applicant__voigt_occupational_fitness__not_requested
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_document__state__not_requested
+msgid "Não solicitado"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.attitude_objectivity
+msgid "Objetividade"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_occupational_assessment.py:0
+msgid "Occupational assessment records cannot be deleted."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid ""
+"Occupational fitness is computed from its restricted assessment record."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill__onboarding_id
+msgid "Onboarding"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
+msgid "Only Voigt recruitment managers can approve practical release."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "Only Voigt recruitment managers can grant conditional approval."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
+msgid "Only Voigt recruitment managers can record the final evaluation."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Only Voigt recruitment managers can reopen requests."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Only Voigt recruitment managers can request occupational assessment."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_document.py:0
+msgid "Only Voigt recruitment managers can waive checklist items."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Only draft requests can be submitted."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_occupational_assessment.py:0
+msgid "Only pending occupational assessments can receive a result."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_document.py:0
+msgid "Only received items can be verified."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_document.py:0
+msgid "Only requested checklist items can be marked as received."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_document.py:0
+msgid "Only Voigt recruitment managers can record document receipt."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Only rejected requests can be reopened."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Only requests awaiting approval can be rejected."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_occupational_assessment.py:0
+msgid "Only the Voigt occupational health group can record fitness results."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid ""
+"Only the assigned assessor or a Voigt recruitment manager can record this "
+"decision."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__operational_trainer_id
+msgid "Operational Trainer"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__operational_training_done
+msgid "Operational Training Done"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.attitude_organization
+msgid "Organização"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_job__voigt_profile__other
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_document_template__profile__other
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_assessment_criterion_template__profile__other
+msgid "Outro"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__reason__other
+msgid "Outros"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_applicant_assessment_view_form
+msgid "Parecer"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_assessment__comments
+msgid ""
+"Parecer de recrutamento. Não registrar informações clínicas ou diagnósticos."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_applicant__voigt_occupational_fitness__pending
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment__result__pending
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment_criterion__result__pending
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_occupational_assessment__status__pending
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_onboarding__final_evaluation__pending
+msgid "Pendente"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_job_view_form_inherit_voigt
+msgid "Perfil da posição"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_profile
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__profile
+msgid "Perfil do processo Voigt"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.attitude_persistence
+msgid "Persistência"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_applicant_assessment_view_form
+msgid "Pontuação"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_assessment__score
+msgid "Pontuação total, quando aplicável."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__ppe_issue_verified
+msgid "Ppe Issue Verified"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__practical_approved_at
+msgid "Practical Approved At"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__practical_approved_by_id
+msgid "Practical Approved By"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__practical_done
+msgid "Practical Done"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__state__filled
+msgid "Preenchida"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__probation_followup_date
+msgid "Probation Followup Date"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.ui.menu,name:voigt_hr_recruitment.voigt_recruitment_root_menu
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_applicant_view_form_inherit_voigt
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_job_view_form_inherit_voigt
+msgid "Processo Voigt"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__production_area
+msgid "Production Area"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__production_task_trained
+msgid "Production Task Trained"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document_template__profile
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_criterion_template__profile
+msgid "Profile"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__psychological_summary
+msgid "Psychological Summary"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment__assessment_type__qae_01
+msgid "QAE 01 / RQ 079"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_assessment__assessment_type__qae_02
+msgid "QAE 02 / RQ 081"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.applicant.document.template,name:voigt_hr_recruitment.document_template_mechanic_qualification
+msgid "Qualificação técnica aplicável à vaga"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__quality_training_done
+msgid "Quality Training Done"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_quantity
+msgid "Quantidade solicitada"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__quantity
+msgid "Quantity"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__state__draft
+msgid "Rascunho"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
+msgid "Rate every RQ 006 skill and attitude before the final decision."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill__rating
+msgid "Rating"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_recruitment_request_view_form
+msgid "Reabrir"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__reason
+msgid "Reason"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_document__state__received
+msgid "Recebido"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_hr_recruitment_stage
+msgid "Recruitment Stage"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_mechanic_reducers
+msgid "Redutores, hidráulica e noções de elétrica"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_salary_reference
+msgid "Referência salarial da RQ 077"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_occupational_assessment_view_form
+msgid "Registrar apto"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_occupational_assessment_view_form
+msgid "Registrar inapto"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_assessment__psychological_summary
+msgid ""
+"Registrar somente parecer ocupacional resumido; não registrar diagnóstico ou"
+" notas clínicas."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_occupational_assessment_view_form
+msgid ""
+"Registre somente aptidão para o trabalho. Não registre diagnóstico ou dados "
+"clínicos."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__state__rejected
+msgid "Rejeitada"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_recruitment_request_view_form
+msgid "Rejeitar"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.skill_relationship
+msgid "Relação interpessoal"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__replacement_for
+msgid "Replacement For"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__requested_at
+msgid "Requested At"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__requested_by_id
+msgid "Requested By"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__requester_id
+msgid "Requester"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__required
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document_template__required
+msgid "Required"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__activity_user_id
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__result
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment_criterion__result
+msgid "Result"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__result_at
+msgid "Result At"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__result_by_id
+msgid "Result By"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__revision
+msgid "Revision"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_applicant_assessment__revision
+msgid "Revisão do formulário ou rubrica aplicada."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_mechanic_bearings
+msgid "Rolamentos, torno, fresa e furadeira"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__message_has_sms_error
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__message_has_sms_error
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__message_has_sms_error
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__message_has_sms_error
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__safety_training_done
+msgid "Safety Training Done"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__salary_reference
+msgid "Salary Reference"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__score
+msgid "Score"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "Scored evaluation is only available for QAE assessments."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid ""
+"Selecione novamente um cargo pertencente à empresa e ao departamento "
+"escolhidos."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_recruitment_request_view_form
+msgid ""
+"Selecione uma vaga ativa do departamento. Se não existir, use Criar e editar"
+" para cadastrar a posição."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Select or create a job position before submitting this request."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__hr_recruitment_stage__voigt_gate__none
+msgid "Sem bloqueio Voigt"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment_criterion__sequence
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__sequence
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document_template__sequence
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_criterion_template__sequence
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill__sequence
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding_skill_template__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.onboarding.skill.template,name:voigt_hr_recruitment.attitude_confidentiality
+msgid "Sigilo"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_mechanic_welding
+msgid "Soldagem (eletrodo, MIG/TIG), maçarico e corte a plasma"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_document__state__requested
+msgid "Solicitado"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_applicant_view_form_inherit_voigt
+msgid "Solicitar avaliação"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_id
+msgid "Solicitação RQ 077"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_job_view_form_inherit_voigt
+msgid "Solicitação de admissão RQ 077"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.ui.menu,name:voigt_hr_recruitment.voigt_recruitment_request_menu
+msgid "Solicitações RQ 077"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.actions.act_window,name:voigt_hr_recruitment.voigt_recruitment_request_action
+msgid "Solicitações de admissão"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Specify the position or employee being replaced."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__state
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__state
+msgid "State"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_occupational_assessment__status
+msgid "Status"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__activity_state
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_recruitment_request__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_state
+msgid "Status da RQ 077"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__reason__replacement
+msgid "Substituição"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_mechanic_lifting
+msgid "Talha manual e manutenção de ponte rolante"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__production_task_trained
+msgid "Tarefa específica do setor repassada sob supervisão."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_onboarding__technical_documents_done
+msgid "Technical Documents Done"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_recruitment_request__employment_type__temporary
+msgid "Temporário"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "The assessor cannot approve their own conditional assessment."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid ""
+"The authorized occupational fitness result must be Apto before this stage."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "The cutoff must be between zero and the maximum score."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "The linked RQ 077 request must be approved before an offer."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
+msgid "The production area must match the position profile."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requested job is already linked to another RQ 077 request."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requested job must be active."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requested job must belong to the selected company."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requested job must belong to the selected department."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requested quantity must be at least one."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "The requester cannot approve their own request."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "This request is not awaiting department approval."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "This request is not awaiting director approval."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_job__voigt_request_employment_type
+msgid "Tipo de contratação da RQ 077"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_document_template__profile__all
+msgid "Todos os perfis"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_onboarding_view_form
+msgid "Treinamentos RQ 006"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_onboarding__activity_exception_decoration
+#: model:ir.model.fields,help:voigt_hr_recruitment.field_voigt_recruitment_request__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "Use an assessment action to record a decision."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_document.py:0
+msgid "Use the checklist actions to verify or waive an item."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_occupational_assessment.py:0
+msgid "Use the occupational assessment actions to record a result."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_onboarding.py:0
+msgid "Use the practical release action to record PRÁTICO approval."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_recruitment_request.py:0
+msgid "Use the request approval actions to change approval status."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "Use the score calculation for QAE assessments."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_mechanic_grinder
+msgid "Uso de lixadeira para corte e desbaste"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:voigt.assessment.criterion.template,name:voigt_hr_recruitment.criterion_mechanic_measurement
+msgid "Uso de paquímetro e instrumentos de medição"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__job_ids
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_recruitment_request_view_form
+msgid "Vagas"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields.selection,name:voigt_hr_recruitment.selection__voigt_applicant_document__state__verified
+msgid "Verificado"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.hr_applicant_view_form_inherit_voigt
+msgid "Verificar"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__verified_at
+msgid "Verified At"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__verified_by_id
+msgid "Verified By"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_document.py:0
+msgid "Verified or waived checklist items cannot be deleted."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_document.py:0
+msgid "Verified or waived checklist items cannot be waived again."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Verify or formally waive all required admission checklist items first."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_voigt_applicant_document
+msgid "Voigt Admission Checklist Item (RQ 052)"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_voigt_applicant_document_template
+msgid "Voigt Admission Checklist Template"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_voigt_applicant_assessment
+msgid "Voigt Applicant Assessment"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_voigt_applicant_assessment_criterion
+msgid "Voigt Applicant Assessment Criterion"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_voigt_assessment_criterion_template
+msgid "Voigt Assessment Criterion Template"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_applicant__voigt_checklist_complete
+msgid "Voigt Checklist Complete"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_hr_applicant__voigt_occupational_fitness
+msgid "Voigt Occupational Fitness"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_voigt_occupational_assessment
+msgid "Voigt Occupational Fitness Assessment"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:res.groups,name:voigt_hr_recruitment.group_voigt_occupational_health
+msgid "Voigt Occupational Health"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_voigt_onboarding
+msgid "Voigt Onboarding (RQ 006)"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:res.groups,name:voigt_hr_recruitment.group_voigt_psychologist
+msgid "Voigt Organizational Psychologist"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_voigt_onboarding_skill
+msgid "Voigt RQ 006 Skill and Attitude Evaluation"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_voigt_onboarding_skill_template
+msgid "Voigt RQ 006 Skill and Attitude Template"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:res.groups,name:voigt_hr_recruitment.group_voigt_recruitment_manager
+msgid "Voigt Recruitment Manager"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.module.module,shortdesc:base.module_voigt_hr_recruitment
+msgid "Voigt Recruitment Process"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_voigt_recruitment_request
+msgid "Voigt Recruitment Request (RQ 077)"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.module.module,description:base.module_voigt_hr_recruitment
+msgid ""
+"Voigt recruitment controls, assessments, admission checklist and onboarding."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.module.module,summary:base.module_voigt_hr_recruitment
+msgid "Voigt-specific recruitment controls and onboarding"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_document__waiver_reason
+msgid "Waiver Reason"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_recruitment_request__work_schedule
+msgid "Work Schedule"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__assessment_datetime
+msgid "Assessment Date and Time"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "Assessment appointment"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "Applicant assessment"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__calendar_event_ids
+msgid "Calendar Events"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.constraint,message:voigt_hr_recruitment.constraint_calendar_event_voigt_assessment_unique_event
+msgid "Each Voigt assessment can only have one calendar event."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_applicant_assessment_view_form
+msgid "Open in Calendar"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/voigt_applicant_assessment.py:0
+msgid "Set the assessment date and time to create its calendar event."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_calendar_event__voigt_assessment_id
+msgid "Voigt Assessment"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model,name:voigt_hr_recruitment.model_voigt_assessment_conditional_approval_wizard
+msgid "Voigt Assessment Conditional Approval Wizard"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_assessment_conditional_approval_wizard__reason
+#: model:ir.model.fields,field_description:voigt_hr_recruitment.field_voigt_applicant_assessment__conditional_reason
+msgid "Reason for Conditional Approval"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_assessment_conditional_approval_wizard_form
+msgid "Conditional Approval"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_assessment_conditional_approval_wizard_form
+msgid "Approve Conditionally"
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:voigt_hr_recruitment.voigt_assessment_conditional_approval_wizard_form
+msgid "Explain the exception and any required follow-up."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Complete and approve the RH screening assessment before leaving this stage."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Complete and approve the technical assessment before leaving this stage."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Verify or formally waive all required admission checklist items before leaving this stage."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "The authorized occupational fitness result must be Apto before leaving this stage."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "Complete the required admission checklist before leaving this stage."
+msgstr ""
+
+#. module: voigt_hr_recruitment
+#. odoo-python
+#: code:addons/voigt_hr_recruitment/models/hr_applicant.py:0
+msgid "The linked RQ 077 request must be approved before leaving this stage."
+msgstr ""

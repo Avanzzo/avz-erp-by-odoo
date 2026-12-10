@@ -9,6 +9,13 @@ _build/
 !.github
 !.mailmap
 !.weblate.json
+!.idea/
+.idea/*
+!.idea/runConfigurations/
+.idea/runConfigurations/*
+!.idea/runConfigurations/*.xml
+!.idea/modules.xml
+!.idea/voigt-erp-by-odoo.iml
 # compiled python files
 *.py[co]
 __pycache__/
@@ -52,3 +59,4 @@ package.json
 /man/
 /share/
 /src/
+/output/

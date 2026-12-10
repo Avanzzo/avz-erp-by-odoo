@@ -1,0 +1,72 @@
+// On XXL screens Odoo uses a row for the form view and its chatter. For Voigt
+// process records keep the same full-width, vertical layout used on smaller
+// screens so the form remains the primary content and the chatter follows it.
+.o_form_view.o_voigt_process_form_view {
+    &.o_xxl_form_view {
+        flex-flow: column nowrap !important;
+    }
+
+    .o_form_view_container {
+        width: 100%;
+        min-width: 0;
+        flex: 0 0 auto;
+    }
+
+    // The renderer itself is a separate flex row inside the view container.
+    // Odoo's XXL rule applies `flex-nowrap` there, so changing only the outer
+    // form flow does not stack the sheet and chatter.
+    .o_form_renderer {
+        flex-direction: column !important;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .o_form_sheet_bg {
+        width: 100%;
+        max-width: none;
+        margin-right: 0;
+        flex: 0 0 auto;
+    }
+
+    .o-mail-Form-chatter {
+        width: 100%;
+        max-width: none;
+        flex: 0 0 auto;
+
+        &.o-aside {
+            width: 100%;
+            max-width: none;
+            flex: 0 0 auto;
+        }
+
+        .o-mail-Chatter {
+            width: 100%;
+            max-width: none;
+        }
+    }
+}
+
+// Keep the native one2many form opener separate from the delete action. Odoo
+// intentionally gives both action cells a 1px width; the translated "Visualização"
+// label needs explicit room in this long, full-width Voigt assessment table.
+.o_voigt_assessment_list {
+    // Odoo's column-width hook sets inline widths on the <th> elements (54px
+    // for open and 12px for delete). Override those header widths as well as
+    // the body cells; styling only <td> does not affect the fixed table grid.
+    .o_list_open_form_view,
+    .o_list_record_open_form_view {
+        width: 7.5rem !important;
+        min-width: 7.5rem !important;
+        padding-inline: 0.5rem !important;
+        white-space: nowrap;
+    }
+
+    .o_list_actions_header,
+    .o_list_record_remove {
+        width: 2.75rem !important;
+        min-width: 2.75rem !important;
+        padding-inline: 0.5rem !important;
+    }
+}
