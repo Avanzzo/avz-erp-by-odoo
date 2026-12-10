@@ -99,7 +99,7 @@ class IrModel(models.Model):
             if 'domain' in fields_get[field] and isinstance(fields_get[field]['domain'], str):
                 del fields_get[field]['domain']
             if fields_get[field].get('readonly') or field in models.MAGIC_COLUMNS or \
-                    fields_get[field]['type'] in ('many2one_reference', 'json', 'reference'):
+                    fields_get[field]['type'] in ('many2one_reference', 'json', 'reference', 'serialized'):
                 del fields_get[field]
             elif fields_get[field]['type'] == 'properties':
                 property_field = fields_get[field]
@@ -257,7 +257,7 @@ class IrModelFields(models.Model):
         self.env.cr.execute(
             "UPDATE ir_model_fields"
             " SET website_form_blacklisted=false"
-            " WHERE model=%s AND name in %s", (model, tuple(fields)))
+            " WHERE model=%s AND name in %s AND website_form_blacklisted", (model, tuple(fields)))
         return True
 
     website_form_blacklisted = fields.Boolean(

@@ -1920,8 +1920,8 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
             '!=': (tag1.id, tag2.id, False),
             'in': ([tag1.id, tag2.id], [tag2.id, False], [False], []),
             'not in': ([tag1.id, tag2.id], [tag2.id, False], [False], []),
-            'any': ([('name', '=', tag1.name)], [('name', '=', False)], []),
-            'not any': ([('name', '=', tag1.name)], [('name', '=', False)], []),
+            'any': ([('name', '=', tag1.name)], [('name', '=', False)], [('name', '!=', tag1.name)], []),
+            'not any': ([('name', '=', tag1.name)], [('name', '=', False)], [('name', '!=', tag1.name)], []),
         })
 
         company0 = self.env.ref('base.main_company')
@@ -3388,6 +3388,37 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
             [rec.no_expand for rec in search_records_desc],
             ['a', 'b', 'c'],
             "Search DESC should reverse the selection definition sequence.",
+        )
+
+    def test_selection_ordering_order_by_key(self):
+        Model = self.env['test_orm.mixed']
+
+        records = Model.create([
+            {'selection_ordered_by_key': 'a'},
+            {'selection_ordered_by_key': 'b'},
+            {'selection_ordered_by_key': 'z'},
+        ])
+
+        # ASC
+        search_records = Model.search(
+            domain=[('id', 'in', records.ids)],
+            order='selection_ordered_by_key ASC',
+        )
+        self.assertEqual(
+            search_records.mapped('selection_ordered_by_key'),
+            ['a', 'b', 'z'],
+            "Search ASC should follow the selection key alphabetical order.",
+        )
+
+        # DESC
+        search_records_desc = Model.search(
+            domain=[('id', 'in', records.ids)],
+            order='selection_ordered_by_key DESC',
+        )
+        self.assertEqual(
+            search_records_desc.mapped('selection_ordered_by_key'),
+            ['z', 'b', 'a'],
+            "Search DESC should follow the selection key reverse alphabetical order.",
         )
 
 

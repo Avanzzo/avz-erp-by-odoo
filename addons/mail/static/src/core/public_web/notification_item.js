@@ -18,7 +18,6 @@ export class NotificationItem extends Component {
     static template = "mail.NotificationItem";
 
     markAsReadRef = signal.ref();
-    rootRef = signal.ref();
 
     setup() {
         super.setup();
@@ -43,10 +42,12 @@ export class NotificationItem extends Component {
                     t.instanceOf(this.store["mail.guest"]),
                 ])
                 .optional(),
+            rootRef: t.signal(t.instanceOf(HTMLElement)).optional(() => signal.ref()),
             slots: t.object().optional(),
             textClassName: t.string().optional(""),
             thread: t.instanceOf(this.store["mail.thread"]).optional(),
         });
+        this.rootRef = this.props.rootRef;
         this.rootHover = useHover(this.rootRef);
         useSubEnv({ inNotificationItem: true });
     }
@@ -75,7 +76,7 @@ export class NotificationItem extends Component {
             "o-interest": this.props.muted === 0,
             "opacity-50": this.props.muted === 2,
             "px-1 py-2 gap-1 o-small": this.ui.isSmall,
-            "o-px-1_5 py-2 gap-2": !this.ui.isSmall,
+            "o-px-1_5 py-1 gap-2": !this.ui.isSmall,
             "o-active": this.props.isActive,
             [this.props.className]: this.props.className,
         };

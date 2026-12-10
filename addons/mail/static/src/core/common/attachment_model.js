@@ -34,7 +34,9 @@ export class Attachment extends FileModelMixin(Record) {
                     this.setThumbnail();
                 }
             },
-            { immediate: true }
+            // Only when has_thumbnail is written: attachments inserted without it,
+            // such as uploads in progress, have no thumbnail state to act on.
+            { immediate: true, initialRun: false }
         );
     }
 
@@ -86,7 +88,7 @@ export class Attachment extends FileModelMixin(Record) {
                     const height = video.videoHeight * ratio;
                     thumbnailCanvas.width = width;
                     thumbnailCanvas.height = height;
-                    video.currentTime = video.duration / 2;
+                    video.currentTime = (Number.isFinite(video.duration) ? video.duration : 0) / 2;
                     video.addEventListener(
                         "seeked",
                         () => {
@@ -123,6 +125,9 @@ export class Attachment extends FileModelMixin(Record) {
     get isDeletable() {
         if (this.message && this.store.self_user?.share !== false) {
             return this.message.editable;
+        }
+        if (this.thread?.hasWriteAccess === false) {
+            return Boolean(this.ownership_token);
         }
         return true;
     }
