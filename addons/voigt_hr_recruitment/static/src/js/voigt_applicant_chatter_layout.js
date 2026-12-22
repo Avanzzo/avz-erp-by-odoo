@@ -11,21 +11,23 @@ const VOIGT_PROCESS_MODELS = new Set([
     "voigt.onboarding",
 ]);
 
+/** Informa se o modelo aberto pertence a um fluxo de RH com apresentação própria. */
 export function isVoigtProcessModel(resModel) {
     return VOIGT_PROCESS_MODELS.has(resModel);
 }
 
+/** Acrescenta ao formulário a identificação visual adotada nos processos de RH Voigt. */
 export function voigtProcessFormClassName(resModel, className) {
     return isVoigtProcessModel(resModel)
         ? { ...className, o_voigt_process_form_view: true }
         : className;
 }
 
+/** Posiciona o histórico conforme o modelo do processo e preserva o layute aplicável. */
 export function voigtProcessChatterLayout(resModel, layout) {
     if (!VOIGT_PROCESS_MODELS.has(resModel)) {
         return layout;
     }
-    // Keep the native attachment preview behavior, but place applicant chatter below the form.
     if (layout === "SIDE_CHATTER") {
         return "BOTTOM_CHATTER";
     }
@@ -36,15 +38,15 @@ export function voigtProcessChatterLayout(resModel, layout) {
 }
 
 patch(FormRenderer.prototype, {
+    /** Mantém a prévia de anexos e ajusta a posição do histórico no formulário. */
     mailLayout(hasAttachmentContainer) {
         const layout = super.mailLayout(...arguments);
         return voigtProcessChatterLayout(this.props.record.resModel, layout);
     },
 });
 
-// Odoo switches XXL forms to a horizontal flex row, which would keep the form
-// and chatter side by side even when mailLayout() requests BOTTOM_CHATTER.
 patch(FormController.prototype, {
+    /** Identifica o formulário para receber o leiaute definido pelo processo de RH. */
     get className() {
         return voigtProcessFormClassName(this.model.root.resModel, super.className);
     },

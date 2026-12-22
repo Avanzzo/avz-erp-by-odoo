@@ -2,7 +2,7 @@ from odoo import SUPERUSER_ID, api
 
 
 def migrate(cr, version):
-    """Backfill the existing company properties for positions already linked to an RQ 077."""
+    """Atualiza os dados do módulo durante a migração da versão 20.0.1.1.3."""
     env = api.Environment(cr, SUPERUSER_ID, {})
     requests = env['voigt.recruitment.request'].search([('requested_job_id', '!=', False)])
     requests._link_requested_jobs()

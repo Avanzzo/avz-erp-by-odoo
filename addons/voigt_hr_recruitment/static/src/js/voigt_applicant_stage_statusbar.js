@@ -5,8 +5,9 @@ import {
 import { registry } from "@web/core/registry";
 import { SelectionField, selectionField } from "@web/views/fields/selection/selection_field";
 
-/** Save the stage change immediately so server-side Voigt gates run on the user action. */
+/** Grava a etapa escolhida imediatamente para executar as validações do processo no servidor. */
 export class VoigtApplicantStageStatusBar extends RottingStatusBarDurationField {
+    /** Grava a mudança de etapa e restaura o valor anterior quando uma regra impede a transição. */
     async selectItem(item) {
         const { name, record } = this.props;
         const previousStage = record.data[name];
@@ -46,7 +47,7 @@ registry.category("fields").add("voigt_applicant_stage_statusbar", {
     component: VoigtApplicantStageStatusBar,
 });
 
-/** Use a button toggler so an empty decision opens its choices on the first click. */
+/** Apresenta a decisão da matriz como seletor para registrar a escolha do processo. */
 export class VoigtMatrixAdherenceField extends SelectionField {
     static template = "voigt_hr_recruitment.MatrixAdherenceField";
 }

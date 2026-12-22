@@ -3,6 +3,7 @@ from odoo.exceptions import UserError, ValidationError
 
 
 class VoigtOccupationalAssessment(models.Model):
+    """Representa avaliação de aptidão ocupacional e centraliza suas regras de negócio no Odoo."""
     _name = 'voigt.occupational.assessment'
     _description = 'Voigt Occupational Fitness Assessment'
     _inherit = ['mail.thread']
@@ -31,24 +32,29 @@ class VoigtOccupationalAssessment(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """Cria registros do processo, valida os dados iniciais e executa os vínculos necessários."""
         protected_fields = {'status', 'result_by_id', 'result_at', 'requested_by_id', 'requested_at'}
         if any(protected_fields.intersection(vals) for vals in vals_list):
             raise ValidationError(self.env._('New occupational assessments must start pending.'))
         return super().create(vals_list)
 
     def write(self, vals):
+        """Atualiza registros e preserva as regras de negócio e os vínculos do processo."""
         protected_fields = {'status', 'result_by_id', 'result_at', 'requested_by_id', 'requested_at'}
         if protected_fields.intersection(vals):
             raise UserError(self.env._('Use the occupational assessment actions to record a result.'))
         return super().write(vals)
 
     def action_mark_fit(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         return self._action_record_result('fit')
 
     def action_mark_unfit(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         return self._action_record_result('unfit')
 
     def _action_record_result(self, status):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         is_occupational_health = self.env.user.has_group('voigt_hr_recruitment.group_voigt_occupational_health')
         is_system_admin = self.env.user.has_group('base.group_system')
         if not (is_occupational_health or is_system_admin):
@@ -80,4 +86,5 @@ class VoigtOccupationalAssessment(models.Model):
             }
 
     def unlink(self):
+        """Remove registros respeitando as restrições aplicáveis ao processo."""
         raise UserError(self.env._('Occupational assessment records cannot be deleted.'))

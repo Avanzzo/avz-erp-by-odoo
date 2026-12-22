@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Prepara as dependências nativas, o Python e as credenciais locais da IDE neste checkout.
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh

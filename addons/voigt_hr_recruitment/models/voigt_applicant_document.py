@@ -3,6 +3,7 @@ from odoo.exceptions import UserError, ValidationError
 
 
 class VoigtApplicantDocument(models.Model):
+    """Representa item do checklist admissional do candidato e centraliza suas regras de negócio no Odoo."""
     _name = 'voigt.applicant.document'
     _description = 'Voigt Admission Checklist Item (RQ 052)'
     _inherit = ['mail.thread']
@@ -23,6 +24,7 @@ class VoigtApplicantDocument(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """Cria registros do processo, valida os dados iniciais e executa os vínculos necessários."""
         if any(
             vals.get('state', 'not_requested') not in ('not_requested', 'requested', 'received')
             or vals.get('verified_by_id') or vals.get('verified_at')
@@ -34,6 +36,7 @@ class VoigtApplicantDocument(models.Model):
         return documents
 
     def write(self, vals):
+        """Atualiza registros e preserva as regras de negócio e os vínculos do processo."""
         protected_fields = {'verified_by_id', 'verified_at'}
         if protected_fields.intersection(vals) or vals.get('state') in ('verified', 'waived'):
             raise UserError(self.env._('Use the checklist actions to verify or waive an item.'))
@@ -43,6 +46,7 @@ class VoigtApplicantDocument(models.Model):
         return result
 
     def _voigt_try_advance_applicants_after_request(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         applicants = self.mapped('applicant_id').filtered(
             lambda applicant: applicant.stage_id.voigt_gate == 'admission'
         )
@@ -51,11 +55,13 @@ class VoigtApplicantDocument(models.Model):
 
     @api.constrains('state', 'required', 'waiver_reason')
     def _check_waiver_reason(self):
+        """Valida uma regra de negócio antes de permitir a continuidade da operação."""
         for item in self:
             if item.state == 'waived' and item.required and not item.waiver_reason:
                 raise UserError(self.env._('A reason is required to waive a required checklist item.'))
 
     def action_mark_received(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
             raise UserError(self.env._('Only Voigt recruitment managers can record document receipt.'))
         for item in self:
@@ -64,6 +70,7 @@ class VoigtApplicantDocument(models.Model):
         self.write({'state': 'received'})
 
     def action_verify(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         for item in self:
             if item.state != 'received':
                 raise UserError(self.env._('Only received items can be verified.'))
@@ -73,6 +80,7 @@ class VoigtApplicantDocument(models.Model):
         self._voigt_try_advance_applicants_after_completion()
 
     def action_waive(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
             raise UserError(self.env._('Only Voigt recruitment managers can waive checklist items.'))
         for item in self:
@@ -86,6 +94,7 @@ class VoigtApplicantDocument(models.Model):
         self._voigt_try_advance_applicants_after_completion()
 
     def _voigt_try_advance_applicants_after_completion(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         applicants = self.mapped('applicant_id').filtered(
             lambda applicant: applicant.stage_id.voigt_gate == 'offer'
         )
@@ -93,6 +102,7 @@ class VoigtApplicantDocument(models.Model):
             applicant._voigt_advance_after_checklist_completion()
 
     def unlink(self):
+        """Remove registros respeitando as restrições aplicáveis ao processo."""
         if any(item.state in ('verified', 'waived') for item in self):
             raise UserError(self.env._('Verified or waived checklist items cannot be deleted.'))
         return super().unlink()

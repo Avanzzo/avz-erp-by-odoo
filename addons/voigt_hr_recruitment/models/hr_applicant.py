@@ -6,6 +6,7 @@ from odoo.tools import is_html_empty
 
 
 class HrApplicant(models.Model):
+    """Representa Applicant e centraliza suas regras de negócio no Odoo."""
     _inherit = 'hr.applicant'
 
     voigt_assessment_ids = fields.One2many('voigt.applicant.assessment', 'applicant_id', string='Avaliações Voigt')
@@ -65,6 +66,7 @@ class HrApplicant(models.Model):
 
     @api.constrains('company_id', 'job_id')
     def _check_voigt_applicant_job_company(self):
+        """Valida uma regra de negócio antes de permitir a continuidade da operação."""
         for applicant in self:
             if (
                 applicant.job_id.company_id
@@ -76,6 +78,7 @@ class HrApplicant(models.Model):
 
     @api.depends('active', 'stage_id.voigt_gate', 'voigt_offer_decision', 'employee_id')
     def _compute_voigt_offer_actions_visible(self):
+        """Calcula informações derivadas para apresentar a situação atual do processo."""
         for applicant in self:
             applicant.voigt_offer_actions_visible = bool(
                 applicant.active
@@ -86,6 +89,7 @@ class HrApplicant(models.Model):
 
     @api.depends('stage_id.voigt_gate', 'voigt_offer_decision')
     def _compute_voigt_stage_transition_locked(self):
+        """Calcula informações derivadas para apresentar a situação atual do processo."""
         for applicant in self:
             applicant.voigt_stage_transition_locked = bool(
                 applicant.voigt_offer_decision == 'refused'
@@ -97,6 +101,7 @@ class HrApplicant(models.Model):
         'voigt_assessment_ids.assessment_date', 'voigt_assessment_ids.assessment_datetime',
     )
     def _compute_voigt_interview_results(self):
+        """Calcula informações derivadas para apresentar a situação atual do processo."""
         assessments = self.env['voigt.applicant.assessment'].sudo().search_fetch(
             [
                 ('applicant_id', 'in', self.ids),
@@ -122,6 +127,7 @@ class HrApplicant(models.Model):
         'voigt_assessment_ids.assessment_date', 'voigt_assessment_ids.assessment_datetime',
     )
     def _compute_voigt_qae_result(self):
+        """Calcula informações derivadas para apresentar a situação atual do processo."""
         assessments = self.env['voigt.applicant.assessment'].sudo().search_fetch(
             [
                 ('applicant_id', 'in', self.ids),
@@ -138,6 +144,7 @@ class HrApplicant(models.Model):
 
     @api.depends('voigt_document_ids.state', 'voigt_document_ids.required')
     def _compute_voigt_document_result(self):
+        """Calcula informações derivadas para apresentar a situação atual do processo."""
         for applicant in self:
             required_documents = applicant.voigt_document_ids.filtered('required')
             if not required_documents:
@@ -156,21 +163,24 @@ class HrApplicant(models.Model):
 
     @api.model
     def _voigt_normalize_matrix_text(self, value):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         value = unicodedata.normalize('NFKD', value or '')
         return ''.join(char for char in value if not unicodedata.combining(char)).casefold().strip()
 
     def _voigt_matrix_property_definition(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         labels = {'aderencia a matriz de competencias', 'adesao a matriz de competencias'}
         return next((definition for definition in self.company_id.applicant_properties_definition
                      if self._voigt_normalize_matrix_text(definition.get('string')) in labels), False)
 
     def _voigt_has_competency_matrix(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         return bool(self.job_id and self.job_id.voigt_competency_ids)
 
     def _voigt_matrix_property_value(self):
-        """Return the stored choice and its label for the company property, if any."""
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         definition = self._voigt_matrix_property_definition()
         if not definition or definition.get('type') != 'selection':
@@ -180,7 +190,7 @@ class HrApplicant(models.Model):
         return (value, option) if option else (value, False)
 
     def _voigt_ensure_empty_matrix_defaults(self):
-        """Default an empty job matrix to an affirmative result without replacing a choice."""
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         for applicant in self:
             if not applicant.job_id or applicant._voigt_has_competency_matrix():
                 continue
@@ -201,6 +211,7 @@ class HrApplicant(models.Model):
 
     @api.onchange('job_id')
     def _onchange_job_id_voigt_empty_matrix_default(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         for applicant in self:
             if not applicant.job_id or applicant._voigt_has_competency_matrix():
                 continue
@@ -219,6 +230,7 @@ class HrApplicant(models.Model):
                 applicant.applicant_properties = properties
 
     def _voigt_matrix_adherence_decision(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         _value, option = self._voigt_matrix_property_value()
         if not option:
@@ -239,11 +251,12 @@ class HrApplicant(models.Model):
         'job_id.voigt_competency_ids',
     )
     def _compute_voigt_matrix_adherence(self):
+        """Calcula informações derivadas para apresentar a situação atual do processo."""
         for applicant in self:
             applicant.voigt_matrix_adherence = applicant._voigt_matrix_adherence_decision()
 
     def _inverse_voigt_matrix_adherence(self):
-        """Persist the explicit form choice in the company's dynamic property."""
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         display_labels = {
             'pending': 'pendente',
             'meets': 'atende aos requisitos avaliados',
@@ -270,6 +283,7 @@ class HrApplicant(models.Model):
             applicant.applicant_properties = properties
 
     def _check_voigt_matrix_adherence(self):
+        """Valida uma regra de negócio antes de permitir a continuidade da operação."""
         self.ensure_one()
         definition = self._voigt_matrix_property_definition()
         if not definition or definition.get('type') != 'selection':
@@ -295,6 +309,7 @@ class HrApplicant(models.Model):
 
     @api.depends('voigt_occupational_assessment_ids.status')
     def _compute_voigt_occupational_fitness(self):
+        """Calcula informações derivadas para apresentar a situação atual do processo."""
         assessments = self.env['voigt.occupational.assessment'].sudo().search_fetch(
             [('applicant_id', 'in', self.ids)], ['applicant_id', 'status'], order='id desc',
         )
@@ -306,6 +321,7 @@ class HrApplicant(models.Model):
 
     @api.depends('voigt_document_ids.state', 'voigt_document_ids.required')
     def _compute_voigt_checklist_complete(self):
+        """Calcula informações derivadas para apresentar a situação atual do processo."""
         documents = self.env['voigt.applicant.document'].sudo().search_fetch(
             [('applicant_id', 'in', self.ids), ('required', '=', True)], ['applicant_id', 'state']
         )
@@ -319,6 +335,7 @@ class HrApplicant(models.Model):
             )
 
     def _voigt_required_documents_requested(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         documents = self.env['voigt.applicant.document'].sudo().search_fetch(
             [('applicant_id', '=', self.id), ('required', '=', True)], ['state'],
@@ -326,6 +343,7 @@ class HrApplicant(models.Model):
         return bool(documents) and all(document.state != 'not_requested' for document in documents)
 
     def _voigt_advance_to_next_stage(self, expected_gate):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         current_stage = self.stage_id
         if not current_stage or current_stage.voigt_gate != expected_gate:
@@ -347,12 +365,14 @@ class HrApplicant(models.Model):
         return True
 
     def _voigt_advance_after_checklist_request(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         if not self._voigt_required_documents_requested():
             return False
         return self._voigt_advance_to_next_stage('admission')
 
     def _voigt_advance_after_checklist_completion(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         if not self.voigt_checklist_complete:
             return False
@@ -360,6 +380,7 @@ class HrApplicant(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """Cria registros do processo, valida os dados iniciais e executa os vínculos necessários."""
         if any('voigt_occupational_fitness' in vals for vals in vals_list):
             raise ValidationError(self.env._('Occupational fitness is computed from its restricted assessment record.'))
         if any(vals.get('voigt_offer_decision', 'pending') != 'pending' for vals in vals_list):
@@ -381,6 +402,7 @@ class HrApplicant(models.Model):
         return applicants
 
     def write(self, vals):
+        """Atualiza registros e preserva as regras de negócio e os vínculos do processo."""
         if 'voigt_occupational_fitness' in vals:
             raise UserError(self.env._('Occupational fitness is computed from its restricted assessment record.'))
         if 'voigt_offer_decision' in vals:
@@ -435,6 +457,7 @@ class HrApplicant(models.Model):
         return result
 
     def _voigt_gates_crossed_before(self, target_stage):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         current_stage = self.stage_id
         if not current_stage:
@@ -454,6 +477,7 @@ class HrApplicant(models.Model):
         ))
 
     def _check_voigt_stage_gate(self, gate):
+        """Valida uma regra de negócio antes de permitir a continuidade da operação."""
         self.ensure_one()
         if gate == 'matrix' and self.job_id.voigt_profile:
             self._check_voigt_matrix_adherence()
@@ -518,14 +542,7 @@ class HrApplicant(models.Model):
             ))
 
     def _create_voigt_onboarding_for_hired(self):
-        """Cria o registro de integração RQ 006 para candidaturas contratadas.
-
-        Considera apenas candidaturas na etapa de contratação configurada para
-        integração, com proposta aceita e empregado vinculado. Para evitar
-        duplicidades, consulta os registros de integração existentes e cria
-        somente os que ainda não foram inicializados, usando a data atual do
-        contexto como data de admissão.
-        """
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         hired_applicants = self.filtered(lambda applicant: (
             applicant.stage_id.hired_stage
             and applicant.stage_id.voigt_gate == 'integration'
@@ -545,6 +562,7 @@ class HrApplicant(models.Model):
             ])
 
     def action_open_voigt_onboarding(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self.ensure_one()
         self.check_access('read')
         if not (
@@ -565,6 +583,7 @@ class HrApplicant(models.Model):
         }
 
     def create_employee_from_applicant(self):
+        """Executa uma operação do processo de RH conforme as regras de negócio do módulo."""
         self.ensure_one()
         if self.stage_id.voigt_gate == 'offer_decision' and self.voigt_offer_decision != 'accepted':
             raise UserError(self.env._('Use Aceitar proposta e contratar para criar o empregado nesta etapa.'))
@@ -573,7 +592,7 @@ class HrApplicant(models.Model):
         return action
 
     def _voigt_get_or_create_hired_integration_stage(self):
-        """Return the shared RQ 006 stage for every recruitment vacancy."""
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         sequence = self.stage_id.sequence or 10
         return self.env['hr.recruitment.stage']._voigt_get_or_create_shared_hired_integration_stage(
@@ -581,6 +600,7 @@ class HrApplicant(models.Model):
         )
 
     def action_voigt_accept_offer(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self.ensure_one()
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
             raise UserError(self.env._('Somente gestores de recrutamento Voigt podem registrar o aceite da proposta.'))
@@ -610,6 +630,7 @@ class HrApplicant(models.Model):
         }
 
     def action_voigt_mark_offer_refused(self, refuse_reason_id, talent_pool_id):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self.ensure_one()
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
             raise UserError(self.env._('Somente gestores de recrutamento Voigt podem recusar propostas.'))
@@ -641,6 +662,7 @@ class HrApplicant(models.Model):
         }
 
     def action_voigt_refuse_offer(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self.ensure_one()
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
             raise UserError(self.env._('Somente gestores de recrutamento Voigt podem registrar a recusa da proposta.'))
@@ -655,6 +677,7 @@ class HrApplicant(models.Model):
         }
 
     def action_voigt_close_for_matrix_outcome(self, refuse_reason_id, talent_pool_id):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self.ensure_one()
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
             raise UserError(self.env._('Somente gestores de recrutamento Voigt podem encerrar esta candidatura.'))
@@ -683,6 +706,7 @@ class HrApplicant(models.Model):
         }
 
     def action_voigt_open_matrix_outcome_closure(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self.ensure_one()
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
             raise UserError(self.env._('Somente gestores de recrutamento Voigt podem encerrar esta candidatura.'))
@@ -696,6 +720,7 @@ class HrApplicant(models.Model):
         }
 
     def action_request_occupational_fitness(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
             raise UserError(self.env._('Only Voigt recruitment managers can request occupational assessment.'))
         for applicant in self:

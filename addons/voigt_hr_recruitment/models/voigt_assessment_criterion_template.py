@@ -2,6 +2,7 @@ from odoo import fields, models
 
 
 class VoigtAssessmentCriterionTemplate(models.Model):
+    """Representa modelo de critério de avaliação e centraliza suas regras de negócio no Odoo."""
     _name = 'voigt.assessment.criterion.template'
     _description = 'Voigt Assessment Criterion Template'
     _order = 'sequence, id'

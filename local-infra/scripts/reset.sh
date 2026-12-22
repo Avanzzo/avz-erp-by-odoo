@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Solicita confirmação e remove os volumes locais para reiniciar a instância do Odoo.
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh

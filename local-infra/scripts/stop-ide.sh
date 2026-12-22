@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Para o PostgreSQL local sem remover os dados persistentes.
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh

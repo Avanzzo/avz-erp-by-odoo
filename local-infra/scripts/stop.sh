@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Para e remove os containers locais, preservando os volumes de dados.
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh

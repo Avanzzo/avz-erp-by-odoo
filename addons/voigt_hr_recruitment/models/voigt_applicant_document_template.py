@@ -2,6 +2,7 @@ from odoo import fields, models
 
 
 class VoigtApplicantDocumentTemplate(models.Model):
+    """Representa modelo de documento admissional e centraliza suas regras de negócio no Odoo."""
     _name = 'voigt.applicant.document.template'
     _description = 'Voigt Admission Checklist Template'
     _order = 'profile, sequence, id'

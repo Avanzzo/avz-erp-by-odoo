@@ -2,6 +2,7 @@ from odoo import fields, models
 
 
 class VoigtOnboardingSkill(models.Model):
+    """Representa competência da integração e centraliza suas regras de negócio no Odoo."""
     _name = 'voigt.onboarding.skill'
     _description = 'Voigt RQ 006 Skill and Attitude Evaluation'
     _order = 'kind, sequence, id'
