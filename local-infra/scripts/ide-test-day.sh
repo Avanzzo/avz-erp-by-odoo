@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Prepara o banco local e inicia a rotina de testes do Odoo pela IDE.
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

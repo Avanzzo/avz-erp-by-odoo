@@ -1,6 +1,7 @@
 name: voigt-odoo-local
 
 services:
+  # Banco usado pelo Odoo e pelas ferramentas de desenvolvimento locais.
   db:
     image: postgres:16-bookworm
     restart: unless-stopped
@@ -23,6 +24,7 @@ services:
       start_period: 10s
     stop_grace_period: 1m
 
+  # Aplicação Odoo empacotada a partir do código deste checkout.
   odoo:
     build:
       context: ..
@@ -50,9 +52,12 @@ services:
     stop_grace_period: 1m
 
 volumes:
+  # Dados persistentes do cluster PostgreSQL local.
   postgres-data:
+  # Arquivos persistentes gerados pela aplicação Odoo.
   odoo-data:
 
 networks:
+  # Rede privada que permite ao Odoo acessar o PostgreSQL pelo nome do serviço.
   odoo-backend:
     driver: bridge

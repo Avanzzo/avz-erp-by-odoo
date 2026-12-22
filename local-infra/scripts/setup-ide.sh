@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Prepara arquivos e parâmetros para configurar o interpretador Python da IDE.
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh

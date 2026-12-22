@@ -31,10 +31,10 @@ TEST_ONLY_PYTHON_DIR = INFRA / ".local" / "python-test-deps" / f"websocket-clien
 
 
 def selected_test_tag() -> str:
-    """Return the Odoo test tag for the configured suite or addon.
+    """Define o escopo de testes padrão ou do módulo configurado pelo usuário.
 
     Raises:
-        SystemExit: If the requested addon name is not a valid Odoo module name.
+        SystemExit: Se o nome do módulo solicitado não seguir o formato do Odoo.
     """
     if not TEST_MODULE:
         return "+standard"
@@ -93,10 +93,10 @@ def verify_project_interpreter() -> None:
 
 
 def configure_local_native_build_environment(native_prefix: pathlib.Path) -> None:
-    """Expose private headers and pkg-config metadata to optional Python builds.
+    """Disponibiliza headers e metadados privados para compilar dependências Python opcionais.
 
     Args:
-        native_prefix: Active, versioned native dependency prefix for this checkout.
+        native_prefix: Prefixo ativo e versionado das dependências nativas deste checkout.
     """
     multiarch_dirs = list(native_prefix.glob("usr/lib/*-linux-gnu")) + list(
         native_prefix.glob("lib/*-linux-gnu")
@@ -122,6 +122,7 @@ def configure_local_native_build_environment(native_prefix: pathlib.Path) -> Non
     ]
 
     def prepend(variable: str, paths: list[pathlib.Path]) -> None:
+        """Prioriza diretórios locais existentes sem descartar os caminhos já configurados."""
         values = [str(path) for path in paths if path.is_dir()]
         current = os.environ.get(variable, "")
         if current:

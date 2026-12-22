@@ -47,7 +47,7 @@ def configure_local_native_dependencies() -> None:
     binary_dirs = [NATIVE_PREFIX / "bin", NATIVE_PREFIX / "usr/bin"]
 
     def prepend(variable: str, paths: list[pathlib.Path]) -> None:
-        """Precede os caminhos locais existentes ao valor atual de uma variável.
+        """Prioriza caminhos locais existentes e preserva o valor atual da variável.
 
         Args:
             variable: Nome da variável de ambiente a atualizar.

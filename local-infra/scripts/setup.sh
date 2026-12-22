@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Cria o arquivo de ambiente local com permissão restrita para configurar os serviços.
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh

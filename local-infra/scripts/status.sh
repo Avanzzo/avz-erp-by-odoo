@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Exibe a situação atual dos serviços definidos no Compose local.
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh

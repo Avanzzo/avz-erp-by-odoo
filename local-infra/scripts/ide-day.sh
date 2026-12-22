@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Prepara o ambiente local e inicia o PostgreSQL para executar ou depurar o Odoo pela IDE.
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Compila e inicia o Odoo e o PostgreSQL usando a configuração local do Compose.
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh
