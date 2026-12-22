@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo 9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:39+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-08-31 20:58+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Kabyle <https://translate.odoo.com/projects/odoo-s19-4/web/"
@@ -1438,6 +1438,12 @@ msgstr ""
 
 #. module: web
 #. odoo-javascript
+#: code:addons/web/static/src/webclient/actions/server_action_confirmation_dialog.xml:0
+msgid "Are you sure you want to run"
+msgstr ""
+
+#. module: web
+#. odoo-javascript
 #: code:addons/web/static/src/views/list/list_confirmation_dialog.js:0
 msgid "Are you sure you want to update %(count)s records?"
 msgstr ""
@@ -2213,6 +2219,7 @@ msgstr ""
 #: code:addons/web/static/src/core/domain_selector_dialog/domain_selector_dialog.js:0
 #: code:addons/web/static/src/core/expression_editor_dialog/expression_editor_dialog.xml:0
 #: code:addons/web/static/src/core/session/check_identity.xml:0
+#: code:addons/web/static/src/webclient/actions/server_action_confirmation_dialog.xml:0
 #: code:addons/web/static/src/webclient/switch_company_menu/switch_company_menu.xml:0
 msgid "Confirm"
 msgstr ""
@@ -2938,6 +2945,7 @@ msgstr ""
 #: code:addons/web/static/src/views/view_button/view_button.js:0
 #: code:addons/web/static/src/views/view_components/multi_create_popover.xml:0
 #: code:addons/web/static/src/views/view_dialogs/export_data_dialog.xml:0
+#: code:addons/web/static/src/webclient/actions/server_action_confirmation_dialog.xml:0
 #: code:addons/web/static/src/webclient/offline_systray/offline_systray.js:0
 #: code:addons/web/static/src/webclient/settings_form_view/fields/upgrade_dialog.xml:0
 #: code:addons/web/static/src/webclient/settings_form_view/settings_confirmation_dialog.xml:0
@@ -3114,6 +3122,12 @@ msgstr ""
 #: code:addons/web/static/src/views/fields/field_tooltip.xml:0
 msgid "Domain:"
 msgstr "Taɤult:"
+
+#. module: web
+#. odoo-javascript
+#: code:addons/web/static/src/webclient/actions/server_action_confirmation_dialog.xml:0
+msgid "Don't ask me again for this action"
+msgstr ""
 
 #. module: web
 #. odoo-javascript
@@ -5547,6 +5561,12 @@ msgstr ""
 
 #. module: web
 #. odoo-javascript
+#: code:addons/web/static/src/views/debug_items.js:0
+msgid "No data found for this record."
+msgstr ""
+
+#. module: web
+#. odoo-javascript
 #: code:addons/web/static/src/views/action_helper.xml:0
 #: code:addons/web/static/src/views/no_content_helpers.xml:0
 msgid "No data to display"
@@ -7268,6 +7288,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/properties/property_definition.js:0
 msgid "Separator"
+msgstr ""
+
+#. module: web
+#. odoo-javascript
+#: code:addons/web/static/src/webclient/actions/server_action_confirmation_dialog.xml:0
+msgid "Server action execution"
 msgstr ""
 
 #. module: web
@@ -10700,16 +10726,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/web/icons.py:0
 msgid ""
-"add|anniversary|baked|baked goods|bakery|birthday|cake|candle|candles|"
-"celebration|confection|delicious|dessert|edible|event|festive|food|frosting|"
-"happy birthday|holiday|new|occasion|party|pastries|pastry|patisserie|plus|"
-"slice|snack|social|special occasion|sugar|sweet|symbol|treat"
-msgstr ""
-
-#. module: web
-#. odoo-python
-#: code:addons/web/icons.py:0
-msgid ""
 "add|append|attach|attachment|binding|chain|choose|clip|communication|connect|"
 "correspondence|data|document|email|fastener|file|input|insert|link|mail|"
 "media|message|office|paper|paperclip|record|report|secure|select|send|share|"
@@ -10840,17 +10856,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/web/icons.py:0
 msgid ""
-"adjust|adjustments|area|aspect ratio|border|crop|crop landscape|dimensions|"
-"edit|edit tool|editing|frame|framing|horizontal|image|image editing|images|"
-"landscape|landscape mode|media|media editing|modify|orientation|outline|"
-"photo|photo editing|photos|picture|picture editing|rectangle|rectangular|"
-"reframe|resize|settings|shape|size|tool|visual|wide ratio|wide screen"
-msgstr ""
-
-#. module: web
-#. odoo-python
-#: code:addons/web/icons.py:0
-msgid ""
 "adjust|adjustments|area|boundary|clip|corners|crop|cropping|cut|edit|editing|"
 "editor|format|frame|graphic|image|images|media|modify|outline|photo|photos|"
 "picture|proportion|rectangle|reframe|resize|selection|settings|shape|size|"
@@ -10861,10 +10866,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/web/icons.py:0
 msgid ""
+"adjust|adjustments|area|crop|edit|editing|frame|image|images|landscape|photo|"
+"photos|settings|size"
+msgstr ""
+
+#. module: web
+#. odoo-python
+#: code:addons/web/icons.py:0
+msgid ""
 "adjust|adjustments|audio|balance|bars|bass|configure|control|controls|custom|"
-"customize|edit|editing|equalizer|filter|filters|instant|levels|lines|mix|"
-"modify|music|options|preferences|setting|settings|setup|slider|sliders|sound|"
-"switches|three lines|tone|treble|tune|volume"
+"customize|edit|editing|equalizer|fader|faders|filter|filters|instant|level|"
+"levels|lever|levers|lines|mix|modify|music|options|preferences|setting|"
+"settings|setup|slider|sliders|sound|switches|three lines|tone|treble|tune|"
+"volume"
 msgstr ""
 
 #. module: web
@@ -11472,6 +11486,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/web/icons.py:0
 msgid ""
+"air|air travel|aircraft|airplane|airplanes|airport|arrival|arrow|departure|"
+"direction|flight|flight mode|flights|fly|flying|flying mode|forward|icon|jet|"
+"mode|move|navigation|on|plane|planes|point|settings|signal|silhouette|sky|"
+"speed|symbol|transport|transportation|travel|trip|vehicle"
+msgstr ""
+
+#. module: web
+#. odoo-python
+#: code:addons/web/icons.py:0
+msgid ""
 "air|atmosphere|climate|cloud|cloudy|connection|environment|filled|forecast|"
 "graphic|icon|internet|meteorology|minimal|nature|network|outline|overcast|"
 "queue|rain|round|rounded|shape|simple|sky|snow|solid|symbol|temperature|ui|"
@@ -11482,12 +11506,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/web/icons.py:0
 msgid ""
-"ai|air|air travel|aircraft|airplane|airplanes|airport|arrival|arrow|"
-"artificial intelligence|automation|clover|departure|direction|flight|flight "
-"mode|flights|fly|flying|flying mode|forward|genai|icon|intelligence|jet|"
-"magic|mode|move|navigation|on|plane|planes|point|settings|signal|silhouette|"
-"sky|spark|sparkle|speed|star|symbol|transport|transportation|travel|trip|"
-"vehicle"
+"ai|android|artificial intelligence|assistant|automation|bot|character|"
+"chatbot|companion|computing|digital|droid|future|futuristic|games|head|icon|"
+"innovation|intelligence|interaction|interface|machine learning|mechanical|"
+"playful|robot|round eyes|smart|smart toy|square|symbol|technology|toy|virtual"
 msgstr ""
 
 #. module: web
@@ -12383,6 +12405,16 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/web/static/src/core/emoji_picker/emoji_data.js:0
 msgid "anguished face"
+msgstr ""
+
+#. module: web
+#. odoo-python
+#: code:addons/web/icons.py:0
+msgid ""
+"anniversary|baked|baked goods|bakery|birthday|cake|candle|candles|"
+"celebration|confection|delicious|dessert|edible|event|festive|food|frosting|"
+"happy birthday|holiday|occasion|party|pastries|pastry|patisserie|slice|snack|"
+"social|special occasion|sugar|sweet|treat"
 msgstr ""
 
 #. module: web

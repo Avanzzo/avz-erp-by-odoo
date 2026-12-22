@@ -34,17 +34,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-09-09 13:59+0000\n"
-"Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
-"Language-Team: Catalan <https://translate.odoo.com/projects/odoo-master/mrp/"
-"ca/>\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-07 01:19+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"Language-Team: Catalan <https://translate.odoo.com/projects/odoo-20/mrp/ca/"
+">\n"
 "Language: ca\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__state
@@ -7592,12 +7592,6 @@ msgid ""
 msgstr ""
 
 #. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_routing.py:0
-msgid "bom_id"
-msgstr ""
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
 msgid "cancelled"
 msgstr "cancel·lat"
@@ -7617,14 +7611,6 @@ msgstr "durada prevista"
 #: model_terms:ir.ui.view,arch_db:mrp.stock_warn_insufficient_qty_unbuild_form_view
 msgid "from location"
 msgstr "des de la ubicació"
-
-#. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_production.py:0
-#: code:addons/mrp/models/mrp_workorder.py:0
-#: code:addons/mrp/models/stock_picking.py:0
-msgid "id"
-msgstr "id"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -7693,6 +7679,9 @@ msgstr "duració real"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "split"
 msgstr "divisió"
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid ""
 #~ "You need to supply Lot/Serial Number for products and 'consume' them: %"

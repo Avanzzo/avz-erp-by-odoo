@@ -8,9 +8,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-18 17:39+0000\n"
-"PO-Revision-Date: 2026-11-06 09:49+0000\n"
-"Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
+"PO-Revision-Date: 2026-12-07 00:52+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-20/"
 "sale_loyalty/de/>\n"
 "Language: de\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_loyalty
 #. odoo-python
@@ -67,7 +67,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_order_portal_loyalty_content
 msgid ""
 "<strong class=\"smaller text-uppercase text-muted\">Loyalty Card</strong>"
-msgstr "<strong class=\"smaller text-uppercase text-muted\">Treuekarte</strong>"
+msgstr ""
+"<strong class=\"smaller text-uppercase text-muted\">Treuekarte</strong>"
 
 #. module: sale_loyalty
 #. odoo-python
@@ -683,11 +684,8 @@ msgstr "Ihre Geschenkkarte ist verfügbar"
 msgid "Your gift cards are ready to use"
 msgstr "Ihre Geschenkkarten sind verfügbar"
 
-#. module: sale_loyalty
-#. odoo-python
-#: code:addons/sale_loyalty/models/sale_order.py:0
-msgid "order_id"
-msgstr "order_id"
+#~ msgid "order_id"
+#~ msgstr "order_id"
 
 #~ msgid "Coupons & Loyalty"
 #~ msgstr "Gutscheine & Treue"

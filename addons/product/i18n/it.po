@@ -16,9 +16,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30 17:40+0000\n"
-"PO-Revision-Date: 2026-11-13 14:18+0000\n"
-"Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
+"PO-Revision-Date: 2026-12-06 22:43+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-20/product/"
 "it/>\n"
 "Language: it\n"
@@ -27,7 +27,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: product
 #: model:ir.module.module,description:base.module_product
@@ -1427,6 +1427,7 @@ msgstr "Riduci quantità"
 #. module: product
 #. odoo-python
 #: code:addons/product/models/res_company.py:0
+#: code:addons/product/models/res_partner.py:0
 msgid "Default"
 msgstr "Predefinito"
 
@@ -5649,12 +5650,6 @@ msgstr ""
 "^FO0,13^A0N,30^FB457,1,0,C^FH^FD"
 
 #. module: product
-#. odoo-python
-#: code:addons/product/models/product_attribute.py:0
-msgid "attribute_id"
-msgstr "attribute_id"
-
-#. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "csv"
@@ -5774,6 +5769,9 @@ msgstr "→"
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "xlsx"
 msgstr "xlsx"
+
+#~ msgid "attribute_id"
+#~ msgstr "attribute_id"
 
 #~ msgid "'Products packaging - %s' % (object.uom_id.name)"
 #~ msgstr "'Imballaggio prodotti - %s' % (object.uom_id.name)"

@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:40+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-11-09 10:14+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-20/"
@@ -108,8 +108,8 @@ msgstr ""
 "<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
 "                    <t t-set=\"client\" t-value=\"object.partner_id\"></t>\n"
 "                    <t t-set=\"client_name\" t-value=\"client.name\"></t>\n"
-"                    <t t-set=\"street\" t-value=\"client.street or ''\"></t>"
-"\n"
+"                    <t t-set=\"street\" t-value=\"client.street or ''\"></"
+"t>\n"
 "                    <t t-set=\"state\" t-value=\"client.state_id.name or "
 "''\"></t>\n"
 "                    <t t-set=\"city\" t-value=\"client.city or ''\"></t>\n"
@@ -127,23 +127,23 @@ msgstr ""
 "                        <t t-else=\"\">Merhaba,</t>\n"
 "                    </div>\n"
 "                    <br>\n"
-"                    <div><t t-out=\"object.amount_total\" t-options=\""
-"{'widget': 'monetary', 'display_currency': object.currency_id}\"></t> "
-"tutarındaki <t t-out=\"object.tracking_number\">...</t> numaralı siparişiniz "
-"onaylandı. <span t-if=\"object.preset_time or client.street\">Hazır olacağı "
-"yer:</span> <span t-if=\"object.preset_time\"><t t-out=\"format_time"
-"(time=object.preset_time, tz=tz, time_format='short', lang_code=lg)\">12:00 "
-"pm</t></span> <span t-if=\"client.street\">adresi: <t t-out=\"street\">"
-"street</t>, <t t-out=\"state\">state</t>, <t t-out=\"client.zip or ''\">zip</"
-"t>, <t t-out=\"city\">city</t>, <t t-out=\"country\">country</t></span></div>"
-"\n"
+"                    <div><t t-out=\"object.amount_total\" t-"
+"options=\"{'widget': 'monetary', 'display_currency': object.currency_id}\"></"
+"t> tutarındaki <t t-out=\"object.tracking_number\">...</t> numaralı "
+"siparişiniz onaylandı. <span t-if=\"object.preset_time or "
+"client.street\">Hazır olacağı yer:</span> <span t-"
+"if=\"object.preset_time\"><t t-out=\"format_time(time=object.preset_time, "
+"tz=tz, time_format='short', lang_code=lg)\">12:00 pm</t></span> <span t-"
+"if=\"client.street\">adresi: <t t-out=\"street\">street</t>, <t t-"
+"out=\"state\">state</t>, <t t-out=\"client.zip or ''\">zip</t>, <t t-"
+"out=\"city\">city</t>, <t t-out=\"country\">country</t></span></div>\n"
 "                    <br>\n"
 "                    <div>Teşekkürler,</div>\n"
 "                    <br>\n"
 "                    <div t-if=\"object.state == 'paid'\">\n"
-"                        <div>Makbuzunuzu buradan <a t-attf-href=\"{{ "
-"object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?access_token="
-"{{ object.access_token }}\">indirebilirsiniz</a></div>\n"
+"                        <div>Makbuzunuzu buradan <a t-attf-"
+"href=\"{{ object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?"
+"access_token={{ object.access_token }}\">indirebilirsiniz</a></div>\n"
 "                        <br>\n"
 "                    </div>\n"
 "                    <t t-out=\"store_name\">Store name</t>\n"
@@ -199,18 +199,18 @@ msgstr ""
 "                    </div>\n"
 "                    <br>\n"
 "                    <div><t t-out=\"object.tracking_number\">...</t> "
-"numaralı siparişiniz, <t t-out=\"format_amount"
-"(object.amount_total,object.currency_id)\">$xx.xx</t> tutarıyla "
-"onaylanmıştır. <span t-if=\"object.preset_time\"><t t-out=\"format_time"
-"(time=object.preset_time, tz=tz, time_format='short', lang_code=lg)\">12:00 "
-"pm</t> saatinde hazır olacaktır.</span></div>\n"
+"numaralı siparişiniz, <t t-"
+"out=\"format_amount(object.amount_total,object.currency_id)\">$xx.xx</t> "
+"tutarıyla onaylanmıştır. <span t-if=\"object.preset_time\"><t t-"
+"out=\"format_time(time=object.preset_time, tz=tz, time_format='short', "
+"lang_code=lg)\">12:00 pm</t> saatinde hazır olacaktır.</span></div>\n"
 "                    <br>\n"
 "                    <div>Teşekkürler,</div>\n"
 "                    <br>\n"
 "                    <div t-if=\"object.state == 'paid'\">\n"
-"                        <div>Fişinizi <a t-attf-href=\"{{ object.get_base_url"
-"() }}/pos-self-order/receipt/{{ object.id }}?access_token={{ "
-"object.access_token }}\">buradan</a> indirebilirsiniz</div>\n"
+"                        <div>Fişinizi <a t-attf-"
+"href=\"{{ object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?"
+"access_token={{ object.access_token }}\">buradan</a> indirebilirsiniz</div>\n"
 "                        <br>\n"
 "                    </div>\n"
 "                    <t t-out=\"store_name\">Mağaza adı</t>\n"
@@ -856,6 +856,12 @@ msgstr "Tüm Gün"
 
 #. module: pos_self_order
 #. odoo-python
+#: code:addons/pos_self_order/models/pos_order.py:0
+msgid "Full capacity reached for this timing slot, please select another one."
+msgstr ""
+
+#. module: pos_self_order
+#. odoo-python
 #: code:addons/pos_self_order/models/pos_config.py:0
 msgid "Generic"
 msgstr "Jenerik"
@@ -1052,6 +1058,14 @@ msgstr "Öyle görünüyor ki"
 #: code:addons/pos_self_order/static/src/app/components/network_connectionLost_popup/network_connectionLost_popup.xml:0
 msgid "It seems that the network connection was lost."
 msgstr "Ağ bağlantısı kesilmiş gibi görünüyor."
+
+#. module: pos_self_order
+#. odoo-javascript
+#: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.js:0
+msgid ""
+"It seems that the slot you selected is no longer available. Please select "
+"another one."
+msgstr ""
 
 #. module: pos_self_order
 #. odoo-python
@@ -1890,6 +1904,13 @@ msgstr "Masada Servis"
 
 #. module: pos_self_order
 #. odoo-javascript
+#: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.xml:0
+#: code:addons/pos_self_order/static/src/app/pages/order_history_page/order_history_page.xml:0
+msgid "Service fee:"
+msgstr ""
+
+#. module: pos_self_order
+#. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/timeout_popup/timeout_popup.xml:0
 msgid "Session Inactive"
 msgstr "Oturum Etkin Değil"
@@ -2313,12 +2334,6 @@ msgid "close"
 msgstr "kapat"
 
 #. module: pos_self_order
-#. odoo-python
-#: code:addons/pos_self_order/models/pos_config.py:0
-msgid "each"
-msgstr "her biri"
-
-#. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.custom_link_tree
 msgid "empty = all points of sale"
 msgstr "boş = tüm satış noktaları"
@@ -2392,3 +2407,6 @@ msgstr "ekstra birim başına"
 #: code:addons/pos_self_order/static/src/app/pages/combo_page/combo_page.xml:0
 msgid "x"
 msgstr "x"
+
+#~ msgid "each"
+#~ msgstr "her biri"

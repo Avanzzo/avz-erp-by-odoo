@@ -19,11 +19,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:38+0000\n"
-"PO-Revision-Date: 2026-11-27 14:33+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
+"PO-Revision-Date: 2026-12-14 20:42+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
-"Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/sale/es/>"
-"\n"
+"Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/sale/es/"
+">\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1780,7 +1780,7 @@ msgstr "Entrada de ingresos acumulados"
 #. odoo-python
 #: code:addons/sale/wizard/accrued_orders.py:0
 msgid "Accrued total"
-msgstr ""
+msgstr "Total devengado"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__message_needaction
@@ -1911,6 +1911,19 @@ msgid ""
 "page.\n"
 "e.g. this option can be useful to share Product description files."
 msgstr ""
+"Te permite compartir el documento con tus clientes en una venta.\n"
+"Desde el presupuesto: el documento se enviará a los clientes y podrán "
+"acceder a él en cualquier momento.\n"
+"P. ej., esta opción puede ser útil para compartir archivos de descripción de "
+"producto.\n"
+"Al confirmar el pedido: el documento se enviará a los clientes y podrán "
+"acceder a él.\n"
+"P. ej., esta opción puede ser útil para compartir un manual de usuario o "
+"contenido digital comprado en comercio electrónico. \n"
+"En la página del producto: los clientes podrán acceder al documento en la "
+"página del producto.\n"
+"P. ej., esta opción puede ser útil para compartir archivos de descripción de "
+"producto."
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_payment_link_wizard__amount_paid
@@ -2113,11 +2126,9 @@ msgstr "Factura el trabajo que realizas"
 msgid ""
 "Blue: Not Delivered/Started\n"
 "            Orange: Partially Delivered\n"
-"            Green: Fully Delivered"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
 msgstr ""
-"Azul: no entregado/entrega en curso\n"
-"            Naranja: parcialmente entregado\n"
-"            Verde: totalmente entregado"
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_quotations
@@ -2199,6 +2210,7 @@ msgid "Cancel quotations"
 msgstr "Cancelar presupuesto"
 
 #. module: sale
+#: model:ir.model.fields.selection,name:sale.selection__sale_order__delivery_status__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_order__state__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_report__state__cancel
 msgid "Cancelled"
@@ -2325,7 +2337,7 @@ msgstr "Contraer desglose de precios"
 #. odoo-javascript
 #: code:addons/sale/static/src/xml/combo_menu_widget.xml:0
 msgid "Combo"
-msgstr ""
+msgstr "Combo"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__combo_item_id
@@ -2653,7 +2665,7 @@ msgstr "Clientes"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/labeled_field_short_labels.js:0
 msgid "D%:"
-msgstr ""
+msgstr "D%:"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_list
@@ -2718,7 +2730,7 @@ msgstr "Producto por defecto utilizado para los descuentos"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__deferred_revenue
 msgid "Deferred Revenue"
-msgstr ""
+msgstr "Ingresos anticipados"
 
 #. module: sale
 #. odoo-javascript
@@ -3213,6 +3225,9 @@ msgid ""
 "customers or sales orders/invoices. The default value comes from the "
 "customer."
 msgstr ""
+"Las posiciones fiscales se utilizan para adaptar los impuestos y las cuentas "
+"a determinados clientes o pedidos de venta/facturas. El valor por defecto "
+"proviene del cliente."
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_discount__discount_type__amount
@@ -3239,6 +3254,8 @@ msgstr "Seguidores (Contactos)"
 msgid ""
 "Forbidden section quantity or section UoM on non section sale order line"
 msgstr ""
+"No se permite definir una cantidad o unidad de medida de sección en una "
+"línea de presupuesto de venta que no sea una sección"
 
 #. module: sale
 #: model:ir.model.constraint,message:sale.constraint_sale_order_line_non_accountable_null_fields
@@ -3375,7 +3392,7 @@ msgstr "Tiene un mensaje"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__has_overages
 msgid "Has Overages"
-msgstr ""
+msgstr "Tiene excedentes"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__has_down_payments
@@ -3525,7 +3542,7 @@ msgstr "Incluido"
 #: model:ir.model.fields,field_description:sale.field_res_users__incoterm_id
 #: model:ir.model.fields,field_description:sale.field_sale_order__incoterm
 msgid "Incoterm"
-msgstr ""
+msgstr "Incoterm"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_res_partner__incoterm_location
@@ -3551,6 +3568,8 @@ msgid ""
 "International Commercial Terms are a series of predefined commercial terms "
 "used in international transactions."
 msgstr ""
+"Los términos comerciales internacionales son una serie de términos "
+"comerciales predefinidos que se utilizan en transacciones internacionales."
 
 #. module: sale
 #. odoo-python
@@ -3601,7 +3620,7 @@ msgstr "Líneas de factura"
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__invoice_overages
 #: model:ir.model.fields,field_description:sale.field_sale_order__invoice_overages
 msgid "Invoice Overages"
-msgstr ""
+msgstr "Excedentes en las facturas"
 
 #. module: sale
 #: model:mail.message.subtype,name:sale.mt_salesteam_invoice_paid
@@ -3647,7 +3666,7 @@ msgstr "Facture las cantidades pedidas en cuanto se venda este servicio."
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__invoice_to_be_issued
 msgid "Invoice to be Issued"
-msgstr ""
+msgstr "Factura a emitir"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__qty_invoiced_at_date
@@ -3664,12 +3683,12 @@ msgstr "Importe facturado"
 #: model:ir.model.fields,field_description:sale.field_product_category__property_account_invoiced_not_delivered_id
 #: model:ir.model.fields,field_description:sale.field_res_company__account_invoiced_not_delivered_id
 msgid "Invoiced Not Delivered Account"
-msgstr ""
+msgstr "Cuenta de facturado no entregado"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_product_category__property_account_invoiced_not_delivered_active
 msgid "Invoiced Not Delivered Account Active"
-msgstr ""
+msgstr "Cuenta de facturado y no entregado activa"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__qty_invoiced
@@ -3710,12 +3729,12 @@ msgstr "Estadísticas de facturas"
 #: model:ir.model.fields,field_description:sale.field_product_category__property_account_invoices_to_issue_id
 #: model:ir.model.fields,field_description:sale.field_res_company__account_invoices_to_issue_id
 msgid "Invoices to be Issued Account"
-msgstr ""
+msgstr "Cuenta de facturas a emitir"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_product_category__property_account_invoices_to_issue_active
 msgid "Invoices to be Issued Account Active"
-msgstr ""
+msgstr "Cuenta de facturas a emitir activa"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -3906,7 +3925,7 @@ msgstr "Línea"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__line_number_offset
 msgid "Line Number Offset"
-msgstr ""
+msgstr "Desplazamiento del número de línea"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_res_company__show_sol_numbers
@@ -4043,12 +4062,12 @@ msgstr "Marketing"
 #. module: sale
 #: model:ir.ui.menu,name:sale.menu_sale_marketplaces
 msgid "Marketplaces"
-msgstr ""
+msgstr "Marketplaces"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Icono de Material Symbols, p. ej., checklist"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_account_bank_statement_line__medium_id
@@ -4104,7 +4123,7 @@ msgstr "Mover hacia arriba"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_search
 msgid "My"
-msgstr ""
+msgstr "Mi"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_sales_order_filter
@@ -4135,7 +4154,7 @@ msgstr "Mis líneas de pedidos de venta"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/dashboard/dashboard.xml:0
 msgid "N/A"
-msgstr ""
+msgstr "N/A"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__product_document__attached_on_sale__hidden
@@ -4182,7 +4201,7 @@ msgstr "No"
 #. odoo-javascript
 #: code:addons/sale/static/src/xml/combo_menu_widget.xml:0
 msgid "No Combo Product Available"
-msgstr ""
+msgstr "No hay productos de combo disponibles"
 
 #. module: sale
 #. odoo-python
@@ -4278,7 +4297,7 @@ msgstr "Las sillas de oficina pueden dañar el suelo: protégelo"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/quantity_availability/qty_at_date_widget.xml:0
 msgid "On"
-msgstr ""
+msgstr "El"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_discount__discount_type__sol_discount
@@ -5037,7 +5056,7 @@ msgstr "Recomendar al «Añadir a la cesta» o al presupuesto"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "Ref:"
-msgstr ""
+msgstr "Ref.:"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.account_invoice_form
@@ -5800,13 +5819,13 @@ msgstr "Parámetro del sistema"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/labeled_field_short_labels.js:0
 msgid "TE:"
-msgstr ""
+msgstr "TE:"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/labeled_field_short_labels.js:0
 msgid "TI:"
-msgstr ""
+msgstr "TI:"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__tag_ids
@@ -6388,7 +6407,7 @@ msgstr "Total: %s"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__is_storable
 msgid "Track Inventory"
-msgstr ""
+msgstr "Rastrear inventario"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_product_product__service_type
@@ -6533,11 +6552,15 @@ msgstr "Oportunidad de venta adicional"
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Use fixed-price and cost-based services and materials for re-invoicing"
 msgstr ""
+"Utiliza servicios y materiales a precio fijo o basados en el coste para la "
+"refacturación"
 
 #. module: sale
 #: model:mail.template,description:sale.email_template_proforma
 msgid "Used by salespeople when they send pro forma to prospects"
 msgstr ""
+"Utilizado por los comerciales cuando envían facturas proforma a clientes "
+"potenciales"
 
 #. module: sale
 #: model:mail.template,description:sale.email_template_edi_sale
@@ -6806,6 +6829,10 @@ msgid ""
 "Please change the company of your quotation or remove the products from "
 "other companies(%(bad_products)s)."
 msgstr ""
+"Tu presupuesto incluye productos de la empresa %(product_company)s, pero el "
+"presupuesto pertenece a la empresa %(quote_company)s. \n"
+"Cambia la empresa de tu presupuesto o elimina los productos de otras "
+"empresas (%(bad_products)s)."
 
 #. module: sale
 #. odoo-javascript
@@ -6892,6 +6919,8 @@ msgid ""
 "{{ object.company_id.name }} Order {{ object.name or 'n/a' }} "
 "{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 msgstr ""
+"{{ object.company_id.name }} Pedido {{ object.name or 'n/a' }} "
+"{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 
 #. module: sale
 #: model:mail.template,subject:sale.mail_template_sale_payment_executed
@@ -6902,7 +6931,7 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} {{ (object.get_portal_last_transaction().state "
 "== 'pending') and 'Pedido pendiente' or 'Pedido' }} (Ref {{ object.name or "
-"'no aplica' }})"
+"'n/a' }})"
 
 #. module: sale
 #: model:mail.template,subject:sale.email_template_proforma
@@ -6910,6 +6939,8 @@ msgid ""
 "{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and 'Pro "
 "Forma' or 'Order'}} (Ref {{ object.name or 'n/a' }})"
 msgstr ""
+"{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and 'Pro "
+"Forma' or 'Order'}} (Ref. {{ object.name or 'n/a' }})"
 
 #. module: sale
 #: model:mail.template,subject:sale.email_template_edi_sale
@@ -6918,6 +6949,18 @@ msgid ""
 "'Quotation' or 'Order' }} {{ object.name or 'n/a' }} "
 "{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 msgstr ""
+"{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and "
+"'Presupuesto' or 'Pedido' }} {{ object.name or 'n/a' }} "
+"{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
+
+#~ msgid ""
+#~ "Blue: Not Delivered/Started\n"
+#~ "            Orange: Partially Delivered\n"
+#~ "            Green: Fully Delivered"
+#~ msgstr ""
+#~ "Azul: no entregado/entrega en curso\n"
+#~ "            Naranja: parcialmente entregado\n"
+#~ "            Verde: totalmente entregado"
 
 #~ msgid ""
 #~ "<div style=\"margin: 0px; padding: 0px;\">\n"

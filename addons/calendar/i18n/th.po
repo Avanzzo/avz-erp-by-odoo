@@ -17,8 +17,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-24 06:56+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-17 08:11+0000\n"
 "Last-Translator: Nusara Boonma <nuboo@odoo.com>\n"
 "Language-Team: Thai <https://translate.odoo.com/projects/odoo-20/calendar/th/"
 ">\n"
@@ -4323,6 +4323,12 @@ msgid "Sync with"
 msgstr ""
 
 #. module: calendar
+#. odoo-javascript
+#: code:addons/calendar/static/src/views/attendee_calendar/attendee_calendar_controller.xml:0
+msgid "Synchro is paused"
+msgstr "ซิงโครนัสถูกหยุดชั่วคราว"
+
+#. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.res_config_settings_view_form
 msgid "Synchronize your calendar with Google Calendar"
 msgstr "ซิงโครไนซ์ปฏิทินของคุณกับ Google ปฏิทิน"
@@ -4862,7 +4868,7 @@ msgstr ""
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form
 msgid "e.g. Business Lunch"
-msgstr "เช่น มื้อเที่ยงเพื่อธุรกิจ"
+msgstr "เช่น อาหารกลางวันเพื่อธุรกิจ"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.res_partner_view_form_simplified
@@ -6622,9 +6628,6 @@ msgstr "{{object.name}}: อัปเดตอีเวนต์"
 
 #~ msgid "Stop synchro"
 #~ msgstr "หยุดการซิงโครไนซ์"
-
-#~ msgid "Synchro is paused"
-#~ msgstr "ซิงโครนัสถูกหยุดชั่วคราว"
 
 #~ msgid "Today's Meetings"
 #~ msgstr "การประชุมวันนี้"

@@ -2765,9 +2765,18 @@ class MrpProduction(models.Model):
         })
 
         # update linked picking
-        self.env['stock.move'].search([
+        moves = self.env['stock.move'].search([
             ('production_group_id', 'in', self.production_group_id.ids),
-        ]).production_group_id = production.production_group_id
+        ])
+        moves.production_group_id = production.production_group_id
+        merged_names = set(self.mapped('name'))
+        picking_moves = moves.filtered('picking_id')
+        for records in (picking_moves, picking_moves.picking_id):
+            for origin, records_with_origin in records.grouped('origin').items():
+                if not origin:
+                    continue
+                new_origin = [production.name if name in merged_names else name for name in origin.split(',')]
+                records_with_origin.origin = ','.join(new_origin)
 
         # update linked mos
         production.production_group_id.parent_ids = [Command.set(self.production_group_id.parent_ids.ids)]
@@ -2782,12 +2791,16 @@ class MrpProduction(models.Model):
 
         self.move_dest_ids.created_production_id = production.id
 
-        if 'confirmed' in self.mapped('state'):
+        to_confirm = 'confirmed' in self.mapped('state')
+        if to_confirm:
             production.move_raw_ids._adjust_procure_method()
             (production.move_raw_ids | production.move_finished_ids).write({'state': 'confirmed'})
-            production.action_confirm()
 
         self.with_context(skip_activity=True).action_cancel()
+        # confirm after the cancel, or the reordering rules count the components of both the old and new MOs
+        if to_confirm:
+            production.action_confirm()
+
         self_sudo = self.sudo()
         groups = {production.production_group_id for production in self_sudo if production.production_group_id}
         self_sudo.production_group_id = False
@@ -2907,8 +2920,8 @@ class MrpProduction(models.Model):
                 ):
                 move_raw.bom_line_id = bom_line
                 move_raw.product_id = bom_line.product_id
-                move_raw.product_uom_qty = bom_qty / ratio
                 move_raw.uom_id = bom_line.uom_id
+                move_raw.product_uom_qty = bom_qty / ratio
                 if move_raw.operation_id != bom_line.operation_id:
                     move_raw.operation_id = bom_line.operation_id
                     move_raw.workorder_id = self.workorder_ids.filtered(lambda wo: wo.operation_id == move_raw.operation_id)

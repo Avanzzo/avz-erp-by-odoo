@@ -9,16 +9,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-30 17:38+0000\n"
-"PO-Revision-Date: 2026-08-31 16:56+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Thai <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-17 03:33+0000\n"
+"Last-Translator: Nusara Boonma <nuboo@odoo.com>\n"
+"Language-Team: Thai <https://translate.odoo.com/projects/odoo-20/"
 "project_todo/th/>\n"
 "Language: th\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.todo_user_onboarding
@@ -42,7 +42,7 @@ msgstr ""
 #. module: project_todo
 #: model_terms:digest.tip,tip_description:project_todo.digest_tip_project_todo_0
 msgid "<b>Tip: Create to-dos from anywhere</b>"
-msgstr ""
+msgstr "<b>เคล็ดลับ: สร้างสิ่งที่ต้องทำได้จากทุกที่</b>"
 
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.todo_user_onboarding
@@ -55,8 +55,8 @@ msgid ""
 msgstr ""
 "<br/>\n"
 "        <span style=\"font-size: 14px;\">\n"
-"            โปรดตรวจสอบให้แน่ใจว่าคุณปฏิบัติตามรูปแบบและลำดับที่ถูกต้อง ตัวอย่างเช่น: "
-"ส่งคำเชิญ #อีเวนต์ @Mitchell !\n"
+"            โปรดตรวจสอบให้แน่ใจว่าคุณปฏิบัติตามรูปแบบและลำดับที่ถูกต้อง ตัวอย่างเช่น: ส่งคำเชิ"
+"ญ #อีเวนต์ @Mitchell !\n"
 "       </span>"
 
 #. module: project_todo
@@ -181,10 +181,11 @@ msgid ""
 "    </span>"
 msgstr ""
 "<span style=\"font-size: 14px;\">\n"
-"        เข้าถึงขั้นตอนส่วนตัวของคุณด้วยสิ่งที่ต้องทำและงานที่ได้รับมอบหมายโดยไปที่แอปโปรเจ็กต์แล้วคลิก\n"
+"        เข้าถึงขั้นตอนส่วนตัวของคุณด้วยสิ่งที่ต้องทำและงานที่ได้รับมอบหมายโดยไปที่แอปโปรเจ็กต์แล้วค"
+"ลิก\n"
 "        <span>\n"
-"            <font style=\"font-weight: bolder;\" class=\"text-o-"
-"color-2\">งานของฉัน</font>\n"
+"            <font style=\"font-weight: bolder;\" class=\"text-o-color-2\">งาน"
+"ของฉัน</font>\n"
 "        </span>\n"
 "    </span>\n"
 "    <br/>\n"
@@ -194,8 +195,8 @@ msgstr ""
 "        <span style=\"font-weight: bolder;\">\n"
 "            <font class=\"text-o-color-2\">งานส่วนตัว</font>\n"
 "        </span>\n"
-"        งานที่คุณสร้างขึ้นเป็นส่วนตัวจะรวมอยู่ในรายการสิ่งที่ต้องทำของคุณด้วย โดยพื้นฐานแล้ว "
-"รายการเหล่านี้สามารถใช้แทนกันได้\n"
+"        งานที่คุณสร้างขึ้นเป็นส่วนตัวจะรวมอยู่ในรายการสิ่งที่ต้องทำของคุณด้วย โดยพื้นฐานแล้ว รายกา"
+"รเหล่านี้สามารถใช้แทนกันได้\n"
 "    </span>"
 
 #. module: project_todo
@@ -212,11 +213,11 @@ msgid ""
 "    <br/>"
 msgstr ""
 "<span style=\"font-size: 14px;\">\n"
-"        ตามค่าเริ่มต้น สิ่งที่ต้องทำจะแสดงให้คุณเห็นเท่านั้น "
-"คุณสามารถแชร์กับผู้ใช้รายอื่นได้โดยเพิ่มพวกเขาเป็น\n"
+"        ตามค่าเริ่มต้น สิ่งที่ต้องทำจะแสดงให้คุณเห็นเท่านั้น คุณสามารถแชร์กับผู้ใช้รายอื่นได้โดยเพิ่มพว"
+"กเขาเป็น\n"
 "        <span>\n"
-"            <font style=\"font-weight: bolder;\" class=\"text-o-"
-"color-2\">ผู้รับมอบหมาย</font>\n"
+"            <font style=\"font-weight: bolder;\" class=\"text-o-color-2\">ผู้รับ"
+"มอบหมาย</font>\n"
 "        </span>\n"
 "    </span>\n"
 "    <br/>"
@@ -257,8 +258,8 @@ msgstr ""
 "<span style=\"font-size: 14px;\">\n"
 "       หากคุณต้องการกำหนดสิ่งที่ต้องทำให้กับโปรเจ็กต์เฉพาะ ให้เปิดเมนู ⚙️ แล้วคลิก\n"
 "        <span>\n"
-"            <font style=\"font-weight: bolder;\" class=\"text-o-"
-"color-2\">แปลงเป็นงาน</font>\n"
+"            <font style=\"font-weight: bolder;\" class=\"text-o-color-2\">แปล"
+"งเป็นงาน</font>\n"
 "        </span>\n"
 "        การดำเนินการนี้จะทำให้ผู้ใช้รายอื่นมองเห็นได้\n"
 "    </span>\n"
@@ -401,7 +402,7 @@ msgstr ""
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.mail_activity_todo_create_popup
 msgid "Add To-Do"
-msgstr "เพิ่ม To-Do"
+msgstr "เพิ่มสิ่งที่ต้องทำ"
 
 #. module: project_todo
 #. odoo-javascript
@@ -412,7 +413,7 @@ msgstr "เพิ่มสิ่งที่ต้องทำ"
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.mail_activity_todo_create_popup
 msgid "Add details about your to-do..."
-msgstr "เพิ่มรายละเอียดเกี่ยวกับ to-do ของคุณ..."
+msgstr "เพิ่มรายละเอียดเกี่ยวกับสิ่งที่ต้องทำของคุณ..."
 
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.project_task_view_todo_form
@@ -466,7 +467,7 @@ msgstr "แปลงเป็นงาน"
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.todo_user_onboarding
 msgid "Convert to-dos into tasks"
-msgstr ""
+msgstr "แปลงสิ่งที่ต้องทำเป็นงาน"
 
 #. module: project_todo
 #: model:ir.model,website_form_label:project_todo.model_project_task
@@ -481,7 +482,7 @@ msgstr "สร้างกิจกรรมและ to-do ไปพร้อ�
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.todo_user_onboarding
 msgid "Create to-dos from anywhere"
-msgstr ""
+msgstr "สร้างสิ่งที่ต้องทำได้จากทุกที่"
 
 #. module: project_todo
 #: model:ir.model.fields,field_description:project_todo.field_mail_activity_todo_create__create_uid
@@ -545,8 +546,8 @@ msgid ""
 "to share them with others by adding them as assignees."
 msgstr ""
 "จัดระเบียบงานของคุณโดยใช้บันทึกช่วยจำและรายการ To do\n"
-"                รายการ to-do ของคุณเป็นแบบส่วนตัวตามค่าเริ่มต้น "
-"แต่คุณสามารถเลือกแชร์กับผู้อื่นได้โดยเพิ่มพวกเขาเป็นผู้ได้รับมอบหมาย"
+"                รายการ to-do ของคุณเป็นแบบส่วนตัวตามค่าเริ่มต้น แต่คุณสามารถเลือกแชร์กับผู้อื่"
+"นได้โดยเพิ่มพวกเขาเป็นผู้ได้รับมอบหมาย"
 
 #. module: project_todo
 #: model:ir.model.fields,field_description:project_todo.field_mail_activity_todo_create__write_uid
@@ -625,7 +626,8 @@ msgstr "คืนค่า"
 msgid ""
 "Restoring will replace the current content with the selected version. Any "
 "unsaved changes will be lost."
-msgstr "การกู้คืนจะแทนที่เนื้อหาปัจจุบันด้วยเวอร์ชันที่เลือก การเปลี่ยนแปลงที่ยังไม่ได้บันทึกจะสูญหายไป"
+msgstr ""
+"การกู้คืนจะแทนที่เนื้อหาปัจจุบันด้วยเวอร์ชันที่เลือก การเปลี่ยนแปลงที่ยังไม่ได้บันทึกจะสูญหายไป"
 
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.project_task_view_todo_kanban
@@ -688,7 +690,7 @@ msgstr ""
 #: code:addons/project_todo/static/src/webclient/share_target/todo_share_target_item.js:0
 #: model:ir.module.module,shortdesc:base.module_project_todo
 msgid "To-Do"
-msgstr "To-Do"
+msgstr "สิ่งที่ต้องทำ"
 
 #. module: project_todo
 #: model:ir.ui.menu,name:project_todo.menu_todo_todos
@@ -700,12 +702,12 @@ msgstr "To-do"
 #. odoo-javascript
 #: code:addons/project_todo/static/src/views/todo_form/todo_form_controller.js:0
 msgid "To-do History"
-msgstr ""
+msgstr "ประวัติสิ่งที่ต้องทำ"
 
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.project_task_view_todo_quick_create_form
 msgid "To-do Title"
-msgstr "ชื่อ To-do"
+msgstr "ชื่อสิ่งที่ต้องทำ"
 
 #. module: project_todo
 #: model:ir.actions.act_window,name:project_todo.project_task_action_todo
@@ -713,7 +715,7 @@ msgstr "ชื่อ To-do"
 #: model_terms:ir.ui.view,arch_db:project_todo.project_task_view_todo_calendar
 #: model_terms:ir.ui.view,arch_db:project_todo.project_task_view_todo_tree
 msgid "To-dos"
-msgstr "To-dos"
+msgstr "สิ่งที่ต้องทำ"
 
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.project_task_view_todo_search
@@ -740,7 +742,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/project_todo/models/project_task.py:0
 msgid "Untitled to-do"
-msgstr "to-do ไม่มีชื่อ"
+msgstr "ไม่พบชื่อสิ่งที่ต้องทำ"
 
 #. module: project_todo
 #: model:ir.model.fields,help:project_todo.field_project_task__display_name

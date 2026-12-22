@@ -34,9 +34,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-30 12:33+0000\n"
-"Last-Translator: Burkay Yıldızhan <seyil@odoo.com>\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-06 21:46+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-20/purchase/"
 "tr/>\n"
 "Language: tr\n"
@@ -1637,6 +1637,12 @@ msgstr ""
 #: code:addons/purchase/models/purchase_order_line.py:0
 msgid "Extra line with %s "
 msgstr "%s ile fazladan satır "
+
+#. module: purchase
+#. odoo-python
+#: code:addons/purchase/models/purchase_order.py:0
+msgid "Failed to send the email."
+msgstr ""
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__fiscal_position_id
@@ -4415,12 +4421,6 @@ msgid "e.g. This vendor is on vacation until the end of August."
 msgstr "örn. Bu satıcı Ağustos sonuna kadar tatilde."
 
 #. module: purchase
-#. odoo-python
-#: code:addons/purchase/models/purchase_order_line.py:0
-msgid "id"
-msgstr "kimlik"
-
-#. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.bill_to_po_wizard_form
 msgid "or create new"
 msgstr "veya yeni oluşturun"
@@ -4429,24 +4429,6 @@ msgstr "veya yeni oluşturun"
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "purchase"
 msgstr "Satınalma"
-
-#. module: purchase
-#. odoo-python
-#: code:addons/purchase/models/purchase_order.py:0
-msgid "res_id"
-msgstr "res_id"
-
-#. module: purchase
-#. odoo-python
-#: code:addons/purchase/models/purchase_order.py:0
-msgid "res_model"
-msgstr "res_model"
-
-#. module: purchase
-#. odoo-python
-#: code:addons/purchase/controllers/portal.py:0
-msgid "state"
-msgstr "durum"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
@@ -4483,6 +4465,18 @@ msgid ""
 "a' }})"
 msgstr ""
 "{{ object.company_id.name }} Teklif Talebi (Ref {{ object.name or 'n/a' }})"
+
+#~ msgid "id"
+#~ msgstr "kimlik"
+
+#~ msgid "res_id"
+#~ msgstr "res_id"
+
+#~ msgid "res_model"
+#~ msgstr "res_model"
+
+#~ msgid "state"
+#~ msgstr "durum"
 
 #~ msgid "res_model_id"
 #~ msgstr "res_model_id"

@@ -19,8 +19,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-11-19 15:32+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-18 17:33+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/"
 "website_sale/es/>\n"
@@ -44,6 +44,8 @@ msgid ""
 "%(product_name)s requires a minimum of %(min_qty)g; please add %"
 "(missing_qty)g more to your cart."
 msgstr ""
+"%(product_name)s requiere una cantidad mínima de %(min_qty)g. Añade %"
+"(missing_qty)g más a tu cesta."
 
 #. module: website_sale
 #. odoo-python
@@ -562,17 +564,21 @@ msgid ""
 "                                <span class=\"d-none d-md-inline\">Add to "
 "cart</span>"
 msgstr ""
+"<i class=\"oi d-md-none\" data-icon=\"shopping_cart\" role=\"presentation\"/"
+">\n"
+"                                <span class=\"d-none d-md-inline\">Añadir a "
+"la cesta</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.billing_address_list
 #: model_terms:ir.ui.view,arch_db:website_sale.delivery_address_list
 msgid "<i class=\"oi me-1\" data-icon=\"add\"/>Add"
-msgstr ""
+msgstr "<i class=\"oi me-1\" data-icon=\"add\"/>Añadir"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
 msgid "<i class=\"oi me-1\" data-icon=\"chevron_backward\"/> Back to shop"
-msgstr ""
+msgstr "<i class=\"oi me-1\" data-icon=\"chevron_backward\"/> Seguir comprando"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_re_order_btn
@@ -598,21 +604,24 @@ msgid ""
 "<i class=\"oi me-2 me-lg-0\" data-icon=\"favorite\" role=\"img\" aria-"
 "label=\"Add to wishlist\"/>"
 msgstr ""
+"<i class=\"oi me-2 me-lg-0\" data-icon=\"favorite\" role=\"img\" aria-"
+"label=\"Añadir a la lista de deseos\"/>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_add_to_cart
 msgid "<i class=\"oi me-2\" data-icon=\"add_shopping_cart\"/>Add to Cart"
 msgstr ""
+"<i class=\"oi me-2\" data-icon=\"add_shopping_cart\"/>Añadir a la cesta"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
 msgid "<i class=\"oi me-2\" data-icon=\"article\"/>Invoice"
-msgstr ""
+msgstr "<i class=\"oi me-2\" data-icon=\"article\"/>Factura"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
 msgid "<i class=\"oi me-2\" data-icon=\"download\"/>Download"
-msgstr ""
+msgstr "<i class=\"oi me-2\" data-icon=\"download\"/>Descargar"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_buy_now
@@ -629,6 +638,8 @@ msgid ""
 "<i class=\"oi me-2\" data-icon=\"mail\"/>\n"
 "                    Notify me"
 msgstr ""
+"<i class=\"oi me-2\" data-icon=\"mail\"/>\n"
+"                    Notifícame"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
@@ -636,6 +647,8 @@ msgid ""
 "<i class=\"oi me-2\" data-icon=\"shopping_cart\" aria-hidden=\"true\"/>Add "
 "to Cart"
 msgstr ""
+"<i class=\"oi me-2\" data-icon=\"shopping_cart\" aria-hidden=\"true\"/"
+">Añadir a la cesta"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
@@ -649,7 +662,7 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
 msgid "<i class=\"oi me-2\" data-icon=\"shopping_cart_checkout\"/>Order"
-msgstr ""
+msgstr "<i class=\"oi me-2\" data-icon=\"shopping_cart_checkout\"/>Pedido"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.quick_reorder_button
@@ -695,6 +708,9 @@ msgid ""
 "hidden=\"true\"/>\n"
 "                                            Out of stock"
 msgstr ""
+"<i class=\"oi oi-filled me-2 text-danger\" data-icon=\"circle\" aria-"
+"hidden=\"true\"/>\n"
+"                                            Agotado"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
@@ -730,6 +746,10 @@ msgid ""
 "role=\"presentation\"/>\n"
 "                    <span class=\"o_label small ms-1\">Contact Us</span>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled o_not-animable\" data-icon=\"mail\" "
+"role=\"presentation\"/>\n"
+"                    <span class=\"o_label small ms-1\">Contacta con "
+"nosotros</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.dynamic_filter_template_product_product_products_item
@@ -862,6 +882,8 @@ msgid ""
 "<span class=\"oi oi-fw o_not-animable\" data-icon=\"swap_horiz\"/>\n"
 "            <span class=\"o_label small ms-2\">Compare</span>"
 msgstr ""
+"<span class=\"oi oi-fw o_not-animable\" data-icon=\"swap_horiz\"/>\n"
+"            <span class=\"o_label small ms-2\">Comparar</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.navigation_buttons
@@ -1010,8 +1032,8 @@ msgstr "<span placeholder=\"All products\">Todos los productos</span>"
 #: model_terms:web_tour.tour,rainbow_man_message:website_sale.test_01_admin_shop_tour
 msgid "<span><b>Good job!</b> You went through all steps of this tour.</span>"
 msgstr ""
-"<span><b>¡Buen trabajo!</b> Pasó por todos los pasos de este recorrido.</"
-"span>"
+"<span><b>¡Buen trabajo!</b> Has completado todos los pasos de este recorrido."
+"</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.documents
@@ -9031,12 +9053,6 @@ msgid "in your cart)"
 msgstr "en tu cesta)"
 
 #. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/crm_team.py:0
-msgid "is_abandoned_cart"
-msgstr "is_abandoned_cart"
-
-#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.checkout_layout
 msgid ""
 "items - Scroll for more\n"
@@ -9057,12 +9073,6 @@ msgstr ""
 "artículos - Desplázate para ver más\n"
 "                        <i class=\"oi ms-1\" data-icon=\"south\" aria-"
 "hidden=\"true\"/>"
-
-#. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/res_config_settings.py:0
-msgid "model"
-msgstr "modelo"
 
 #. module: website_sale
 #. odoo-javascript
@@ -9151,12 +9161,6 @@ msgid "slide"
 msgstr "diapositiva"
 
 #. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/withdrawal_request.py:0
-msgid "string"
-msgstr ""
-
-#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.accept_terms_and_conditions
 msgid "terms &amp; conditions"
 msgstr "términos y condiciones"
@@ -9180,6 +9184,12 @@ msgstr "tucorreo@gmail.com"
 #: model:mail.template,subject:website_sale.email_template_back_in_stock
 msgid "{{ object.name or 'Product' }} is back in stock"
 msgstr "{{ object.name or 'Product' }} vuelve a estar disponible"
+
+#~ msgid "is_abandoned_cart"
+#~ msgstr "is_abandoned_cart"
+
+#~ msgid "model"
+#~ msgstr "modelo"
 
 #~ msgid "Page"
 #~ msgstr "Página"

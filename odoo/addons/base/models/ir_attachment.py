@@ -44,7 +44,7 @@ SECURITY_FIELDS = ('res_model', 'res_id', 'create_uid', 'public', 'res_field')
 MAX_COMODELS_FOR_DOMAIN = 5
 MAX_SEARCH_LIMIT = IN_MAX * 10
 CREATE_FROM_STREAM_FLAG = object()  # sentinel that cannot be given over RPC
-DIRECTORY_MODE = 0o751
+DIRECTORY_MODE = 0o775
 GC_FILE_SUFFIX = '.__gc'
 GC_GRACE_PERIOD = 1800  # 30 minutes
 GC_GRACE_PERIOD_MAX = 604800  # 1 week
@@ -399,7 +399,7 @@ class IrAttachment(models.Model):
 
         _logger.info("filestore gc %d checked, %d removed", checked, removed)
 
-    @api.depends('store_fname', 'db_datas', 'name')
+    @api.depends('store_fname', 'db_datas')
     def _compute_raw(self):
         for attach in self:
             if attach.store_fname:
@@ -959,6 +959,8 @@ class IrAttachment(models.Model):
         if 'mimetype' in vals or 'raw' in vals:
             vals = self._check_contents(vals)
         res = super().write(vals)
+        if 'name' in vals and 'raw' not in vals:
+            self.invalidate_recordset(['raw'])
         if 'url' in vals or 'type' in vals:
             self._check_serving_attachments()
         return res

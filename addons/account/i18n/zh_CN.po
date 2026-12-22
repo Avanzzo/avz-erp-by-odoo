@@ -28,9 +28,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-11-18 08:33+0000\n"
-"Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-17 03:33+0000\n"
+"Last-Translator: 张飞虎 <feihu.zhang@live.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
 "projects/odoo-20/account/zh_Hans/>\n"
 "Language: zh_CN\n"
@@ -316,6 +316,7 @@ msgid "'%(filename)s' (type=%(type)s)"
 msgstr "\"%(filename)s\"（类型为 %(type)s）"
 
 #. module: account
+#: model:ir.model.fields,field_description:account.field_account_financial_year_op__company_vat_disabled_available
 #: model:ir.model.fields,field_description:account.field_res_company__vat_disabled_available
 msgid "'Not Subject to VAT' Available"
 msgstr "可使用「无需缴纳增值税」"
@@ -1188,14 +1189,13 @@ msgid ""
 "                                <span class=\"o_stat_text\" "
 "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Journal Entry</span>"
-msgstr ""
-"<span class=\"o_stat_text\" invisible=\"move_type != 'out_refund'\">发票</"
+"invisible=\"move_type != 'entry'\">Journal Entry</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('out_invoice', 'out_receipt')\">Credit Note</"
 "span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'in_refund'\">供应商账单</span>\n"
-"                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">会计分录</span>"
+"invisible=\"move_type not in ('in_invoice', 'in_receipt')\">Refund</span>"
+msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_lock_exception_form
@@ -4531,7 +4531,7 @@ msgstr "由于检测到一张潜在的重复发票，因此禁用了该发票的
 msgid ""
 "Auto-posting enabled: %(auto_post_name)s. Next accounting date: %"
 "(move_date)s."
-msgstr ""
+msgstr "已启用自动过账：%(auto_post_name)s。下一个会计日期：%(move_date)s。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__autopost_bills
@@ -4704,7 +4704,7 @@ msgstr "返回订单"
 #. odoo-javascript
 #: code:addons/account/static/src/components/product_catalog/kanban_controller.js:0
 msgid "Back to Credit Note"
-msgstr ""
+msgstr "返回贷项通知单"
 
 #. module: account
 #. odoo-javascript
@@ -4716,7 +4716,7 @@ msgstr "返回发票"
 #. odoo-javascript
 #: code:addons/account/static/src/components/product_catalog/kanban_controller.js:0
 msgid "Back to Refund"
-msgstr ""
+msgstr "返回退款单"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
@@ -6961,7 +6961,7 @@ msgstr "贷方录入"
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Credit Note"
-msgstr "退款通知"
+msgstr "贷项通知单"
 
 #. module: account
 #. odoo-python
@@ -7228,7 +7228,7 @@ msgstr "客户银行账户"
 #: model:ir.model.fields.selection,name:account.selection__account_invoice_report__move_type__out_refund
 #: model:ir.model.fields.selection,name:account.selection__account_move__move_type__out_refund
 msgid "Customer Credit Note"
-msgstr "客户退款"
+msgstr "客户贷项通知单"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_analytic_line__category__invoice
@@ -7641,7 +7641,7 @@ msgstr "默认采购税"
 #: code:addons/account/models/account_tax.py:0
 #: code:addons/account/models/company.py:0
 msgid "Default Purchase Tax must be a tax with 'Purchases' type."
-msgstr ""
+msgstr "默认采购税必须是“采购”类型的税项。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__account_sale_tax_id
@@ -7654,7 +7654,7 @@ msgstr "默认销售税"
 #: code:addons/account/models/account_tax.py:0
 #: code:addons/account/models/company.py:0
 msgid "Default Sale Tax must be a tax with 'Sales' type."
-msgstr ""
+msgstr "默认销售税必须是“销售”类型的税项。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__company_price_include
@@ -8635,7 +8635,7 @@ msgstr "欧盟共同体内部远程销售"
 #. odoo-python
 #: code:addons/account/models/res_config_settings.py:0
 msgid "EU OSS tax mapping has been successfully activated and updated."
-msgstr ""
+msgstr "欧盟 OSS 税务映射已成功启用并更新。"
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -8768,7 +8768,7 @@ msgstr "电子邮件模板"
 msgid ""
 "Email addresses that should receive invoices copy/return reminders. Separate "
 "entries with ';'."
-msgstr ""
+msgstr "用于接收发票副本/退货提醒的电子邮件地址。多个地址请用“;”分隔。"
 
 #. module: account
 #. odoo-javascript
@@ -9376,22 +9376,22 @@ msgstr "财务日记账"
 #. module: account
 #: model:account.account.tag,name:account.account_tag_fin_borrowings_lt
 msgid "Financing - Borrowings Long Term"
-msgstr ""
+msgstr "融资 - 长期借款"
 
 #. module: account
 #: model:account.account.tag,name:account.account_tag_fin_borrowings_st
 msgid "Financing - Borrowings Short Term"
-msgstr ""
+msgstr "融资 - 短期借款"
 
 #. module: account
 #: model:account.account.tag,name:account.account_tag_fin_dividends
 msgid "Financing - Dividends"
-msgstr ""
+msgstr "融资 - 股息"
 
 #. module: account
 #: model:account.account.tag,name:account.account_tag_fin_lease
 msgid "Financing - Lease"
-msgstr ""
+msgstr "融资 - 租赁"
 
 #. module: account
 #: model:account.account.tag,name:account.account_tag_fin_recov_adv
@@ -9401,7 +9401,7 @@ msgstr "融资 - 可收回预付款"
 #. module: account
 #: model:account.account.tag,name:account.account_tag_fin_share_issuance
 msgid "Financing - Share Issuance"
-msgstr ""
+msgstr "融资 - 股票发行"
 
 #. module: account
 #: model:account.account.tag,name:account.account_tag_financing
@@ -9898,6 +9898,7 @@ msgstr "办公家具设备"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "未来活动"
 
@@ -10813,7 +10814,7 @@ msgstr "不可更改性无间隙序列 #"
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_payment_method__payment_type__inbound
 msgid "Inbound"
-msgstr "入"
+msgstr "收款"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal__inbound_payment_method_line_ids
@@ -11221,7 +11222,7 @@ msgstr "投资活动和特别活动"
 #. module: account
 #: model:account.account.tag,name:account.account_tag_inv_cash_advances
 msgid "Investment - Cash Advances"
-msgstr ""
+msgstr "投资 - 现金预付款"
 
 #. module: account
 #: model:account.account.tag,name:account.account_tag_inv_fin_instr_purchase
@@ -11251,17 +11252,17 @@ msgstr "投资 - 已收利息"
 #. module: account
 #: model:account.account.tag,name:account.account_tag_inv_ppe_purchase
 msgid "Investment - PPE Purchase"
-msgstr ""
+msgstr "投资 - 不动产、厂房和设备采购"
 
 #. module: account
 #: model:account.account.tag,name:account.account_tag_inv_ppe_sale
 msgid "Investment - PPE Sale"
-msgstr ""
+msgstr "投资 - 不动产、厂房和设备销售"
 
 #. module: account
 #: model:account.account.tag,name:account.account_tag_inv_rou_sale
 msgid "Investment - Right of Use Sale"
-msgstr ""
+msgstr "投资 - 使用权资产销售"
 
 #. module: account
 #. odoo-javascript
@@ -11480,7 +11481,7 @@ msgstr "发票和退款单分配需具有至少一个税项再分配行。"
 #. odoo-python
 #: code:addons/account/models/account_move_send.py:0
 msgid "Invoice generated but not sent."
-msgstr ""
+msgstr "发票已生成但未发送。"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -12381,6 +12382,7 @@ msgstr "延迟"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "最近活动"
 
@@ -13278,6 +13280,7 @@ msgstr "乘数取决于单据类型，将价格转换为余额"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "我的活动"
 
@@ -13656,6 +13659,11 @@ msgstr "非贸易应付账款"
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Non Trade Receivable"
 msgstr "非贸易应收账款"
+
+#. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_account_search
+msgid "Non-Trade Accounts"
+msgstr ""
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__asset_non_current
@@ -14197,12 +14205,12 @@ msgstr "期初余额"
 #. module: account
 #: model:account.account.tag,name:account.account_tag_op_income_tax_paid_received
 msgid "Operating - Income Tax Paid Received"
-msgstr ""
+msgstr "经营 - 已付/已收所得税"
 
 #. module: account
 #: model:account.account.tag,name:account.account_tag_op_interest_paid
 msgid "Operating - Interest Paid"
-msgstr ""
+msgstr "经营 - 已付利息"
 
 #. module: account
 #: model:account.account.tag,name:account.account_tag_operating
@@ -14271,7 +14279,7 @@ msgstr "原始锁定日期"
 #: model:ir.model.fields,field_description:account.field_account_move_line__statement_line_id
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_form
 msgid "Originator Bank Transaction"
-msgstr ""
+msgstr "原始银行交易"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__group_tax_id
@@ -14361,7 +14369,7 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_payment_method__payment_type__outbound
 msgid "Outbound"
-msgstr "外向"
+msgstr "付款"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal__outbound_payment_method_line_ids
@@ -14531,7 +14539,7 @@ msgstr "配置模板"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Paid"
-msgstr "已支"
+msgstr "已支付"
 
 #. module: account
 #. odoo-python
@@ -14608,7 +14616,7 @@ msgstr "部分对账"
 #: model:ir.model.fields.selection,name:account.selection__account_move__payment_state__partial
 #: model:ir.model.fields.selection,name:account.selection__account_move__status_in_payment__partial
 msgid "Partially Paid"
-msgstr "部分已付"
+msgstr "部分支付"
 
 #. module: account
 #. odoo-python
@@ -16005,7 +16013,7 @@ msgstr "已对账"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__reconciled_statement_line_ids
 msgid "Reconciled Bank Transactions"
-msgstr ""
+msgstr "已对账的银行交易"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__reconciled_bill_ids
@@ -16530,6 +16538,11 @@ msgid "Reversal of: %s"
 msgstr "撤销：%s"
 
 #. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_move_form
+msgid "Reversals"
+msgstr ""
+
+#. module: account
 #: model:ir.actions.act_window,name:account.action_view_account_move_reversal
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_reversal
 msgid "Reverse"
@@ -16879,7 +16892,7 @@ msgstr "经核对科目编号"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__sanitized_account_number
 msgid "Sanitized Bank Account Number"
-msgstr ""
+msgstr "脱敏后的银行账号"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
@@ -19072,7 +19085,7 @@ msgstr "用于银行对账的银行对账单"
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__statement_line_id
 msgid "The bank transaction that created this entry"
-msgstr ""
+msgstr "创建此分录的银行交易"
 
 #. module: account
 #. odoo-python
@@ -19322,7 +19335,7 @@ msgstr "该条目使用了来自另一家公司的账户（%(accounts_codes_name
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "The entry is using taxes (%(tax_names)s) from a different company."
-msgstr ""
+msgstr "该分录使用了其他公司的税项（%(tax_names)s）。"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_product_category__property_account_expense_categ_id
@@ -19444,6 +19457,8 @@ msgid ""
 "To be consistent, the journal entry must always have exactly one journal "
 "item involving the bank/cash account."
 msgstr ""
+"会计分录 %s 在其关联银行交易方面处于无效状态。\n"
+"为保持一致，会计分录必须始终恰好有一个涉及银行/现金科目的日记账项目。"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_company__account_opening_move_id
@@ -19626,7 +19641,7 @@ msgstr "该对账模型仅在选定日记账中可用。"
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "The recurrence will end on %(date)s (included)."
-msgstr ""
+msgstr "该重复将于 %(date)s 结束（含当日）。"
 
 #. module: account
 #. odoo-python
@@ -19692,11 +19707,6 @@ msgstr "计划任务“自动发送发票”已被归档。您将无法批量发
 #: code:addons/account/models/account_report.py:0
 msgid "The sections defined on a report cannot have sections themselves."
 msgstr "报表上定义的分节，不可再包含分节。"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr "已选择的"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
@@ -20276,7 +20286,7 @@ msgstr "此分录已配置在以下日期自动过账：%(date)s"
 msgid ""
 "This move is configured to be posted automatically at the accounting date: %"
 "(date)s."
-msgstr ""
+msgstr "此分录已设置为在会计日期 %(date)s 自动过账。"
 
 #. module: account
 #. odoo-python
@@ -20468,6 +20478,7 @@ msgstr "今天"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "今日活动"
 
@@ -20896,7 +20907,7 @@ msgstr "由发起方分配的唯一交易标识"
 #: model:ir.model.fields,field_description:account.field_account_move_line__product_uom_id
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 msgid "Unit"
-msgstr "单元"
+msgstr "单位"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__price_unit
@@ -20932,7 +20943,7 @@ msgstr "取消合并账户"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "Unpaid"
-msgstr "未付"
+msgstr "未支付"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
@@ -21467,7 +21478,7 @@ msgstr "供应商账单折扣科目启用"
 #: model:ir.model.fields.selection,name:account.selection__account_move__move_type__in_refund
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 msgid "Vendor Credit Note"
-msgstr "供应商退款"
+msgstr "供应商贷项通知单"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -22609,13 +22620,6 @@ msgid "[Partner id]"
 msgstr "[业务伙伴ID]"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-#, fuzzy
-msgid "account.move.line"
-msgstr "account.move.line"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the bill"
 msgstr "启用账单币别"
@@ -22645,11 +22649,6 @@ msgstr "以下项目的金额："
 #: code:addons/account/static/src/components/invoice_guide/invoice_guide.xml:0
 msgid "and"
 msgstr "以及"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
-msgstr "且将不会自动过账。"
 
 #. module: account
 #. odoo-javascript
@@ -22845,19 +22844,6 @@ msgid "here"
 msgstr "此处"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr "id"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "在"
@@ -22868,12 +22854,6 @@ msgid ""
 "in its entirety and does not include any costs relating to the legislation "
 "of the country in which the client is located."
 msgstr "整体，不包括与客户所在国家/地区法律相关的任何成本。"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr "in_invoice"
 
 #. module: account
 #. odoo-javascript
@@ -22909,12 +22889,6 @@ msgid "listed below for this vendor."
 msgstr "关于此供应商的信息列出如下。"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr "move_type"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid ""
 "must be notified of any claim by means of a letter sent by recorded delivery "
@@ -22947,12 +22921,6 @@ msgstr "或"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "之外"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr "out_invoice"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -23088,11 +23056,6 @@ msgstr "如果延迟付款，将授权暂停提供任何服务，无需事先通
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr "将被过账。其中一些可能是未来日期或需要哈希处理，"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "will be secured with hash."
 msgstr "将使用哈希校验码确保数据完整性。"
 
@@ -23163,6 +23126,46 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} {{ object.payment_receipt_title }}（参考号 "
 "{{ object.name or 'n/a' }}）"
+
+#~ msgid ""
+#~ "<span class=\"o_stat_text\" invisible=\"move_type != "
+#~ "'out_refund'\">Invoice</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'entry'\">Journal Entry</span>"
+#~ msgstr ""
+#~ "<span class=\"o_stat_text\" invisible=\"move_type != 'out_refund'\">发票</"
+#~ "span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'in_refund'\">供应商账单</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'entry'\">会计分录</span>"
+
+#~ msgid "The selected"
+#~ msgstr "已选择的"
+
+#, fuzzy
+#~ msgid "account.move.line"
+#~ msgstr "account.move.line"
+
+#~ msgid "and will not be posted automatically."
+#~ msgstr "且将不会自动过账。"
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "in_invoice"
+#~ msgstr "in_invoice"
+
+#~ msgid "move_type"
+#~ msgstr "move_type"
+
+#~ msgid "out_invoice"
+#~ msgstr "out_invoice"
+
+#~ msgid "will be posted. Some of them may be future-dated or require hashing,"
+#~ msgstr "将被过账。其中一些可能是未来日期或需要哈希处理，"
 
 #~ msgid "<span>Not Subject to VAT</span>"
 #~ msgstr "<span>无需缴纳增值税</span>"

@@ -9,8 +9,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-12-03 09:12+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
+"PO-Revision-Date: 2026-12-14 09:55+0000\n"
 "Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "account_peppol/da/>\n"
@@ -38,7 +38,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_peppol/wizard/account_move_send_wizard.py:0
 msgid " (Customer not on %(network_name)s)"
-msgstr ""
+msgstr " (Kunden er ikke på %(network_name)s)"
 
 #. module: account_peppol
 #. odoo-python
@@ -56,7 +56,7 @@ msgstr " (%(eas)s mangler)"
 #. odoo-python
 #: code:addons/account_peppol/wizard/account_move_send_wizard.py:0
 msgid " (Previously sent)"
-msgstr ""
+msgstr " (Tidligere sendt)"
 
 #. module: account_peppol
 #. odoo-python
@@ -101,7 +101,7 @@ msgstr ""
 #: code:addons/account_peppol/exceptions.py:0
 #: code:addons/account_peppol/tools/peppol_errors.py:0
 msgid "%s"
-msgstr ""
+msgstr "%s"
 
 #. module: account_peppol
 #. odoo-python
@@ -843,8 +843,8 @@ msgstr "Kontakt"
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
-msgid "Contact email and phone number are required."
-msgstr "Kontaktmail og telefonnummer er påkrævet."
+msgid "Contact email is required."
+msgstr "Kontakt-e-mail er påkrævet."
 
 #. module: account_peppol
 #. odoo-python
@@ -1789,9 +1789,10 @@ msgid "Peppol: webhook keep alive"
 msgstr "Peppol: webhook stadig aktiv"
 
 #. module: account_peppol
-#: model_terms:ir.ui.view,arch_db:account_peppol.peppol_registration_form
-msgid "Phone"
-msgstr "Telefon"
+#. odoo-python
+#: code:addons/account_peppol/models/res_config_settings.py:0
+msgid "Please ask your administrator to activate this module."
+msgstr "Bed din administrator om at aktivere dette modul."
 
 #. module: account_peppol
 #. odoo-python
@@ -2242,13 +2243,6 @@ msgstr ""
 
 #. module: account_peppol
 #. odoo-python
-#: code:addons/account_peppol/wizard/peppol_registration.py:0
-msgid "The database you are trying to connect to is not suitable for Peppol."
-msgstr ""
-"Den database, du vil oprette forbindelse til, er ikke kompatibel med Peppol."
-
-#. module: account_peppol
-#. odoo-python
 #: code:addons/account_peppol/exceptions.py:0
 msgid "The document could not be found"
 msgstr "Dokumentet kunne ikke findes"
@@ -2390,6 +2384,12 @@ msgstr ""
 #: code:addons/account_peppol/exceptions.py:0
 msgid "The message does not comply with the AS4 policy."
 msgstr "Meddelelsen er ikke i overensstemmelse med AS4-retningslinjerne."
+
+#. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/models/res_config_settings.py:0
+msgid "The module was not found. Please update the app list first."
+msgstr "Modulet blev ikke fundet. Opdatér først app-listen."
 
 #. module: account_peppol
 #. odoo-python
@@ -2738,6 +2738,28 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
 msgid ""
+"You are about to register with the main company. Use another %s to register "
+"with your company."
+msgstr ""
+"Du er ved at registrere med hovedvirksomheden. Brug en anden %s for at "
+"registrere med din virksomhed."
+
+#. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/wizard/peppol_registration.py:0
+msgid ""
+"You are about to register with your Slovak VAT (IČ DPH). Make sure you "
+"register with your Slovak DIČ (Tax identification number) first to be "
+"compliant with the new regulation."
+msgstr ""
+"Du er ved at registrere med dit slovakiske momsnummer (IČ DPH). Sørg for "
+"først at registrere med dit slovakiske DIČ (skatteidentifikationsnummer) for "
+"at overholde den nye lovgivning."
+
+#. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/wizard/peppol_registration.py:0
+msgid ""
 "You are about to register with your VAT number. Make sure you register with "
 "your Company Registry (BCE/KBO) first to be compliant with the new "
 "regulation."
@@ -2890,6 +2912,16 @@ msgstr ""
 "modtagelse af fakturaer. Vi registrerer dig kun som afsender hos Odoo."
 
 #. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/models/res_config_settings.py:0
+msgid ""
+"Your company is located in Slovakia. To send and receive invoices via "
+"Peppol, you first need to install the Slovak - E-Invoicing (Peppol) module."
+msgstr ""
+"Din virksomhed er beliggende i Slovakiet. For at sende og modtage fakturaer "
+"via Peppol skal du først installere modulet Slovak - E-Invoicing (Peppol)."
+
+#. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
 msgid ""
 "Your database is not linked to Peppol anymore. This might be due to a "
@@ -2977,12 +3009,6 @@ msgstr "kunne ikke sendes via"
 
 #. module: account_peppol
 #. odoo-python
-#: code:addons/account_peppol/models/account_move.py:0
-msgid "id"
-msgstr "id"
-
-#. module: account_peppol
-#. odoo-python
 #: code:addons/account_peppol/models/account_edi_proxy_user.py:0
 msgid "received"
 msgstr "modtaget"
@@ -3017,6 +3043,21 @@ msgstr "for at sende fakturaer, men denne"
 #: model_terms:ir.ui.view,arch_db:account_peppol.mail_notification_layout_with_responsible_signature_and_peppol
 msgid "uses"
 msgstr "bruger"
+
+#~ msgid ""
+#~ "The database you are trying to connect to is not suitable for Peppol."
+#~ msgstr ""
+#~ "Den database, du vil oprette forbindelse til, er ikke kompatibel med "
+#~ "Peppol."
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "Contact email and phone number are required."
+#~ msgstr "Kontaktmail og telefonnummer er påkrævet."
+
+#~ msgid "Phone"
+#~ msgstr "Telefon"
 
 #~ msgid ""
 #~ "The following %s document(s) were sent via Peppol / PDP and will be left "

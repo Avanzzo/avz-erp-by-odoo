@@ -16,8 +16,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-13 04:33+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-06 20:41+0000\n"
 "Last-Translator: \"Nurul Aini Akrima Sabila (nuaas)\" <nuaas@odoo.com>\n"
 "Language-Team: Indonesian <https://translate.odoo.com/projects/odoo-20/"
 "calendar/id/>\n"
@@ -26,7 +26,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: calendar
 #: model:ir.module.module,description:base.module_calendar
@@ -4383,6 +4383,12 @@ msgid "Sync with"
 msgstr "Sinkronkan dengan"
 
 #. module: calendar
+#. odoo-javascript
+#: code:addons/calendar/static/src/views/attendee_calendar/attendee_calendar_controller.xml:0
+msgid "Synchro is paused"
+msgstr "Sinkronisasi dipause"
+
+#. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.res_config_settings_view_form
 msgid "Synchronize your calendar with Google Calendar"
 msgstr "Sinkronisasi kalendar Anda dengan Google Calendar"
@@ -6870,9 +6876,6 @@ msgstr "{{object.name}}: Update acara"
 
 #~ msgid "Stop synchro"
 #~ msgstr "Hentikan sinkronisasi"
-
-#~ msgid "Synchro is paused"
-#~ msgstr "Sinkronisasi dipause"
 
 #~ msgid "Today's Meetings"
 #~ msgstr "Meeting Hari Ini"
