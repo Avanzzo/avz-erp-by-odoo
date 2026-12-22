@@ -15,18 +15,18 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-08-31 14:09+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-18 07:25+0000\n"
+"Last-Translator: Dragan Vukosavljevic <dragan.vukosavljevic@gmail.com>\n"
 "Language-Team: Serbian (Latin script) <https://translate.odoo.com/projects/"
-"odoo-s19-4/website_sale/sr_Latn/>\n"
+"odoo-20/website_sale/sr_Latn/>\n"
 "Language: sr@latin\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
@@ -8191,7 +8191,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/website_sale/models/payment_transaction.py:0
 msgid "Your order will be confirmed after payment is received."
-msgstr ""
+msgstr "Vaša porudžbina će biti potvrđena nakon prijema uplate."
 
 #. module: website_sale
 #. odoo-python
@@ -8361,12 +8361,6 @@ msgid "in your cart)"
 msgstr ""
 
 #. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/crm_team.py:0
-msgid "is_abandoned_cart"
-msgstr ""
-
-#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.checkout_layout
 msgid ""
 "items - Scroll for more\n"
@@ -8380,12 +8374,6 @@ msgid ""
 "items - Scroll for more\n"
 "                        <i class=\"oi ms-1\" data-icon=\"south\" aria-"
 "hidden=\"true\"/>"
-msgstr ""
-
-#. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/res_config_settings.py:0
-msgid "model"
 msgstr ""
 
 #. module: website_sale
@@ -8449,12 +8437,6 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_dynamic_snippet_products_preview_data
 msgid "slide"
-msgstr ""
-
-#. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/withdrawal_request.py:0
-msgid "string"
 msgstr ""
 
 #. module: website_sale

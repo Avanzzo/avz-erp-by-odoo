@@ -42,9 +42,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-12-02 11:00+0000\n"
-"Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-07 00:43+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-20/"
 "point_of_sale/pl/>\n"
 "Language: pl\n"
@@ -1300,11 +1300,8 @@ msgstr ""
 msgid ""
 "An error occurred while closing the session. But don't worry, unsynced "
 "orders will be available in the next session.\n"
-"The page will now, be reloaded."
+"Reload this page to continue."
 msgstr ""
-"Wystąpił błąd podczas zamykania sesji. Nie martw się jednak, "
-"niezsynchronizowane zamówienia będą dostępne w następnej sesji.\n"
-"Strona zostanie teraz ponownie załadowana."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10698,9 +10695,9 @@ msgstr "Sesja była otwarta przez wyjątkowo długi czas. Rozważ jej zamknięci
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
-msgid "The session is being closed by another user. The page will be reloaded."
+msgid ""
+"The session is being closed by another user. Reload this page to continue."
 msgstr ""
-"Sesja jest zamykana przez innego użytkownika. Ta strona zostanie odświeżona."
 
 #. module: point_of_sale
 #. odoo-python
@@ -11023,6 +11020,7 @@ msgstr "Ta operacja zniszczy wszystkie ${"
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_configurator_popup/product_configurator_popup.xml:0
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "This option or combination of options is not available"
 msgstr "Ta opcja lub kombinacja opcji nie jest dostępna"
 
@@ -11715,6 +11713,12 @@ msgid "Value"
 msgstr "Wartość"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
+msgid "Variant does not exist"
+msgstr ""
+
+#. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_green_hood_product_template
 msgid ""
 "Versatile cotton hoodie with an adjustable drawstring hood and front zipper "
@@ -12353,18 +12357,6 @@ msgid "by Email"
 msgstr "e-mailem"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_payment_method.py:0
-msgid "cash_machine"
-msgstr "cash_machine"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_preset.py:0
-msgid "default_preset_id"
-msgstr "default_preset_id"
-
-#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/orderline/orderline.xml:0
 msgid "discount off on"
@@ -12471,12 +12463,6 @@ msgid "email placeholder"
 msgstr "znak zastępczy e-mail"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_payment_method.py:0
-msgid "external_qr"
-msgstr "external_qr"
-
-#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.xml:0
 msgid "failed. Please try again"
@@ -12520,13 +12506,6 @@ msgstr "http://[printer_ip]/cgi-bin/epos/service.cgi?devid=local_printer"
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "iOS devices (iPad, iPhones) are not compatible yet."
 msgstr "Urządzenia iOS (iPad, iPhone) nie są jeszcze kompatybilne."
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_order.py:0
-#: code:addons/point_of_sale/models/pos_session.py:0
-msgid "id"
-msgstr "id"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -12638,12 +12617,6 @@ msgid "point_of_sale.use_lna"
 msgstr "point_of_sale.use_lna"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_preset.py:0
-msgid "preset_id"
-msgstr "preset_id"
-
-#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_request_with_code
 msgid "qx9h1"
 msgstr "qx9h1"
@@ -12653,12 +12626,6 @@ msgstr "qx9h1"
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "return"
 msgstr "powrót"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_payment_method.py:0
-msgid "terminal"
-msgstr "terminal"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -12690,6 +12657,39 @@ msgstr "o wartości"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_sale_details_receipt_product_line
 msgid "x"
 msgstr "x"
+
+#~ msgid ""
+#~ "An error occurred while closing the session. But don't worry, unsynced "
+#~ "orders will be available in the next session.\n"
+#~ "The page will now, be reloaded."
+#~ msgstr ""
+#~ "Wystąpił błąd podczas zamykania sesji. Nie martw się jednak, "
+#~ "niezsynchronizowane zamówienia będą dostępne w następnej sesji.\n"
+#~ "Strona zostanie teraz ponownie załadowana."
+
+#~ msgid ""
+#~ "The session is being closed by another user. The page will be reloaded."
+#~ msgstr ""
+#~ "Sesja jest zamykana przez innego użytkownika. Ta strona zostanie "
+#~ "odświeżona."
+
+#~ msgid "cash_machine"
+#~ msgstr "cash_machine"
+
+#~ msgid "default_preset_id"
+#~ msgstr "default_preset_id"
+
+#~ msgid "external_qr"
+#~ msgstr "external_qr"
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "preset_id"
+#~ msgstr "preset_id"
+
+#~ msgid "terminal"
+#~ msgstr "terminal"
 
 #~ msgid ""
 #~ "<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"

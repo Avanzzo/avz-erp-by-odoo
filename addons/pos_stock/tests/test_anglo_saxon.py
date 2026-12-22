@@ -236,6 +236,37 @@ class TestAngloSaxonFlow(TestAngloSaxonCommon):
         self.assertEqual(pos_order_pos0.account_move.journal_id, self.pos_config.journal_id)
         self.assertEqual(line.debit, 27, 'As it is a fifo product, the move\'s value should be 5*5 + 2*1')
 
+    def _close_session_with_ship_later_order(self, lines):
+        """ Sell `lines` in a ship-later uninvoiced order paid in cash and close the session. """
+        self.pos_config.open_ui()
+        session = self.pos_config.current_session_id
+        session.set_opening_control(0, None)
+        amount = sum(line['price_unit'] * line['qty'] for line in lines)
+        order = self.PosOrder.create({
+            'company_id': self.company.id,
+            'partner_id': self.partner.id,
+            'pricelist_id': self.company.partner_id.property_product_pricelist.id,
+            'session_id': session.id,
+            'to_invoice': False,
+            'shipping_date': '2023-01-01',
+            'lines': [Command.create({
+                **line,
+                'price_subtotal': line['price_unit'] * line['qty'],
+                'price_subtotal_incl': line['price_unit'] * line['qty'],
+            }) for line in lines],
+            'amount_total': amount,
+            'amount_tax': 0,
+            'amount_paid': 0,
+            'amount_return': 0,
+        })
+        payment_context = {"active_ids": [order.id], "active_id": order.id}
+        self.PosMakePayment.with_context(payment_context).create({
+            'amount': amount,
+            'payment_method_id': self.cash_payment_method.id,
+        }).with_context(payment_context).check()
+        session.close_session_from_ui({self.cash_payment_method.id: amount})
+        return session
+
     def test_cogs_ship_later_uninvoiced_and_backorder(self):
         """
         Check an uninvoiced ship-later delivery posts the cost of the delivered goods at closing.
@@ -253,42 +284,10 @@ class TestAngloSaxonFlow(TestAngloSaxonCommon):
         self.env['stock.quant']._update_available_quantity(product_no_cost, self.warehouse.lot_stock_id, 5)
         self.company.action_close_stock_valuation(auto_post=True)
 
-        self.pos_config.open_ui()
-        session = self.pos_config.current_session_id
-        session.set_opening_control(0, None)
-        order = self.PosOrder.create({
-            'company_id': self.company.id,
-            'partner_id': self.partner.id,
-            'pricelist_id': self.company.partner_id.property_product_pricelist.id,
-            'session_id': session.id,
-            'to_invoice': False,
-            'shipping_date': '2023-01-01',
-            'lines': [Command.create({
-                'name': "OL/0001",
-                'product_id': self.product.id,
-                'price_unit': 450,
-                'qty': 2.0,
-                'price_subtotal': 900,
-                'price_subtotal_incl': 900,
-            }), Command.create({
-                'name': "OL/0002",
-                'product_id': product_no_cost.id,
-                'price_unit': 100,
-                'qty': 1.0,
-                'price_subtotal': 100,
-                'price_subtotal_incl': 100,
-            })],
-            'amount_total': 1000,
-            'amount_tax': 0,
-            'amount_paid': 0,
-            'amount_return': 0,
-        })
-        payment_context = {"active_ids": [order.id], "active_id": order.id}
-        self.PosMakePayment.with_context(payment_context).create({
-            'amount': 1000.0,
-            'payment_method_id': self.cash_payment_method.id,
-        }).with_context(payment_context).check()
-        session.close_session_from_ui({self.cash_payment_method.id: 1000.0})
+        session = self._close_session_with_ship_later_order([
+            {'product_id': self.product.id, 'price_unit': 450, 'qty': 2.0},
+            {'product_id': product_no_cost.id, 'price_unit': 100, 'qty': 1.0},
+        ])
 
         valuation_account = self.category.property_stock_valuation_account_id
         variation_account = self.company.expense_account_id
@@ -337,6 +336,27 @@ class TestAngloSaxonFlow(TestAngloSaxonCommon):
         with self.assertRaisesRegex(UserError, "Everything is correctly closed"):
             self.company.action_close_stock_valuation(auto_post=True)
 
+    def test_cogs_ship_later_closing_entry_by_product(self):
+        self.env['stock.quant']._update_available_quantity(self.product, self.warehouse.lot_stock_id, 5)
+        self.company.action_close_stock_valuation(auto_post=True)
+        self.pos_config.use_closing_entry_by_product = True
+        session = self._close_session_with_ship_later_order([
+            {'product_id': self.product.id, 'price_unit': 450, 'qty': 1.0},
+        ])
+
+        # the goods are not delivered yet: the closing entry posts no cost
+        valuation_account = self.category.property_stock_valuation_account_id
+        self.assertFalse(session.move_ids.line_ids.filtered(lambda line: line.account_id == valuation_account))
+
+        # the cost is posted once, by the stock valuation closing after the delivery
+        session.picking_ids.button_validate()
+        closing_move = self.env['account.move'].browse(
+            self.company.action_close_stock_valuation(auto_post=True)['res_id'])
+        self.assertRecordValues(closing_move.line_ids.sorted(lambda line: line.debit), [
+            {'account_id': valuation_account.id, 'debit': 0, 'credit': 100},
+            {'account_id': self.company.expense_account_id.id, 'debit': 100, 'credit': 0},
+        ])
+
     def test_no_duplicate_picking_on_repeated_invoice_action(self):
         """Calling action_pos_order_invoice multiple times (e.g. a backend user
         clicking 'Customer Invoice' on an already-invoiced order) must not
@@ -380,6 +400,42 @@ class TestAngloSaxonFlow(TestAngloSaxonCommon):
         # Second call: simulates a backend user clicking 'Customer Invoice' again
         order.action_pos_order_invoice()
         self.assertEqual(len(order.picking_ids), 1, "Repeated call must not create a duplicate picking")
+
+    def test_invoice_wizard_picking_update_stock_at_closing(self):
+        """Invoicing an order with the invoice wizard while the session is open must
+        create its picking, without costing it again in the closing entry."""
+        self.company.point_of_sale_update_stock_quantities = 'closing'
+
+        self.pos_config.open_ui()
+        session = self.pos_config.current_session_id
+        order = self.PosOrder.create({
+            'company_id': self.company.id,
+            'partner_id': self.partner.id,
+            'session_id': session.id,
+            'lines': [Command.create({
+                'product_id': self.product.id,
+                'price_unit': 450,
+                'qty': 1.0,
+                'price_subtotal': 450,
+                'price_subtotal_incl': 450,
+            })],
+            'amount_total': 450,
+            'amount_tax': 0,
+            'amount_paid': 0,
+            'amount_return': 0,
+        })
+        payment_context = {'active_ids': order.ids, 'active_id': order.id}
+        self.PosMakePayment.with_context(payment_context).create({
+            'amount': 450.0,
+            'payment_method_id': self.cash_payment_method.id,
+        }).with_context(payment_context).check()
+
+        self.env['pos.make.invoice'].with_context(active_ids=order.ids).create({}).action_create_invoices()
+        session.close_session_from_ui()
+
+        self.assertEqual(order.picking_ids.state, 'done')
+        expense_account = self.category.property_account_expense_categ_id
+        self.assertFalse(session.move_ids.line_ids.filtered(lambda l: l.account_id == expense_account))
 
     def test_action_pos_order_invoice_with_discount(self):
         """This test make sure that the line containing 'Discoun from' is correctly added to the invoice"""

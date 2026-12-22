@@ -14,9 +14,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 17:40+0000\n"
-"PO-Revision-Date: 2026-10-19 11:54+0000\n"
-"Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
+"PO-Revision-Date: 2026-12-07 03:15+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-20/"
 "sale_timesheet/de/>\n"
 "Language: de\n"
@@ -24,7 +24,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_timesheet
 #. odoo-python
@@ -1720,11 +1720,8 @@ msgstr "nicht abrechenbar"
 msgid "of the hours sold."
 msgstr "der verkauften Stunden."
 
-#. module: sale_timesheet
-#. odoo-python
-#: code:addons/sale_timesheet/models/account_move.py:0
-msgid "project_id"
-msgstr "project_id"
+#~ msgid "project_id"
+#~ msgstr "project_id"
 
 #~ msgid "Display Timesheet Portal Link"
 #~ msgstr "Link zum Zeiterfassungsportal anzeigen"

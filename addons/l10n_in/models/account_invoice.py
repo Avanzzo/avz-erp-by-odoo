@@ -18,6 +18,9 @@ EDI_CANCEL_REASON = {
     '3': "Order Cancelled",
     '4': "Others",
 }
+# GSTR sections of the supplies for which the recipient raises a self invoice under RCM,
+# and of the credit and debit notes on them
+SELF_INVOICE_GSTR_SECTIONS = ('purchase_b2c_rcm', 'purchase_cdnur_rcm', 'purchase_imp_services')
 _logger = logging.getLogger(__name__)
 
 
@@ -240,7 +243,7 @@ class AccountMove(models.Model):
                 }
 
             if move.l10n_in_is_self_invoice and any(
-                line.l10n_in_gstr_section != 'purchase_b2c_rcm'
+                line.l10n_in_gstr_section not in SELF_INVOICE_GSTR_SECTIONS
                 for line in move.invoice_line_ids
                 if line._origin
             ):
@@ -366,7 +369,7 @@ class AccountMove(models.Model):
 
         for subtotal in tax_totals.get('subtotals', []):
             for tax_group in subtotal.get('tax_groups', []):
-                tax_lines = lines_group_by_tax_group_id[tax_group['id']]
+                tax_lines = lines_group_by_tax_group_id.get(tax_group['id'], self.env['account.move.line'])
 
                 if any(tax.l10n_in_reverse_charge for tax in tax_lines.tax_line_id):
                     # Because it's Reverse Charge, there is a Debit (+100) and Credit (-100).
@@ -389,10 +392,15 @@ class AccountMove(models.Model):
         self.ensure_one()
         # Override the default starting sequence to keep self-invoice numbers
         # within the 16-character limit required for GSTR Summary submission.
-        # Format: SELF/25-26/0000
+        # Format: SELF/25-26/0000, RSELF/25-26/0000 for credit notes, DSELF/25-26/0000 for debit notes
         if self.l10n_in_is_self_invoice:
             year_part, _, _ = self._get_sequence_date_info()
-            return f"{self.journal_id.code}/{year_part}/0000"
+            starting_sequence = f"{self.journal_id.code}/{year_part}/0000"
+            if self.journal_id.refund_sequence and self.is_refund():
+                starting_sequence = "R" + starting_sequence
+            if self.journal_id.debit_sequence and self.debit_origin_id:
+                starting_sequence = "D" + starting_sequence
+            return starting_sequence
 
         return super()._get_starting_sequence()
 

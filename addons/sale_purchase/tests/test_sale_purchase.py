@@ -475,6 +475,7 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
         self.assertEqual(sale_order_2.order_line[0].qty_available_today, 0.0)  # 25 on_hand - 30 reserved, min 0
 
         sale_order_1.deliver_sold_quantity()
+        sale_order_1._create_invoices().action_post()
         self.env.invalidate_all()
         self.assertEqual(self.product.qty_available, 15.0)  # 25 on_hand - 10 sold
         self.assertEqual(self.product.outgoing_qty, 20.0)  # 30 outgoing - 10 sold
@@ -482,6 +483,9 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
         self.assertEqual(sale_order_2.order_line[0].virtual_available_at_date, 45.0)
 
         po.action_receive()
+        po.action_create_invoice()
+        po.invoice_ids.invoice_date = fields.Date.today()
+        po.invoice_ids.action_post()
         self.env.invalidate_all()
         self.assertEqual(self.product.qty_available, 65.0)  # 15 on_hand + 50 received
         self.assertEqual(self.product.incoming_qty, 0)
@@ -489,6 +493,7 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
         self.assertEqual(sale_order_2.order_line[0].virtual_available_at_date, 45.0)
 
         sale_order_2.deliver_sold_quantity()
+        sale_order_2._create_invoices().action_post()
         self.env.invalidate_all()
         self.assertEqual(self.product.qty_available, 45.0)  # 65 on_hand - 20 sold
         self.assertEqual(self.product.outgoing_qty, 0.0)
@@ -525,3 +530,28 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
         so.order_line.product_uom_qty = 2
         po_2 = so._get_purchase_orders() - po_1
         self.assertEqual(po_2.order_line.product_qty, 12, "The quantity on the SO line should be converted to the purchase UoM.")
+
+    def test_purchase_service_qty_second_increase_on_draft_po(self):
+        """ Increasing the SO line qty twice after the first PO is confirmed
+        should only add the increase to the draft PO line, not the full SO qty.
+        """
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({
+                'product_id': self.service_purchase_1.id,
+                'product_uom_qty': 5,
+            })],
+        })
+        so.action_confirm()
+        po_1 = so._get_purchase_orders()
+        self.assertEqual(po_1.order_line.product_qty, 5)
+        po_1.button_confirm()
+
+        so.order_line.product_uom_qty = 8
+        po_2 = so._get_purchase_orders() - po_1
+        self.assertEqual(po_2.order_line.product_qty, 3)
+
+        so.order_line.product_uom_qty = 10
+        self.assertEqual(so._get_purchase_orders(), po_1 | po_2, "No new PO should be created while the last one is still a draft")
+        self.assertEqual(po_2.order_line.product_qty, 5, "Only the increase should be added on the draft PO line")
+        self.assertEqual(sum(so.order_line.purchase_line_ids.mapped('product_qty')), 10, "The purchased qty should match the sold qty")

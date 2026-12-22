@@ -14,9 +14,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-25 17:38+0000\n"
-"PO-Revision-Date: 2026-10-16 13:47+0000\n"
-"Last-Translator: \"Malaz Siddig Elsayed Abuidris (msea)\" <msea@odoo.com>\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
+"PO-Revision-Date: 2026-12-07 00:36+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-20/"
 "mrp_subcontracting/ar/>\n"
 "Language: ar\n"
@@ -25,7 +25,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mrp_subcontracting
 #. odoo-python
@@ -639,11 +639,8 @@ msgstr "لا يمكنك الكتابة في الحقول %s في mrp.production.
 msgid "e.g. PO0032"
 msgstr "مثال: PO0032"
 
-#. module: mrp_subcontracting
-#. odoo-python
-#: code:addons/mrp_subcontracting/controllers/portal.py:0
-msgid "state"
-msgstr "الحالة"
+#~ msgid "state"
+#~ msgstr "الحالة"
 
 #~ msgid "Check Availability"
 #~ msgstr "التحقق من التوافر"

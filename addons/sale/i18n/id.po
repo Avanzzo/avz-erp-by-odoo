@@ -17,9 +17,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:38+0000\n"
-"PO-Revision-Date: 2026-11-17 03:33+0000\n"
-"Last-Translator: \"Nurul Aini Akrima Sabila (nuaas)\" <nuaas@odoo.com>\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
+"PO-Revision-Date: 2026-12-06 22:50+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Indonesian <https://translate.odoo.com/projects/odoo-20/sale/"
 "id/>\n"
 "Language: id\n"
@@ -2114,11 +2114,9 @@ msgstr "Tagihan untuk pekerjaan yang Anda selesaikan"
 msgid ""
 "Blue: Not Delivered/Started\n"
 "            Orange: Partially Delivered\n"
-"            Green: Fully Delivered"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
 msgstr ""
-"Biru: Tidak Dikirim/Dimulai\n"
-"            Oranye: Dikirim Sebagian\n"
-"            Hijau: Dikirim Sepenuhnya"
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_quotations
@@ -2200,6 +2198,7 @@ msgid "Cancel quotations"
 msgstr "Batalkan penawaran"
 
 #. module: sale
+#: model:ir.model.fields.selection,name:sale.selection__sale_order__delivery_status__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_order__state__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_report__state__cancel
 msgid "Cancelled"
@@ -6935,6 +6934,15 @@ msgstr ""
 "{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and "
 "'Quotation' or 'Order' }} {{ object.name or 'n/a' }} "
 "{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
+
+#~ msgid ""
+#~ "Blue: Not Delivered/Started\n"
+#~ "            Orange: Partially Delivered\n"
+#~ "            Green: Fully Delivered"
+#~ msgstr ""
+#~ "Biru: Tidak Dikirim/Dimulai\n"
+#~ "            Oranye: Dikirim Sebagian\n"
+#~ "            Hijau: Dikirim Sepenuhnya"
 
 #~ msgid ""
 #~ "%(order)s - %(order_line)s: Goods Delivered not Invoiced (perpetual "

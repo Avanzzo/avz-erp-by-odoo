@@ -39,9 +39,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-12-02 10:33+0000\n"
-"Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-07 00:08+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-20/hr/pl/>\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
@@ -6745,33 +6745,9 @@ msgid "addresses linked to registered employees"
 msgstr "adresy powiązane z zarejestrowanymi pracownikami"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "bachelor"
-msgstr "licencjat"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "cohabitant"
-msgstr "zarejestrowany związek partnerski"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
 msgid "department"
 msgstr "dział"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "divorced"
-msgstr "rozwodnik/rozwódka"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "doctor"
-msgstr "lekarz"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -6854,18 +6830,6 @@ msgid "km"
 msgstr "km"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "married"
-msgstr "zamężna/żonaty"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "master"
-msgstr "magister"
-
-#. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__distance_home_work_unit__miles
 msgid "mi"
 msgstr "mi"
@@ -6883,21 +6847,9 @@ msgid "or"
 msgstr "lub"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "other"
-msgstr "inne"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_hierarchy_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_hierarchy_view
 msgid "people"
-msgstr ""
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/resource_calendar.py:0
-msgid "resource_calendar_id"
 msgstr ""
 
 #. module: hr
@@ -6913,18 +6865,6 @@ msgid "to see those employees."
 msgstr ""
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/resource_calendar.py:0
-msgid "version_ids"
-msgstr ""
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "widower"
-msgstr "wdowa/wdowiec"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "work"
@@ -6934,6 +6874,30 @@ msgstr "praca"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__work_permit_name
 msgid "work_permit_name"
 msgstr "work_permit_name"
+
+#~ msgid "bachelor"
+#~ msgstr "licencjat"
+
+#~ msgid "cohabitant"
+#~ msgstr "zarejestrowany związek partnerski"
+
+#~ msgid "divorced"
+#~ msgstr "rozwodnik/rozwódka"
+
+#~ msgid "doctor"
+#~ msgstr "lekarz"
+
+#~ msgid "married"
+#~ msgstr "zamężna/żonaty"
+
+#~ msgid "master"
+#~ msgstr "magister"
+
+#~ msgid "other"
+#~ msgstr "inne"
+
+#~ msgid "widower"
+#~ msgstr "wdowa/wdowiec"
 
 #~ msgid ""
 #~ "The Badge ID must be alphanumeric without any accents and no longer than "

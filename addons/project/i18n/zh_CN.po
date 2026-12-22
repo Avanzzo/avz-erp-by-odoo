@@ -20,9 +20,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-11-24 08:33+0000\n"
-"Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-17 03:33+0000\n"
+"Last-Translator: 张飞虎 <feihu.zhang@live.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
 "projects/odoo-20/project/zh_Hans/>\n"
 "Language: zh_CN\n"
@@ -510,6 +510,22 @@ msgid ""
 "</div>\n"
 "        "
 msgstr ""
+"<div>\n"
+"    亲爱的<t t-out=\"object.partner_id.name or 'customer'\">Brandon Freeman</"
+"t>，<br><br>\n"
+"    感谢您联系我们。我们很高兴您对我们的产品/服务感兴趣。<br>\n"
+"    我们的团队目前正在审核您的咨询，并将尽快回复您的邮件。<br>\n"
+"    在此期间，如果您还有其他问题或疑虑，请随时告知我们，我们将竭诚为您提供帮"
+"助。<br><br>\n"
+"    感谢您的耐心等待。<br>\n"
+"    此致，\n"
+"    <t t-if=\"user.signature\">\n"
+"        <br>\n"
+"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
+"out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"    </t>\n"
+"</div>\n"
+"        "
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
@@ -3020,7 +3036,7 @@ msgstr "稍后"
 #. odoo-javascript
 #: code:addons/project/static/src/js/tours/project.js:0
 msgid "Let's add another <b>stage</b> to your project."
-msgstr ""
+msgstr "让我们为您的项目再添加一个<b>阶段</b>。"
 
 #. module: project
 #. odoo-javascript
@@ -3064,7 +3080,7 @@ msgstr "让我们回到<b>看板视图</b>，对您的下一个任务有一个�
 #. odoo-javascript
 #: code:addons/project/static/src/js/tours/project.js:0
 msgid "Let's go back to the <b>kanban view</b> to see your task."
-msgstr ""
+msgstr "让我们回到<b>看板视图</b>查看您的任务。"
 
 #. module: project
 #. odoo-javascript
@@ -3248,7 +3264,7 @@ msgstr "里程碑"
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_project__milestone_progress
 msgid "Milestones Reached"
-msgstr ""
+msgstr "已达成的里程碑"
 
 #. module: project
 #. odoo-javascript
@@ -3427,7 +3443,7 @@ msgstr "下一活动类型"
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_project__next_milestone_id
 msgid "Next Milestone"
-msgstr ""
+msgstr "下一个里程碑"
 
 #. module: project
 #: model:res.groups.privilege,placeholder:project.res_groups_privilege_project
@@ -4597,7 +4613,7 @@ msgstr "重复"
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_task__repeat_unit
 msgid "Repeat Unit"
-msgstr "重复单元"
+msgstr "重复单位"
 
 #. module: project
 #: model:ir.ui.menu,name:project.menu_project_report
@@ -6598,12 +6614,6 @@ msgid "icon."
 msgstr "图标。"
 
 #. module: project
-#. odoo-python
-#: code:addons/project/controllers/portal.py:0
-msgid "project_id"
-msgstr "project_id"
-
-#. module: project
 #: model_terms:ir.ui.view,arch_db:project.milestone_deadline
 msgid "ready to be marked as reached"
 msgstr "准备标记为已达到"
@@ -6685,6 +6695,9 @@ msgstr "👤 未指派"
 #: code:addons/project/static/src/components/project_many2one_field/project_many2one_field.js:0
 msgid "🔒 Private"
 msgstr "🔒 私密"
+
+#~ msgid "project_id"
+#~ msgstr "project_id"
 
 #~ msgid ""
 #~ "<div>\n"

@@ -13,6 +13,14 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
     _test_user_groups = None  # FIXME list needed groups
 
     @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.ubl_namespaces = {
+            'cbc': "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
+            'cac': "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
+        }
+
+    @classmethod
     def subfolders(cls):
         subfolder_format, _subfolder_document, subfolder_country = super().subfolders()
         return subfolder_format, 'invoice', subfolder_country
@@ -1044,6 +1052,69 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
             test_file='test_invoice_customer_party_identifiers_partner_nl_vat_eas_oin_company_registry',
         )
 
+    def test_ubl_use_correct_vat(self):
+        """Test that UBL use the foreign VAT when available, else the company VAT."""
+        germany = self.env.ref("base.de")
+        tax_group = self.env['account.tax.group'].create({
+            'name': 'German Taxes',
+            'company_id': self.company.id,
+            'country_id': germany.id,
+        })
+        tax = self.env['account.tax'].create({
+            'name': 'DE VAT 19%',
+            'amount': 19,
+            'amount_type': 'percent',
+            'type_tax_use': 'sale',
+            'country_id': germany.id,
+            'tax_group_id': tax_group.id,
+        })
+
+        fiscal_position = self.env['account.fiscal.position'].create({
+            'name': 'German FP',
+            'vat_required': True,
+            'foreign_vat': 'DE123456788',
+            'country_id': germany.id,
+        })
+
+        invoice_with_fp = self.env['account.move'].create({
+            'partner_id': self.partner_be.id,
+            'move_type': 'out_invoice',
+            'fiscal_position_id': fiscal_position.id,
+            'invoice_date': fields.Date.from_string('2025-12-22'),
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_a.id,
+                'tax_ids': [Command.set(tax.ids)],
+            })],
+        })
+        local_invoice = self.env['account.move'].create({
+            'partner_id': self.partner_be.id,
+            'move_type': 'out_invoice',
+            'invoice_date': fields.Date.from_string('2025-12-22'),
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_a.id,
+            })],
+        })
+        invoice_with_fp.action_post()
+        local_invoice.action_post()
+
+        # Check XML for foreign VAT
+        self._generate_invoice_ubl_file(invoice_with_fp)
+        xml_tree = etree.fromstring(invoice_with_fp.ubl_cii_xml_id.raw.content)
+        node = xml_tree.xpath(
+            "//cac:AccountingSupplierParty//cac:PartyTaxScheme/cbc:CompanyID",
+            namespaces=self.ubl_namespaces,
+        )
+        self.assertEqual(node[0].text, fiscal_position.foreign_vat, "Foreign Fiscal Position VAT")
+
+        # Check XML for company VAT fallback
+        self._generate_invoice_ubl_file(local_invoice)
+        xml_tree = etree.fromstring(local_invoice.ubl_cii_xml_id.raw.content)
+        node = xml_tree.xpath(
+            "//cac:AccountingSupplierParty//cac:PartyTaxScheme/cbc:CompanyID",
+            namespaces=self.ubl_namespaces,
+        )
+        self.assertEqual(node[0].text, self.company.vat, "Company VAT fallback")
+
     def test_invoice_BR_E_08_line_extension_amount(self):
         """ [BR-E-08] In a VAT breakdown (BG-23) where the VAT category code (BT-118) is "Exempt from VAT"
             the VAT category taxable amount (BT-116) shall equal the sum of Invoice line net amounts (BT-131)
@@ -1075,6 +1146,7 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         """
         tax_12 = self.percent_tax(12.0)
         tax_21 = self.percent_tax(21.0)
+        tax_6 = self.percent_tax(6.0)
         product_1 = self._create_product(lst_price=100, name="product_1")
         product_2 = self._create_product(lst_price=50, name="product_2")
         product_3 = self._create_product(lst_price=200, name="product_3")
@@ -1084,19 +1156,52 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
             partner_id=self.partner_be,
             invoice_line_ids=[
                 # This section should be ignored, the product line should be exported instead.
-                self._prepare_invoice_line(name="Section 2", display_type='line_section', collapse_composition=False, price_unit=0.0),
-                self._prepare_invoice_line(product_id=product_4, tax_ids=[tax_21.id]),
+                self._prepare_invoice_line(name="Section 2", display_type='line_section', collapse_composition=False),
+                self._prepare_invoice_line(product_id=product_4, tax_ids=tax_21),
                 # This section should be exported twice : one for 12%, other for 21%.
-                self._prepare_invoice_line(name="Section 1", display_type='line_section', collapse_composition=True, price_unit=0.0),
-                self._prepare_invoice_line(product_id=product_1, tax_ids=[tax_12.id]),
-                self._prepare_invoice_line(product_id=product_2, tax_ids=[tax_12.id]),
-                self._prepare_invoice_line(product_id=product_3, tax_ids=[tax_21.id]),
+                self._prepare_invoice_line(name="Section 1", display_type='line_section', collapse_composition=True),
+                self._prepare_invoice_line(product_id=product_1, tax_ids=tax_12),
+                self._prepare_invoice_line(product_id=product_2, tax_ids=tax_12),
+                self._prepare_invoice_line(product_id=product_3, tax_ids=tax_21),
             ],
             post=True,
         )
 
         self._generate_invoice_ubl_file(invoice)
-        self._assert_invoice_ubl_file(invoice, 'test_invoice_export_sections_as_invoice_lines')
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_export_sections_as_invoice_lines_1')
+
+        invoice = self._create_invoice(
+            partner_id=self.partner_be,
+            invoice_line_ids=[
+                self._prepare_invoice_line(product_id=product_1, tax_ids=tax_21),
+                self._prepare_invoice_line(name="Section 1", display_type='line_section', collapse_composition=True),
+                self._prepare_invoice_line(name="Section 1 1", display_type='line_section', collapse_composition=False),
+                self._prepare_invoice_line(product_id=product_3, tax_ids=tax_21),  # will be swap with the one below
+                self._prepare_invoice_line(product_id=product_2, tax_ids=tax_12),  # will be swap with the one above
+                self._prepare_invoice_line(name="Section 2", display_type='line_section', collapse_prices=True, collapse_composition=False),
+                self._prepare_invoice_line(product_id=product_1, tax_ids=tax_21),
+                self._prepare_invoice_line(name="Section 2 1", display_type='line_section', collapse_composition=True),
+                self._prepare_invoice_line(product_id=product_1, tax_ids=tax_21),
+                self._prepare_invoice_line(name="Section 2 2", display_type='line_section', collapse_composition=True),
+                self._prepare_invoice_line(product_id=product_2, tax_ids=tax_6),
+            ],
+        )
+
+        # The order of the lines in the UI (sequence, id) is different than the one in _order (id).
+        # To ensure there is an explicit filtering somewhere, we inverse 2 lines here.
+        invoice_line_ids = []
+        for index, aml in enumerate(invoice.invoice_line_ids):
+            if index == 3:
+                index += 1
+            elif index == 4:
+                index -= 1
+            invoice_line_ids.append(Command.update(aml.id, {'sequence': index}))
+        invoice.invoice_line_ids = invoice_line_ids
+
+        invoice.action_post()
+
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_export_sections_as_invoice_lines_2')
 
     def test_invoice_customer_license_plate(self):
         """
@@ -1155,7 +1260,7 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
             self.env.company.tax_calculation_rounding_method = rounding_method
             invoice_line_ids = []
             for index, lines in enumerate(sections):
-                invoice_line_ids.append(self._prepare_invoice_line(name=f"Section {index}", display_type='line_section', collapse_composition=True, price_unit=0.0))
+                invoice_line_ids.append(self._prepare_invoice_line(name=f"Section {index}", display_type='line_section', collapse_composition=True))
                 invoice_line_ids += [self._prepare_invoice_line(product_id=self.product_a, price_unit=price_unit, tax_ids=tax) for price_unit, tax in lines]
             invoice = self._create_invoice(partner_id=self.partner_be, invoice_line_ids=invoice_line_ids, post=True)
 
@@ -1217,7 +1322,7 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         invoice = self._create_invoice(
             partner_id=self.partner_be,
             invoice_line_ids=[
-                self._prepare_invoice_line(name="Collapsed Mixed Section", display_type='line_section', collapse_composition=True, price_unit=0.0),
+                self._prepare_invoice_line(name="Collapsed Mixed Section", display_type='line_section', collapse_composition=True),
                 self._prepare_invoice_line(product_id=product_1, price_unit=100.0, tax_ids=[tax_21_included.id]),
                 self._prepare_invoice_line(product_id=product_2, price_unit=50.0, tax_ids=[tax_21_included.id]),
                 self._prepare_invoice_line(product_id=product_3, price_unit=80.0, tax_ids=[tax_21_excluded.id]),
@@ -1234,10 +1339,6 @@ class TestBeExport(TestUblExportBis3BE):
     @TestUblExportBis3BE.setup_chart_template('be_comp')
     def setUpClass(cls):
         super().setUpClass()
-        cls.ubl_namespaces = {
-            'cbc': "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
-            'cac': "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
-        }
 
     def test_invoice_cocontractant_tax_exemption_reason(self):
 

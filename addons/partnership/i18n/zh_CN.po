@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:24+0000\n"
-"PO-Revision-Date: 2026-10-11 13:33+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
+"PO-Revision-Date: 2026-12-09 04:33+0000\n"
 "Last-Translator: 张飞虎 <feihu.zhang@live.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
 "projects/odoo-20/partnership/zh_Hans/>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: partnership
 #: model:ir.module.module,description:base.module_partnership
@@ -40,17 +40,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:partnership.field_res_partner_grade__active
 msgid "Active"
 msgstr "启用"
-
-#. module: partnership
-#: model_terms:ir.actions.act_window,help:partnership.action_grade_partners
-msgid "Add this grade to a partner or member."
-msgstr "为合作伙伴或成员添加此等级。"
-
-#. module: partnership
-#: model_terms:ir.actions.act_window,help:partnership.action_pricelist_partners
-msgid ""
-"Add this pricelist to a grade in order to assign it to a partner or a member."
-msgstr "将此价格表添加到等级中，以便将其分配给合作伙伴或成员。"
 
 #. module: partnership
 #: model_terms:ir.ui.view,arch_db:partnership.res_partner_grade_view_search
@@ -205,12 +194,6 @@ msgid "Name used to refer to affiliates: partners, members, alumnis, etc..."
 msgstr "用于表示关联人士的名称：合作伙伴、会员、校友等"
 
 #. module: partnership
-#: model_terms:ir.actions.act_window,help:partnership.action_grade_partners
-#: model_terms:ir.actions.act_window,help:partnership.action_pricelist_partners
-msgid "No data yet!"
-msgstr "暂无资料！"
-
-#. module: partnership
 #: model:ir.model,name:partnership.model_res_partner_grade
 msgid "Partner Grade"
 msgstr "合作伙伴等级"
@@ -256,7 +239,7 @@ msgstr "合作伙伴计划标签"
 #: model:ir.model,name:partnership.model_product_pricelist
 #: model_terms:ir.ui.view,arch_db:partnership.view_res_partner_filter_assign
 msgid "Pricelist"
-msgstr "价目表"
+msgstr "价格表"
 
 #. module: partnership
 #: model:ir.model,name:partnership.model_product_template
@@ -306,3 +289,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:partnership.view_partner_grade_form
 msgid "e.g. Gold Partner"
 msgstr "例如：金牌合作伙伴"
+
+#~ msgid "Add this grade to a partner or member."
+#~ msgstr "为合作伙伴或成员添加此等级。"
+
+#~ msgid ""
+#~ "Add this pricelist to a grade in order to assign it to a partner or a "
+#~ "member."
+#~ msgstr "将此价格表添加到等级中，以便将其分配给合作伙伴或成员。"
+
+#~ msgid "No data yet!"
+#~ msgstr "暂无资料！"
