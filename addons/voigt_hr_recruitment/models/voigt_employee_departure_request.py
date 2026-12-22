@@ -3,6 +3,7 @@ from odoo.exceptions import UserError, ValidationError
 
 
 class VoigtEmployeeDepartureRequest(models.Model):
+    """Representa solicitação de desligamento e centraliza suas regras de negócio no Odoo."""
     _name = 'voigt.employee.departure.request'
     _description = 'Voigt Employee Departure Request (RQ 078)'
     _inherit = ['mail.thread', 'mail.activity.mixin']
@@ -64,6 +65,7 @@ class VoigtEmployeeDepartureRequest(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """Cria registros do processo, valida os dados iniciais e executa os vínculos necessários."""
         default_onboarding_id = self.default_get(['onboarding_id']).get('onboarding_id')
         onboarding_ids = {
             vals.get('onboarding_id', default_onboarding_id)
@@ -102,12 +104,14 @@ class VoigtEmployeeDepartureRequest(models.Model):
         return requests
 
     def write(self, vals):
+        """Atualiza registros e preserva as regras de negócio e os vínculos do processo."""
         protected = {'state', 'director_approver_id', 'director_approved_at', 'hr_approver_id', 'hr_approved_at', 'departure_record_id'}
         if protected.intersection(vals):
             raise UserError(self.env._('Use as ações da solicitação para registrar aprovações e desligamento.'))
         return super().write(vals)
 
     def action_open_form(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self.ensure_one()
         self._check_manager()
         self.check_access('read')
@@ -121,6 +125,7 @@ class VoigtEmployeeDepartureRequest(models.Model):
         }
 
     def action_submit(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self._check_manager()
         for request in self:
             if request.state != 'draft':
@@ -131,6 +136,7 @@ class VoigtEmployeeDepartureRequest(models.Model):
         return {'type': 'ir.actions.client', 'tag': 'soft_reload'}
 
     def action_approve_director(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self._check_manager()
         is_system_admin = self.env.user.has_group('base.group_system')
         for request in self:
@@ -145,6 +151,7 @@ class VoigtEmployeeDepartureRequest(models.Model):
         return {'type': 'ir.actions.client', 'tag': 'soft_reload'}
 
     def action_approve_hr(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self._check_manager()
         is_system_admin = self.env.user.has_group('base.group_system')
         for request in self:
@@ -161,6 +168,7 @@ class VoigtEmployeeDepartureRequest(models.Model):
         return {'type': 'ir.actions.client', 'tag': 'soft_reload'}
 
     def action_open_odoo_departure(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self.ensure_one()
         self._check_manager()
         if self.state != 'approved':
@@ -194,6 +202,7 @@ class VoigtEmployeeDepartureRequest(models.Model):
         return action
 
     def _action_archive_employee_without_contract(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         employee = self.employee_id
         employee.action_archive()
@@ -205,6 +214,7 @@ class VoigtEmployeeDepartureRequest(models.Model):
             self.onboarding_id.action_mark_ended_after_departure()
 
     def _check_manager(self):
+        """Valida uma regra de negócio antes de permitir a continuidade da operação."""
         if not (
             self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager')
             or self.env.user.has_group('base.group_system')
@@ -213,6 +223,7 @@ class VoigtEmployeeDepartureRequest(models.Model):
 
 
 class HrEmployeeDeparture(models.Model):
+    """Representa EmployeeDeparture e centraliza suas regras de negócio no Odoo."""
     _inherit = 'hr.employee.departure'
 
     voigt_request_id = fields.Many2one(
@@ -222,6 +233,7 @@ class HrEmployeeDeparture(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """Cria registros do processo, valida os dados iniciais e executa os vínculos necessários."""
         departures = super().create(vals_list)
         for departure in departures.filtered('voigt_request_id'):
             request = departure.voigt_request_id
@@ -233,6 +245,7 @@ class HrEmployeeDeparture(models.Model):
         return departures
 
     def action_register(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         result = super().action_register()
         requests = self.mapped('voigt_request_id').filtered(lambda request: request.state == 'planned')
         for request in requests:

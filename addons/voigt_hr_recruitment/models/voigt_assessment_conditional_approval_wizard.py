@@ -3,6 +3,7 @@ from odoo.exceptions import UserError
 
 
 class VoigtAssessmentConditionalApprovalWizard(models.TransientModel):
+    """Representa assistente de aprovação condicional da avaliação e centraliza suas regras de negócio no Odoo."""
     _name = 'voigt.assessment.conditional.approval.wizard'
     _description = 'Voigt Assessment Conditional Approval Wizard'
 
@@ -18,6 +19,7 @@ class VoigtAssessmentConditionalApprovalWizard(models.TransientModel):
     reason = fields.Text(string='Reason for Conditional Approval', required=True)
 
     def action_confirm(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self.ensure_one()
         is_system_admin = self.env.user.has_group('base.group_system')
         is_voigt_manager = self.env.user.has_group(

@@ -3,11 +3,12 @@ from odoo.exceptions import UserError
 
 
 class HrRecruitmentStage(models.Model):
+    """Representa RecruitmentStage e centraliza suas regras de negócio no Odoo."""
     _inherit = 'hr.recruitment.stage'
 
     @api.model
     def _voigt_get_or_create_shared_hired_integration_stage(self, job=None, sequence=None):
-        """Return the one shared RQ 006 stage, consolidating earlier per-vacancy stages."""
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         stages = self.sudo().search([
             ('voigt_gate', '=', 'integration'), ('hired_stage', '=', True),
         ], order='sequence, id')

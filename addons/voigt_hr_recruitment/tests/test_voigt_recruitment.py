@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 
 class TestVoigtRecruitment(BaseCommon):
+    """Agrupa cenários automatizados que verificam as regras do processo de recrutamento e integração."""
     _test_user_groups = (
         'hr_recruitment.group_hr_recruitment_manager',
         'voigt_hr_recruitment.group_voigt_recruitment_manager',
@@ -14,6 +15,7 @@ class TestVoigtRecruitment(BaseCommon):
 
     @classmethod
     def setUpClass(cls):
+        """Prepara os usuários, registros e parâmetros compartilhados pelos cenários automatizados."""
         super().setUpClass()
         pt_br = cls.env['res.lang'].with_context(active_test=False).search([('code', '=', 'pt_BR')], limit=1)
         if pt_br and not pt_br.active:
@@ -53,6 +55,7 @@ class TestVoigtRecruitment(BaseCommon):
         })
 
     def test_request_requires_replacement_target_and_positive_quantity(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         with self.assertRaises(ValidationError):
             self.env['voigt.recruitment.request'].create({
                 'department_id': self.department.id, 'job_title': 'Operador',
@@ -62,6 +65,7 @@ class TestVoigtRecruitment(BaseCommon):
             })
 
     def test_applicant_job_company_mismatch_is_rejected(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         other_company = self.env['res.company'].sudo().create({'name': 'Empresa de vaga - teste'})
         other_job = self.env['hr.job'].sudo().with_context(allowed_company_ids=[self.company.id, other_company.id]).create({
             'name': 'Vaga de outra empresa - teste', 'company_id': other_company.id,
@@ -77,6 +81,7 @@ class TestVoigtRecruitment(BaseCommon):
             })
 
     def test_legacy_applicant_with_inactive_job_company_is_filtered_from_search(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         other_company = self.env['res.company'].sudo().create({'name': 'Empresa da vaga legada - teste'})
         other_job = self.env['hr.job'].sudo().with_context(allowed_company_ids=[self.company.id, other_company.id]).create({
             'name': 'Vaga legada de outra empresa - teste', 'company_id': other_company.id,
@@ -124,14 +129,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertTrue(readable_applicant_model.search([('id', '=', applicant.id)]))
 
     def test_inline_assessment_without_type_defaults_from_candidate_stage_and_can_open(self):
-        """Verifica a criação inline de avaliações sem tipo informado.
-
-        Ao criar uma avaliação vinculada a uma candidatura, o tipo deve ser
-        inferido a partir da etapa atual do processo seletivo. O teste cobre
-        tanto a etapa de triagem de RH quanto uma etapa de entrevista técnica,
-        além de confirmar que o registro de RH existe e pode ser acessado após
-        a criação.
-        """
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata - avaliação inline', 'job_id': self.job.id,
             'stage_id': self.screening_stage.id,
@@ -159,6 +157,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(technical_assessment.assessment_type, 'technical')
 
     def test_candidate_interview_summaries_follow_latest_assessments_and_are_readonly(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         administrator = self.env.ref('base.user_admin')
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata - resumo das entrevistas', 'job_id': self.job.id,
@@ -199,6 +198,7 @@ class TestVoigtRecruitment(BaseCommon):
             self.assertEqual(field_node[0].get('readonly'), '1')
 
     def test_candidate_header_hides_standard_fields_but_keeps_interviewers(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
@@ -216,6 +216,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(interviewers[0].get('invisible'), 'is_pool_applicant')
 
     def test_candidate_header_shows_readonly_department_before_job(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
@@ -237,6 +238,7 @@ class TestVoigtRecruitment(BaseCommon):
         )
 
     def test_interview_result_fields_are_stacked_in_one_column(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
@@ -262,6 +264,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(summary_group.xpath("./field[@name='voigt_matrix_adherence'][@readonly='1']"))
 
     def test_applicant_chatter_keeps_native_attachment_preview_structure(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
@@ -279,6 +282,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(chatter[0].getprevious(), attachment_preview[0])
 
     def test_qae_summary_follows_assessments_and_is_readonly(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         administrator = self.env.ref('base.user_admin')
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata - resumo QAE', 'job_id': self.job.id,
@@ -305,6 +309,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.voigt_qae_result, 'rejected')
 
     def test_admission_document_summary_follows_required_checklist_state(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         administrator = self.env.ref('base.user_admin')
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata - resumo documental', 'job_id': self.job.id,
@@ -327,6 +332,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.voigt_document_result, 'completed')
 
     def test_managed_interview_result_properties_are_hidden_but_other_properties_remain(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         definitions = [
             {'name': 'test_hr_interview_result', 'string': 'Entrevista RH', 'type': 'char'},
             {'name': 'test_technical_interview_result', 'string': 'Entrevista técnica', 'type': 'char'},
@@ -346,6 +352,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(definitions_by_name['test_matrix_adherence'].get('hidden', False))
 
     def _configure_matrix_adherence(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         property_name = 'voigt_test_matrix_adherence'
         self.company.sudo().write({'applicant_properties_definition': [
             {
@@ -367,6 +374,7 @@ class TestVoigtRecruitment(BaseCommon):
         return property_name, current_stage, next_stage
 
     def _create_matrix_applicant(self, property_name, current_stage, decision=False, notes=False):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         vals = {
             'partner_name': 'Candidato teste de aderência à matriz', 'job_id': self.job.id,
             'stage_id': current_stage.id,
@@ -379,6 +387,7 @@ class TestVoigtRecruitment(BaseCommon):
         return applicant
 
     def test_matrix_adherence_blocks_forward_movement_when_unfilled(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         property_name, current_stage, next_stage = self._configure_matrix_adherence()
         applicant = self._create_matrix_applicant(property_name, current_stage)
         with self.assertRaisesRegex(UserError, 'Preencha “Aderência à Matriz de Competências”'):
@@ -386,6 +395,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, current_stage)
 
     def test_matrix_adherence_can_be_corrected_after_blocked_stage_attempt(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         property_name, current_stage, next_stage = self._configure_matrix_adherence()
         applicant = self._create_matrix_applicant(property_name, current_stage)
 
@@ -400,12 +410,14 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, next_stage)
 
     def test_matrix_adherence_allows_qualified_decision(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         property_name, current_stage, next_stage = self._configure_matrix_adherence()
         applicant = self._create_matrix_applicant(property_name, current_stage, 'meets')
         applicant.write({'stage_id': next_stage.id})
         self.assertEqual(applicant.stage_id, next_stage)
 
     def test_matrix_exception_requires_note_and_allows_advance_with_justification(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         property_name, current_stage, next_stage = self._configure_matrix_adherence()
         applicant = self._create_matrix_applicant(property_name, current_stage, 'exception')
         with self.assertRaisesRegex(UserError, 'justificativa da exceção na aba Nota'):
@@ -415,6 +427,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, next_stage)
 
     def test_pending_or_non_qualifying_matrix_outcome_closes_and_saves_talent_to_pool(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         property_name, current_stage, next_stage = self._configure_matrix_adherence()
         pool = self.env['hr.talent.pool'].sudo().create({
             'name': 'Banco de talentos - matriz teste', 'company_id': self.company.id,
@@ -440,11 +453,13 @@ class TestVoigtRecruitment(BaseCommon):
                 self.assertIn(pool, applicant.pool_applicant_id.talent_pool_ids)
 
     def test_matrix_adherence_property_uses_company_label_and_selection_options(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         property_name, current_stage, _next_stage = self._configure_matrix_adherence()
         applicant = self._create_matrix_applicant(property_name, current_stage, 'meets')
         self.assertEqual(applicant.voigt_matrix_adherence, 'meets')
 
     def test_matrix_adherence_form_control_is_visible_and_writes_company_property(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         property_name, current_stage, _next_stage = self._configure_matrix_adherence()
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
@@ -473,6 +488,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.voigt_matrix_adherence, 'exception')
 
     def test_selection_matrix_property_is_hidden_from_generic_properties_widget(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         property_name, current_stage, _next_stage = self._configure_matrix_adherence()
         definitions = {item['name']: item for item in self.company.sudo().applicant_properties_definition}
         self.assertTrue(definitions[property_name]['hidden'])
@@ -481,6 +497,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant._voigt_matrix_property_value()[1][1], 'Não atende aos requisitos avaliados')
 
     def test_matrix_adherence_reopens_and_roundtrips_opaque_options_without_losing_other_properties(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         property_name = 'voigt_matrix_adherence_opaque'
         unrelated_name = 'voigt_matrix_unrelated'
         option_keys = {
@@ -518,12 +535,14 @@ class TestVoigtRecruitment(BaseCommon):
                 self.assertEqual(applicant._voigt_matrix_property_value()[1][1], labels[decision])
 
     def _create_job_without_competency_matrix(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         return self.env['hr.job'].create({
             'name': 'Cargo sem matriz - teste', 'company_id': self.company.id,
             'department_id': self.department.id, 'voigt_profile': 'other',
         })
 
     def test_empty_job_matrix_defaults_adherence_to_meets_on_applicant_creation(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         property_name, current_stage, next_stage = self._configure_matrix_adherence()
         job = self._create_job_without_competency_matrix()
         applicant = self.env['hr.applicant'].create({
@@ -538,6 +557,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, next_stage)
 
     def test_empty_job_matrix_defaults_adherence_in_candidate_form_onchange(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         property_name, _current_stage, _next_stage = self._configure_matrix_adherence()
         job = self._create_job_without_competency_matrix()
         applicant = self.env['hr.applicant'].new({
@@ -552,6 +572,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.applicant_properties.get(property_name), 'meets')
 
     def test_empty_job_matrix_defaults_existing_blank_adherence_before_stage_gate(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         property_name, current_stage, next_stage = self._configure_matrix_adherence()
         job = self._create_job_without_competency_matrix()
         applicant = self.env['hr.applicant'].create({
@@ -569,6 +590,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, next_stage)
 
     def test_empty_job_matrix_does_not_overwrite_an_explicit_pending_decision(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         property_name, current_stage, next_stage = self._configure_matrix_adherence()
         job = self._create_job_without_competency_matrix()
         applicant = self.env['hr.applicant'].create({
@@ -583,6 +605,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, current_stage)
 
     def test_request_submission_starts_approval_flow(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         request = self.env['voigt.recruitment.request'].create({
             'department_id': self.department.id, 'requested_job_id': self.job.id,
             'employment_type': 'permanent', 'reason': 'headcount',
@@ -595,6 +618,7 @@ class TestVoigtRecruitment(BaseCommon):
             request.write({'state': 'approved'})
 
     def test_request_form_can_create_explicit_draft_with_empty_approval_fields(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         request = self.env['voigt.recruitment.request'].create({
             'department_id': self.department.id, 'job_title': 'Auxiliar de Produção',
             'employment_type': 'permanent', 'reason': 'headcount',
@@ -609,6 +633,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(request.director_approver_id)
 
     def test_request_requires_a_selected_job_before_submission(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         request = self.env['voigt.recruitment.request'].create({
             'department_id': self.department.id,
             'employment_type': 'permanent', 'reason': 'headcount',
@@ -619,6 +644,7 @@ class TestVoigtRecruitment(BaseCommon):
             request.action_submit()
 
     def test_request_can_select_existing_department_job_and_links_rq(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         request = self.env['voigt.recruitment.request'].create({
             'department_id': self.department.id, 'requested_job_id': self.job.id,
             'employment_type': 'permanent', 'reason': 'headcount',
@@ -630,6 +656,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertIn(self.job, request.job_ids)
 
     def test_request_populates_configured_hr_job_rq_properties_and_keeps_them_updated(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         request = self.env['voigt.recruitment.request'].create({
             'department_id': self.department.id, 'requested_job_id': self.job.id,
             'employment_type': 'permanent', 'reason': 'headcount',
@@ -651,6 +678,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(properties[self.request_property_ids['reason']], 'substituicao')
 
     def test_linking_existing_request_backfills_legacy_job_properties(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         request = self.env['voigt.recruitment.request'].create({
             'department_id': self.department.id,
             'employment_type': 'intern', 'reason': 'other',
@@ -668,6 +696,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(properties[self.request_property_ids['reason']], 'outros')
 
     def test_changing_rq_job_clears_only_its_managed_properties(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         request = self.env['voigt.recruitment.request'].create({
             'department_id': self.department.id, 'requested_job_id': self.job.id,
             'employment_type': 'permanent', 'reason': 'headcount',
@@ -688,6 +717,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(alternate_job.job_properties[self.request_property_ids['number']], request.name)
 
     def test_a_job_cannot_be_linked_to_two_requests(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         request_values = {
             'department_id': self.department.id,
             'requested_job_id': self.job.id,
@@ -700,6 +730,7 @@ class TestVoigtRecruitment(BaseCommon):
             self.env['voigt.recruitment.request'].create(request_values)
 
     def test_request_create_and_edit_job_context_links_new_position(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         request = self.env['voigt.recruitment.request'].create({
             'department_id': self.department.id,
             'employment_type': 'permanent', 'reason': 'headcount',
@@ -718,6 +749,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertIn(new_job, request.job_ids)
 
     def test_request_form_filters_jobs_and_offers_create_and_edit_defaults(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['voigt.recruitment.request'].get_view(
             view_id=self.env.ref('voigt_hr_recruitment.voigt_recruitment_request_view_form').id,
             view_type='form',
@@ -731,6 +763,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertIn('no_quick_create', job_field.get('options'))
 
     def test_job_form_shows_voigt_context_in_a_dedicated_readable_tab(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['hr.job'].get_view(
             view_id=self.env.ref('hr.view_hr_job_form').id,
             view_type='form',
@@ -755,6 +788,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(root.xpath("//div[contains(@class, 'oe_title')]//field[@name='voigt_request_id']"))
 
     def test_request_rejects_job_from_another_department(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         other_department = self.env['hr.department'].sudo().create({
             'name': 'Outro departamento Voigt - teste', 'company_id': self.company.id,
         })
@@ -771,6 +805,7 @@ class TestVoigtRecruitment(BaseCommon):
             })
 
     def test_changing_approved_request_job_reopens_approvals_and_moves_link(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         administrator = self.env.ref('base.user_admin')
         request = self.env['voigt.recruitment.request'].with_user(administrator).create({
             'department_id': self.department.id, 'requested_job_id': self.job.id,
@@ -795,6 +830,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(request.job_title, alternative_job.name)
 
     def test_system_administrator_can_complete_test_approvals_for_own_request(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         administrator = self.env.ref('base.user_admin')
         self.assertTrue(administrator.has_group('base.group_system'))
         request = self.env['voigt.recruitment.request'].with_user(administrator).create({
@@ -814,6 +850,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(request.director_approver_id, administrator)
 
     def test_regular_requester_still_cannot_approve_own_request(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         requester = self.env['res.users'].sudo().create({
             'name': 'Requisitante comum de teste', 'login': 'voigt-requester-test',
             'group_ids': [(6, 0, [
@@ -833,6 +870,7 @@ class TestVoigtRecruitment(BaseCommon):
             request.with_user(requester).action_approve_department()
 
     def test_system_administrator_can_complete_occupational_result_for_testing(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         administrator = self.env.ref('base.user_admin')
         applicant = self.env['hr.applicant'].sudo().create({
             'partner_name': 'Candidato fictício para teste', 'job_id': self.job.id,
@@ -845,6 +883,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(assessment.result_by_id, administrator)
 
     def test_system_administrator_can_grant_conditional_approval_to_own_assessment(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         administrator = self.env.ref('base.user_admin')
         applicant = self.env['hr.applicant'].sudo().create({
             'partner_name': 'Candidato fictício para teste', 'job_id': self.job.id,
@@ -867,6 +906,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(assessment.conditional_reason, 'Exceção de demonstração do fluxo administrativo.')
 
     def test_administrator_can_complete_tutorial_flow_end_to_end(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         administrator = self.env.ref('base.user_admin')
         job = self.env['hr.job'].with_user(administrator).create({
             'name': 'Auxiliar de Produção - Rebarbação (Treinamento)',
@@ -965,6 +1005,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, hired_stage)
 
     def test_offer_acceptance_reuses_the_unique_hired_integration_stage(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata - etapa RQ 006 reutilizada', 'job_id': self.job.id,
             'stage_id': self.env['hr.recruitment.stage'].create({
@@ -997,6 +1038,7 @@ class TestVoigtRecruitment(BaseCommon):
         ]), 1)
 
     def test_offer_acceptance_consolidates_legacy_hired_integration_stages(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata - etapas RQ 006 duplicadas', 'job_id': self.job.id,
             'stage_id': self.env['hr.recruitment.stage'].create({
@@ -1021,6 +1063,7 @@ class TestVoigtRecruitment(BaseCommon):
         ]), 1)
 
     def test_shared_integration_stage_moves_existing_hired_applicants(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         job_b = self.env['hr.job'].create({
             'name': 'Vaga B para integração compartilhada', 'company_id': self.company.id,
             'department_id': self.department.id,
@@ -1067,6 +1110,7 @@ class TestVoigtRecruitment(BaseCommon):
         ]), 1)
 
     def test_shared_integration_stage_keeps_global_stage_when_legacy_duplicates_exist(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         global_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Etapa global RQ 006', 'sequence': 80,
             'voigt_gate': 'integration', 'hired_stage': True,
@@ -1097,6 +1141,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(legacy_stage.exists())
 
     def test_shared_integration_stage_refuses_unqualified_legacy_applicant_without_mutation(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         global_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Etapa global RQ 006', 'sequence': 80,
             'voigt_gate': 'integration', 'hired_stage': True,
@@ -1119,6 +1164,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(legacy_stage.name, 'Etapa antiga por vaga')
 
     def test_request_requires_two_distinct_approvers_and_reopens_when_changed(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         group_ids = [
             self.env.ref('base.group_user').id,
             self.env.ref('voigt_hr_recruitment.group_voigt_recruitment_manager').id,
@@ -1155,6 +1201,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(request.department_approver_id)
 
     def test_stage_gate_blocks_unassessed_candidate(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidato de teste', 'job_id': self.job.id,
         })
@@ -1169,7 +1216,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, self.screening_stage)
 
     def test_screening_gate_requires_saved_approved_hr_assessment(self):
-        """A row in the applicant's assessment list is not an approval by itself."""
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata com avaliação RH pendente', 'job_id': self.job.id,
         })
@@ -1201,6 +1248,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, next_stage)
 
     def test_technical_gate_is_checked_when_leaving_technical_stage(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         prior_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Preparação técnica - Teste', 'sequence': self.screening_stage.sequence + 1,
         })
@@ -1231,6 +1279,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, next_stage)
 
     def test_occupational_fit_advances_from_medical_stage(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         medical_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Exame ocupacional - avanço automático', 'sequence': 300, 'voigt_gate': 'medical',
         })
@@ -1250,6 +1299,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, admission_stage)
 
     def test_unfit_occupational_result_does_not_advance_candidate(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         medical_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Exame ocupacional inapto - teste', 'sequence': 310, 'voigt_gate': 'medical',
         })
@@ -1271,6 +1321,7 @@ class TestVoigtRecruitment(BaseCommon):
             applicant.write({'stage_id': next_stage.id})
 
     def test_requesting_all_required_documents_advances_to_conference(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         admission_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Admissão/documentos - solicitação automática', 'sequence': 320,
             'voigt_gate': 'admission',
@@ -1310,6 +1361,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, conference_stage)
 
     def test_verifying_last_required_document_advances_from_conference(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         medical_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Exame ocupacional - conferência automática', 'sequence': 330, 'voigt_gate': 'medical',
         })
@@ -1354,6 +1406,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, offer_stage)
 
     def test_approved_assessment_auto_advances_and_respects_director_gate(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         director_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Entrevista diretoria - avanço automático',
             'sequence': self.screening_stage.sequence + 1, 'voigt_gate': 'director',
@@ -1392,6 +1445,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, next_stage)
 
     def test_system_administrator_can_advance_after_one_director_approval(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         administrator = self.env.ref('base.user_admin')
         director_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Entrevista diretoria - administrador',
@@ -1414,6 +1468,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, next_stage)
 
     def test_failed_auto_advance_resets_approval_to_pending(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         technical_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Entrevista técnica - falha de avanço',
             'sequence': self.screening_stage.sequence + 1, 'voigt_gate': 'technical',
@@ -1442,6 +1497,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertIn('Pendente', result['params']['message'])
 
     def test_approved_rh_and_technical_assessments_advance_sequentially(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         technical_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Entrevista técnica - avanço automático',
             'sequence': self.screening_stage.sequence + 1, 'voigt_gate': 'technical',
@@ -1471,6 +1527,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, after_technical_stage)
 
     def test_forward_move_checks_gates_on_intermediate_stages(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         before_rh = self.env['hr.recruitment.stage'].create({
             'name': 'Antes da triagem - Teste', 'sequence': 40,
         })
@@ -1492,6 +1549,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, after_rh)
 
     def test_backward_stage_move_does_not_run_forward_gates(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         earlier_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Retorno para etapa anterior - Teste', 'sequence': 40,
         })
@@ -1503,6 +1561,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, earlier_stage)
 
     def test_assessment_form_exposes_the_explicit_approval_action(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env.ref('voigt_hr_recruitment.voigt_applicant_assessment_view_form').sudo()
         root = etree.fromstring(view.arch_db.encode())
         button = root.xpath("//button[@name='action_mark_approved']")
@@ -1524,6 +1583,7 @@ class TestVoigtRecruitment(BaseCommon):
         )
 
     def test_assessment_row_uses_native_open_form_view(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
@@ -1537,6 +1597,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(list_view.xpath('./button[@name="action_open_form"]'))
 
     def test_assessment_header_uses_type_and_candidate_name(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata para nome amigável', 'job_id': self.job.id,
         })
@@ -1562,6 +1623,7 @@ class TestVoigtRecruitment(BaseCommon):
         )
 
     def test_assessment_datetime_creates_and_synchronizes_calendar_meeting(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         start = '2026-12-15 14:30:00'
         assessment = self.env['voigt.applicant.assessment'].create({
             'applicant_id': self.env['hr.applicant'].create({
@@ -1597,6 +1659,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(assessment.calendar_event_id)
 
     def test_qae_cutoff_calculates_result(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata QAE', 'job_id': self.job.id,
         })
@@ -1616,6 +1679,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(assessment.result, 'pending')
 
     def test_conditional_approval_requires_reason(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({'partner_name': 'Candidato QAE', 'job_id': self.job.id})
         assessor = self.env['res.users'].sudo().create({
             'name': 'Avaliador teste', 'login': 'voigt-assessor-test',
@@ -1641,6 +1705,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(assessment.conditional_approver_id, self.env.user)
 
     def test_conditional_approval_wizard_explains_and_requires_reason(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env.ref(
             'voigt_hr_recruitment.voigt_assessment_conditional_approval_wizard_form',
         ).sudo()
@@ -1655,6 +1720,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(len(root.xpath("//button[@name='action_confirm']")), 1)
 
     def test_admission_and_offer_gates_check_their_own_requirements(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         before_admission = self.env['hr.recruitment.stage'].create({
             'name': 'Entrevista técnica - Antes da admissão', 'sequence': 59,
         })
@@ -1721,6 +1787,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(applicant.stage_id, offer_stage)
 
     def test_checklist_receipt_action_only_accepts_requested_items(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidato - recebimento de documento', 'job_id': self.job.id,
         })
@@ -1737,6 +1804,7 @@ class TestVoigtRecruitment(BaseCommon):
             document.action_mark_received()
 
     def test_onboarding_practical_release_requires_all_training(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({'partner_name': 'Candidato integração', 'job_id': self.job.id})
         self.env['hr.employee'].sudo().create({
             'name': applicant.partner_name, 'applicant_ids': [(4, applicant.id)],
@@ -1750,6 +1818,7 @@ class TestVoigtRecruitment(BaseCommon):
             onboarding.action_confirm_effective()
 
     def test_mechanic_assessment_uses_position_specific_criteria(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         job = self.env['hr.job'].create({
             'name': 'Mecânico de Manutenção - Teste', 'company_id': self.company.id,
             'department_id': self.department.id, 'voigt_profile': 'mechanic',
@@ -1762,6 +1831,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertIn('Soldagem', assessment.criterion_ids[0].name)
 
     def test_production_practical_release_requires_position_training(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({'partner_name': 'Candidata produção', 'job_id': self.job.id})
         self.env['hr.employee'].sudo().create({
             'name': applicant.partner_name, 'applicant_ids': [(4, applicant.id)],
@@ -1788,6 +1858,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(onboarding.final_evaluation_by_id, self.env.user)
 
     def test_rq006_requires_employee_and_failed_probation_starts_rq078(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidato sem empregado', 'job_id': self.job.id,
         })
@@ -1817,6 +1888,7 @@ class TestVoigtRecruitment(BaseCommon):
             request.action_open_odoo_departure()
 
     def test_rq078_is_unique_per_onboarding_and_reuses_existing_request(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata - solicitação RQ 078 única', 'job_id': self.job.id,
         })
@@ -1851,6 +1923,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(onboarding.departure_request_ids, request)
 
     def test_rq006_followup_dates_create_calendar_events_and_sync_both_ways(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata com agenda RQ 006', 'job_id': self.job.id,
         })
@@ -1908,6 +1981,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(onboarding.evaluation_date)
 
     def test_rq006_followup_fields_expose_calendar_actions(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env.ref('voigt_hr_recruitment.voigt_onboarding_view_form').sudo()
         root = etree.fromstring(view.arch.encode())
         group = root.xpath("//group[@string='Acompanhamento']")[0]
@@ -1918,6 +1992,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertIn('followup_user_id', group.xpath('./field/@name'))
 
     def test_rq006_onboarding_form_title_uses_candidate_friendly_label(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata com nome amigável', 'job_id': self.job.id,
         })
@@ -1939,6 +2014,7 @@ class TestVoigtRecruitment(BaseCommon):
         )
 
     def test_rq006_upgrade_migration_backfills_reminders_without_duplicates(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         recruiter_user = self.env['res.users'].sudo().create({
             'name': 'Recrutador RQ 006 legado', 'login': 'rq006-legacy-recruiter',
             'email': 'rq006-legacy-recruiter@example.invalid',
@@ -1972,6 +2048,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(len(onboarding.calendar_event_ids), 2)
 
     def test_refusing_offer_closes_application_and_preserves_talent_in_selected_pool(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         proposal_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Proposta Voigt - Recusa teste', 'sequence': 70, 'voigt_gate': 'offer_decision',
         })
@@ -2013,6 +2090,7 @@ class TestVoigtRecruitment(BaseCommon):
             applicant.write({'active': True})
 
     def test_proposal_stage_can_only_be_left_by_acceptance_action(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         proposal_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Proposta - trava de transição', 'sequence': 900, 'voigt_gate': 'offer_decision',
         })
@@ -2033,6 +2111,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(applicant.employee_id)
 
     def test_proposal_stage_statusbar_is_readonly_until_a_decision(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
@@ -2044,6 +2123,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(lock.get('invisible'), '1')
 
     def test_offer_refusal_wizard_limits_talent_pools_to_active_compatible_companies(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata - domínio do banco teste', 'job_id': self.job.id,
         })
@@ -2067,6 +2147,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(root.xpath("//field[@name='company_id']/@invisible"), ['1'])
 
     def test_integration_stage_requires_acceptance_and_employee_and_is_hired_stage(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         integration_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Integração RQ 006 - gate teste', 'sequence': 80,
             'voigt_gate': 'integration', 'hired_stage': True,
@@ -2089,6 +2170,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(applicant.voigt_onboarding_ids)
 
     def test_offer_stage_exposes_only_the_audited_decision_actions(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
@@ -2122,6 +2204,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertIn("stage_id.voigt_gate == 'offer_decision'", create_employee.get('invisible'))
 
     def test_offer_action_visibility_tracks_stage_and_candidate_state(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         proposal_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Proposta - visibilidade de ações', 'sequence': 900,
             'voigt_gate': 'offer_decision',
@@ -2152,6 +2235,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertFalse(proposal_applicant.voigt_offer_actions_visible)
 
     def test_rq078_requires_distinct_approvals_and_prefills_native_departure(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidato para desligamento RQ 078', 'job_id': self.job.id,
         })
@@ -2208,6 +2292,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(onboarding.final_evaluation, 'pending')
 
     def _create_approved_rq078(self, with_contract=False):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidato - conclusão RQ 078', 'job_id': self.job.id,
         })
@@ -2242,6 +2327,7 @@ class TestVoigtRecruitment(BaseCommon):
         return applicant, employee, onboarding, request, reason, administrator
 
     def test_rq078_archives_employee_without_contract_and_completes_request(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant, employee, onboarding, request, _reason, administrator = self._create_approved_rq078()
         administrator.sudo().write({'group_ids': [(4, self.env.ref('hr.group_hr_user').id)]})
         self.assertFalse(employee.with_user(administrator).is_in_contract)
@@ -2260,6 +2346,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertTrue(applicant.active)
 
     def test_rq078_native_departure_completes_request_after_application(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         _applicant, employee, onboarding, request, reason, administrator = self._create_approved_rq078(
             with_contract=True,
         )
@@ -2285,6 +2372,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(onboarding.final_evaluation, 'ended')
 
     def test_rq078_system_administrator_can_approve_own_request_at_both_steps(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         administrator = self.env.ref('base.user_admin')
         self.assertTrue(administrator.has_group('base.group_system'))
         self.env['voigt.employee.departure.request'].with_user(administrator).check_access('create')
@@ -2330,6 +2418,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(request.hr_approver_id, administrator)
 
     def test_rq078_form_shows_next_step_and_admin_actions(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         form_view = etree.fromstring(self.env.ref(
             'voigt_hr_recruitment.voigt_employee_departure_request_view_form',
         ).sudo().arch_db)
@@ -2350,6 +2439,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertIn("state != 'to_hr'", state_guidance)
 
     def test_rq078_form_field_labels_are_translated_to_brazilian_portuguese(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         labels = self.env['voigt.employee.departure.request'].with_context(
             lang='pt_BR',
         ).fields_get(attributes=['string'])
@@ -2411,6 +2501,7 @@ class TestVoigtRecruitment(BaseCommon):
         })
 
     def test_stage_gates_include_each_recruitment_approval_checkpoint(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         gate_labels = dict(self.env['hr.recruitment.stage']._fields['voigt_gate'].selection)
         self.assertIn('director', gate_labels)
         self.assertIn('psychological', gate_labels)
@@ -2423,6 +2514,7 @@ class TestVoigtRecruitment(BaseCommon):
             applicant._check_voigt_stage_gate('director')
 
     def test_profile_selection_seeds_editable_position_matrix_once(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         job = self.env['hr.job'].create({
             'name': 'Mecânico de Manutenção - Matriz teste', 'company_id': self.company.id,
             'department_id': self.department.id,
@@ -2441,6 +2533,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(job.voigt_competency_ids[0].expected_level, 'Nível validado pelo RH')
 
     def test_matrix_profile_template_is_manageable_and_readable_by_recruiters(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         template = self.env['voigt.job.competency.template'].search([
             ('profile', '=', 'production_moldagem'), ('active', '=', True),
         ], limit=1)
@@ -2470,6 +2563,7 @@ class TestVoigtRecruitment(BaseCommon):
             recruiter_job.write({'voigt_profile': 'production_rebarbacao'})
 
     def test_candidate_form_places_voigt_process_first_and_matrix_visible_to_recruiters(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         recruiter = self.env['res.users'].sudo().create({
             'name': 'Recrutador visibilidade de matriz', 'login': 'voigt-matrix-view-user',
             'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
@@ -2508,6 +2602,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertLess(recruiter_page_names.index('application_details'), recruiter_page_names.index('application_note'))
 
     def test_competency_matrix_column_labels_are_clear_in_portuguese(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         expected_labels = {
             'category': 'Categoria',
             'name': 'Nome',
@@ -2521,6 +2616,7 @@ class TestVoigtRecruitment(BaseCommon):
                     self.assertEqual(metadata[field_name]['string'], expected_label)
 
     def test_stage_gate_error_is_translated_to_brazilian_portuguese(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         admission_stage = self.env['hr.recruitment.stage'].create({
             'name': 'Admissão - Mensagem traduzida', 'sequence': self.screening_stage.sequence + 1,
             'voigt_gate': 'admission',
@@ -2540,6 +2636,7 @@ class TestVoigtRecruitment(BaseCommon):
             applicant.with_context(lang='pt_BR').write({'stage_id': next_stage.id})
 
     def test_voigt_process_tab_starts_with_assessments(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
@@ -2574,6 +2671,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(page.xpath('./separator[last()]/@string'), ['Integração'])
 
     def test_candidate_onboarding_shortcut_is_opened_in_fullscreen(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
@@ -2613,6 +2711,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(action['target'], 'fullscreen')
 
     def test_onboarding_form_lists_related_rq078_below_rq006_skills(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env.ref('voigt_hr_recruitment.voigt_onboarding_view_form').sudo()
         root = etree.fromstring(view.arch_db.encode())
         sheet = root.xpath('./sheet')[0]
@@ -2638,6 +2737,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(onboarding_action.target, 'fullscreen')
 
     def test_onboarding_related_rq078_action_opens_request_form(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Candidata fictícia - atalho RQ 078', 'job_id': self.job.id,
         })
@@ -2663,6 +2763,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(action['target'], 'current')
 
     def test_occupational_assessment_table_uses_full_width_and_preserves_request_action(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
@@ -2695,6 +2796,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(request_button.get('invisible'), "voigt_occupational_fitness == 'pending'")
 
     def test_admission_checklist_table_uses_full_width_wrapping_and_keeps_actions(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
@@ -2731,6 +2833,7 @@ class TestVoigtRecruitment(BaseCommon):
         )
 
     def test_assessment_list_uses_available_width_equal_columns_and_wrapping(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         view = self.env['hr.applicant'].get_view(
             view_id=self.env.ref('hr_recruitment.hr_applicant_view_form').id,
             view_type='form',
@@ -2753,6 +2856,7 @@ class TestVoigtRecruitment(BaseCommon):
         self.assertEqual(list_view.get('open_form_view'), '1')
 
     def test_existing_position_migration_inference_is_conservative(self):
+        """Verifica o comportamento do processo de RH descrito pelo cenário automatizado."""
         from odoo.addons.voigt_hr_recruitment.hooks import infer_job_profile, seed_existing_job_competencies
 
         rebarbacao = self.env['hr.job'].new({

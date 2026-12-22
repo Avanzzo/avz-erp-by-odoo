@@ -2,6 +2,7 @@ from odoo import api, fields, models
 
 
 class VoigtJobCompetencyTemplate(models.Model):
+    """Representa JobCompetency e centraliza suas regras de negócio no Odoo."""
     _name = 'voigt.job.competency.template'
     _description = 'Modelo de competência por perfil Voigt'
     _order = 'profile, category, sequence, id'
@@ -24,6 +25,7 @@ class VoigtJobCompetencyTemplate(models.Model):
 
 
 class VoigtJobCompetency(models.Model):
+    """Representa competência exigida para a vaga e centraliza suas regras de negócio no Odoo."""
     _name = 'voigt.job.competency'
     _description = 'Competência da vaga Voigt'
     _order = 'sequence, category, id'
@@ -42,6 +44,7 @@ class VoigtJobCompetency(models.Model):
 
 
 class HrJob(models.Model):
+    """Representa Job e centraliza suas regras de negócio no Odoo."""
     _inherit = 'hr.job'
 
     voigt_competency_ids = fields.One2many(
@@ -49,6 +52,7 @@ class HrJob(models.Model):
     )
 
     def _load_voigt_competency_template(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         for job in self:
             if job.voigt_competency_ids or not job.voigt_profile or job.voigt_profile == 'other':
                 continue
@@ -70,6 +74,7 @@ class HrJob(models.Model):
                 ])
 
     def write(self, vals):
+        """Atualiza registros e preserva as regras de negócio e os vínculos do processo."""
         result = super().write(vals)
         if 'voigt_profile' in vals:
             self._load_voigt_competency_template()
@@ -77,6 +82,7 @@ class HrJob(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """Cria registros do processo, valida os dados iniciais e executa os vínculos necessários."""
         jobs = super().create(vals_list)
         jobs._load_voigt_competency_template()
         return jobs

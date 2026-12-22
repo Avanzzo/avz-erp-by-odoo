@@ -2,6 +2,7 @@ from odoo import Command, fields, models
 
 
 class CalendarEvent(models.Model):
+    """Representa CalendarEvent e centraliza suas regras de negócio no Odoo."""
     _inherit = 'calendar.event'
 
     voigt_assessment_id = fields.Many2one(
@@ -27,6 +28,7 @@ class CalendarEvent(models.Model):
     )
 
     def write(self, vals):
+        """Atualiza registros e preserva as regras de negócio e os vínculos do processo."""
         result = super().write(vals)
         if self.env.context.get('skip_voigt_calendar_sync'):
             return result
@@ -65,6 +67,7 @@ class CalendarEvent(models.Model):
         return result
 
     def unlink(self):
+        """Remove registros respeitando as restrições aplicáveis ao processo."""
         assessments = self.filtered('voigt_assessment_id').mapped('voigt_assessment_id')
         onboarding_events = [
             (event.voigt_onboarding_id, event.voigt_onboarding_event_type)

@@ -10,6 +10,7 @@ def _job_property_id(key):
 
 
 class VoigtRecruitmentRequest(models.Model):
+    """Representa solicitação de abertura de vaga e centraliza suas regras de negócio no Odoo."""
     _name = 'voigt.recruitment.request'
     _description = 'Voigt Recruitment Request (RQ 077)'
     _inherit = ['mail.thread', 'mail.activity.mixin']
@@ -49,6 +50,7 @@ class VoigtRecruitmentRequest(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """Cria registros do processo, valida os dados iniciais e executa os vínculos necessários."""
         vals_list = [vals.copy() for vals in vals_list]
         approval_fields = {
             'department_approver_id', 'department_approved_at',
@@ -66,6 +68,7 @@ class VoigtRecruitmentRequest(models.Model):
         return requests
 
     def write(self, vals):
+        """Atualiza registros e preserva as regras de negócio e os vínculos do processo."""
         vals = vals.copy()
         protected_values = {
             'state', 'department_approver_id', 'department_approved_at',
@@ -100,13 +103,14 @@ class VoigtRecruitmentRequest(models.Model):
         return result
 
     def _link_requested_jobs(self):
-        """Keep the reverse link and configured legacy RQ properties in sync."""
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         for request in self.filtered('requested_job_id'):
             job = request.requested_job_id.sudo()
             job.write({'voigt_request_id': request.id})
             request._sync_voigt_request_properties(job)
 
     def _voigt_job_property_values(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         employment_values = {
             'permanent': 'efetivo', 'temporary': 'temporario', 'intern': 'estagio',
@@ -121,7 +125,7 @@ class VoigtRecruitmentRequest(models.Model):
         }
 
     def _sync_voigt_request_properties(self, job):
-        """Mirror RQ 077 values into configured hr.job properties without changing their definitions."""
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         if 'job_properties' not in job._fields or not job.company_id:
             return
@@ -139,7 +143,7 @@ class VoigtRecruitmentRequest(models.Model):
             job.write({'job_properties': updated_values})
 
     def _clear_voigt_request_properties(self, jobs):
-        """Clear only the three RQ values managed by this addon; preserve other company properties."""
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         if 'job_properties' not in jobs._fields:
             return
         managed_keys = {
@@ -155,6 +159,7 @@ class VoigtRecruitmentRequest(models.Model):
 
     @api.onchange('department_id', 'company_id')
     def _onchange_job_scope(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         for request in self:
             job = request.requested_job_id
             if job and (
@@ -173,6 +178,7 @@ class VoigtRecruitmentRequest(models.Model):
 
     @api.constrains('quantity', 'reason', 'replacement_for', 'requested_job_id', 'department_id', 'company_id')
     def _check_request_values(self):
+        """Valida uma regra de negócio antes de permitir a continuidade da operação."""
         for request in self:
             if request.quantity < 1:
                 raise ValidationError(self.env._('The requested quantity must be at least one.'))
@@ -190,6 +196,7 @@ class VoigtRecruitmentRequest(models.Model):
                     raise ValidationError(self.env._('The requested job is already linked to another RQ 077 request.'))
 
     def action_submit(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         for request in self:
             if request.state != 'draft':
                 raise UserError(self.env._('Only draft requests can be submitted.'))
@@ -198,6 +205,7 @@ class VoigtRecruitmentRequest(models.Model):
             super(VoigtRecruitmentRequest, request).write({'state': 'to_approve'})
 
     def action_approve_department(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         is_system_admin = self.env.user.has_group('base.group_system')
         for request in self:
             if request.state != 'to_approve':
@@ -215,6 +223,7 @@ class VoigtRecruitmentRequest(models.Model):
             })
 
     def action_approve_director(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         is_system_admin = self.env.user.has_group('base.group_system')
         for request in self:
             if request.state != 'to_director':
@@ -229,6 +238,7 @@ class VoigtRecruitmentRequest(models.Model):
             })
 
     def action_reject(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         for request in self:
             if request.state not in ('to_approve', 'to_director'):
                 raise UserError(self.env._('Only requests awaiting approval can be rejected.'))
@@ -237,6 +247,7 @@ class VoigtRecruitmentRequest(models.Model):
             super(VoigtRecruitmentRequest, request).write({'state': 'rejected'})
 
     def action_reset_to_draft(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
             raise UserError(self.env._('Only Voigt recruitment managers can reopen requests.'))
         for request in self:
@@ -246,3 +257,4 @@ class VoigtRecruitmentRequest(models.Model):
                 'state': 'draft', 'department_approver_id': False, 'department_approved_at': False,
                 'director_approver_id': False, 'director_approved_at': False,
             })
+    """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""

@@ -5,6 +5,7 @@ from odoo.exceptions import UserError, ValidationError
 
 
 class VoigtApplicantAssessment(models.Model):
+    """Representa avaliação do candidato e centraliza suas regras de negócio no Odoo."""
     _name = 'voigt.applicant.assessment'
     _description = 'Voigt Applicant Assessment'
     _inherit = ['mail.thread']
@@ -12,6 +13,7 @@ class VoigtApplicantAssessment(models.Model):
 
     @api.depends('applicant_id', 'applicant_id.display_name', 'assessment_type')
     def _compute_display_name(self):
+        """Calcula informações derivadas para apresentar a situação atual do processo."""
         for assessment in self:
             assessment_label = dict(
                 assessment._fields['assessment_type'].selection,
@@ -63,29 +65,18 @@ class VoigtApplicantAssessment(models.Model):
 
     @api.depends('calendar_event_ids')
     def _compute_calendar_event_id(self):
+        """Calcula informações derivadas para apresentar a situação atual do processo."""
         for assessment in self:
             assessment.calendar_event_id = assessment.calendar_event_ids[:1]
 
     def _get_local_assessment_date(self, value):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         local_datetime = fields.Datetime.context_timestamp(self, fields.Datetime.to_datetime(value))
         return local_datetime.date()
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Cria avaliações de candidatos com os valores e vínculos necessários.
-
-        Define o tipo da avaliação a partir da etapa do candidato quando ele não
-        foi informado, impede a criação com uma decisão já registrada, calcula a
-        data local da avaliação e aplica a revisão padrão dos formulários QAE.
-        Após criar os registros, inclui os critérios técnicos ativos do perfil da
-        vaga e sincroniza os eventos correspondentes no calendário.
-
-        Args:
-            vals_list: Lista de dicionários com os valores das avaliações.
-
-        Returns:
-            Registros das avaliações criadas.
-        """
+        """Cria registros do processo, valida os dados iniciais e executa os vínculos necessários."""
         assessment_type_by_gate = {
             'screening': 'hr',
             'technical': 'technical',
@@ -119,6 +110,7 @@ class VoigtApplicantAssessment(models.Model):
         return assessments
 
     def write(self, vals):
+        """Atualiza registros e preserva as regras de negócio e os vínculos do processo."""
         protected_fields = {'result', 'conditional_approver_id', 'conditional_approved_at'}
         if protected_fields.intersection(vals):
             raise UserError(self.env._('Use an assessment action to record a decision.'))
@@ -136,6 +128,7 @@ class VoigtApplicantAssessment(models.Model):
         return result
 
     def _sync_calendar_event(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         Event = self.env['calendar.event']
         for assessment in self:
             event = assessment.calendar_event_id
@@ -167,6 +160,7 @@ class VoigtApplicantAssessment(models.Model):
                 Event.with_context(skip_voigt_calendar_sync=True).create(event_values)
 
     def action_open_calendar_event(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self.ensure_one()
         if not self.calendar_event_id:
             raise UserError(self.env._('Set the assessment date and time to create its calendar event.'))
@@ -181,6 +175,7 @@ class VoigtApplicantAssessment(models.Model):
 
     @api.constrains('score', 'maximum_score', 'cutoff_score', 'assessment_type')
     def _check_score(self):
+        """Valida uma regra de negócio antes de permitir a continuidade da operação."""
         for assessment in self:
             if assessment.score < 0 or assessment.maximum_score <= 0 or assessment.score > assessment.maximum_score:
                 raise ValidationError(self.env._('Assessment score must be between zero and the maximum score.'))
@@ -188,6 +183,7 @@ class VoigtApplicantAssessment(models.Model):
                 raise ValidationError(self.env._('The cutoff must be between zero and the maximum score.'))
 
     def action_evaluate(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         for assessment in self:
             assessment._check_assessor()
             if assessment.assessment_type not in ('qae_01', 'qae_02'):
@@ -196,6 +192,7 @@ class VoigtApplicantAssessment(models.Model):
             super(VoigtApplicantAssessment, assessment).write({'result': result})
 
     def action_mark_approved(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         blocked_messages = []
         for assessment in self:
             assessment._check_assessor()
@@ -219,20 +216,7 @@ class VoigtApplicantAssessment(models.Model):
             }
 
     def _advance_applicant_after_approval(self):
-        """Avança o candidato após uma aprovação, respeitando os bloqueios da etapa.
-
-        Identifica a etapa vinculada ao tipo de avaliação e só tenta avançar
-        quando o candidato ainda está nessa etapa. Para avaliações da diretoria,
-        exige duas aprovações de avaliadores distintos, exceto para
-        administradores do sistema. A próxima etapa é escolhida pela sequência
-        e pela vaga do candidato; a gravação normal do candidato executa os
-        bloqueios e as automações já existentes. Se algum bloqueio impedir a
-        mudança, a transação da etapa é revertida e o resultado da avaliação
-        retorna para Pendente.
-
-        :return: ``False`` quando não houver avanço ou quando ele for concluído;
-            uma mensagem traduzível quando um bloqueio impedir a mudança.
-        """
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         gate_by_assessment = {
             'hr': 'screening',
@@ -275,6 +259,7 @@ class VoigtApplicantAssessment(models.Model):
         return False
 
     def action_mark_rejected(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         for assessment in self:
             assessment._check_assessor()
             if assessment.assessment_type in ('qae_01', 'qae_02'):
@@ -282,6 +267,7 @@ class VoigtApplicantAssessment(models.Model):
             super(VoigtApplicantAssessment, assessment).write({'result': 'rejected'})
 
     def action_approve_conditionally(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         is_system_admin = self.env.user.has_group('base.group_system')
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager') and not is_system_admin:
             raise UserError(self.env._('Only Voigt recruitment managers can grant conditional approval.'))
@@ -298,6 +284,7 @@ class VoigtApplicantAssessment(models.Model):
         }
 
     def _apply_conditional_approval(self, reason):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         is_system_admin = self.env.user.has_group('base.group_system')
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager') and not is_system_admin:
             raise UserError(self.env._('Only Voigt recruitment managers can grant conditional approval.'))
@@ -314,6 +301,7 @@ class VoigtApplicantAssessment(models.Model):
             })
 
     def _check_assessor(self):
+        """Valida uma regra de negócio antes de permitir a continuidade da operação."""
         self.ensure_one()
         if self.assessor_id != self.env.user and not self.env.user.has_group(
             'voigt_hr_recruitment.group_voigt_recruitment_manager'

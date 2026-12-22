@@ -3,6 +3,7 @@ from odoo.exceptions import AccessError
 
 
 class HrJob(models.Model):
+    """Representa Job e centraliza suas regras de negócio no Odoo."""
     _inherit = 'hr.job'
 
     voigt_profile = fields.Selection([
@@ -28,6 +29,7 @@ class HrJob(models.Model):
     )
 
     def write(self, vals):
+        """Atualiza registros e preserva as regras de negócio e os vínculos do processo."""
         if 'voigt_profile' in vals and not self.env.user.has_group(
             'voigt_hr_recruitment.group_voigt_recruitment_manager'
         ):

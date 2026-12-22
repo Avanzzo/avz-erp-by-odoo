@@ -5,6 +5,7 @@ from odoo.exceptions import UserError, ValidationError
 
 
 class VoigtOnboarding(models.Model):
+    """Representa processo de integração do colaborador e centraliza suas regras de negócio no Odoo."""
     _name = 'voigt.onboarding'
     _description = 'Voigt Onboarding (RQ 006)'
     _rec_name = 'name'
@@ -65,6 +66,7 @@ class VoigtOnboarding(models.Model):
 
     @api.depends('applicant_id.display_name')
     def _compute_name(self):
+        """Calcula informações derivadas para apresentar a situação atual do processo."""
         for onboarding in self:
             candidate_name = onboarding.applicant_id.display_name or ''
             onboarding.name = self.env._(
@@ -73,6 +75,7 @@ class VoigtOnboarding(models.Model):
 
     @api.depends('applicant_id')
     def _compute_departure_request_ids(self):
+        """Calcula informações derivadas para apresentar a situação atual do processo."""
         for onboarding in self:
             onboarding.departure_request_ids = self.env['voigt.employee.departure.request']
         requests = self.env['voigt.employee.departure.request'].search(
@@ -88,6 +91,7 @@ class VoigtOnboarding(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """Cria registros do processo, valida os dados iniciais e executa os vínculos necessários."""
         for vals in vals_list:
             protected_fields = {
                 'practical_done', 'practical_approved_by_id', 'practical_approved_at',
@@ -119,6 +123,7 @@ class VoigtOnboarding(models.Model):
         return onboardings
 
     def write(self, vals):
+        """Atualiza registros e preserva as regras de negócio e os vínculos do processo."""
         protected_fields = {
             'practical_done', 'practical_approved_by_id', 'practical_approved_at',
             'final_evaluation', 'final_evaluation_by_id', 'final_evaluation_at',
@@ -134,6 +139,7 @@ class VoigtOnboarding(models.Model):
 
     @api.depends('calendar_event_ids', 'calendar_event_ids.voigt_onboarding_event_type')
     def _compute_calendar_events(self):
+        """Calcula informações derivadas para apresentar a situação atual do processo."""
         for onboarding in self:
             onboarding.evaluation_event_id = onboarding.calendar_event_ids.filtered(
                 lambda event: event.voigt_onboarding_event_type == 'evaluation'
@@ -143,6 +149,7 @@ class VoigtOnboarding(models.Model):
             )[:1]
 
     def _sync_calendar_events(self):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         Event = self.env['calendar.event']
         alarm = self.env.ref('calendar.alarm_notif_5')
         for onboarding in self:
@@ -183,7 +190,7 @@ class VoigtOnboarding(models.Model):
 
     @api.model
     def _migrate_followup_calendar_events(self):
-        """Create reminders for legacy RQ 006 records during addon upgrade."""
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         onboardings = self.search([])
         administrator = self.env.ref('base.user_admin')
         for onboarding in onboardings:
@@ -197,6 +204,7 @@ class VoigtOnboarding(models.Model):
         onboardings._sync_calendar_events()
 
     def _action_open_followup_event(self, event_type):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         self.ensure_one()
         event = self.calendar_event_ids.filtered(
             lambda item: item.voigt_onboarding_event_type == event_type
@@ -210,15 +218,18 @@ class VoigtOnboarding(models.Model):
         }
 
     def action_open_evaluation_event(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         return self._action_open_followup_event('evaluation')
 
     def action_open_probation_followup_event(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         return self._action_open_followup_event('probation_followup')
 
     _applicant_unique = models.UniqueIndex('(applicant_id)')
 
     @api.constrains('profile', 'production_area')
     def _check_production_area(self):
+        """Valida uma regra de negócio antes de permitir a continuidade da operação."""
         area_by_profile = {
             'production_rebarbacao': 'rebarbacao', 'production_moldagem': 'moldagem',
         }
@@ -229,6 +240,7 @@ class VoigtOnboarding(models.Model):
 
     @api.constrains('followup_user_id')
     def _check_followup_user(self):
+        """Valida uma regra de negócio antes de permitir a continuidade da operação."""
         for onboarding in self:
             if onboarding.followup_user_id and (
                 not onboarding.followup_user_id.active or onboarding.followup_user_id.share
@@ -238,6 +250,7 @@ class VoigtOnboarding(models.Model):
                 ))
 
     def action_approve_practical(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
             raise UserError(self.env._('Only Voigt recruitment managers can approve practical release.'))
         for onboarding in self:
@@ -259,12 +272,15 @@ class VoigtOnboarding(models.Model):
             })
 
     def action_confirm_effective(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self._action_finalize_evaluation('confirmed')
 
     def action_extend_probation(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self._action_finalize_evaluation('extended')
 
     def action_end_probation(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self.ensure_one()
         if not self.employee_id:
             raise UserError(self.env._('Crie o registro de funcionário antes de iniciar a integração RQ 006.'))
@@ -288,6 +304,7 @@ class VoigtOnboarding(models.Model):
         }
 
     def action_mark_ended_after_departure(self):
+        """Executa uma ação do processo de RH e aplica as validações e transições correspondentes."""
         self.ensure_one()
         departure = self.env['voigt.employee.departure.request'].search([
             ('onboarding_id', '=', self.id), ('state', '=', 'completed'),
@@ -300,6 +317,7 @@ class VoigtOnboarding(models.Model):
         })
 
     def _action_finalize_evaluation(self, result):
+        """Apoia internamente o fluxo de negócio e mantém os registros relacionados consistentes."""
         if not self.env.user.has_group('voigt_hr_recruitment.group_voigt_recruitment_manager'):
             raise UserError(self.env._('Only Voigt recruitment managers can record the final evaluation.'))
         for onboarding in self:
